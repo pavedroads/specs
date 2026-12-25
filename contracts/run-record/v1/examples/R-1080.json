@@ -1,0 +1,53 @@
+{
+  "apiVersion": "pavedroads.dev/v1",
+  "kind": "RunRecord",
+  "record": "R-1080",
+  "ask": "release",
+  "app": "refunds",
+  "team": "checkout",
+  "state": "refused",
+  "asked": {
+    "person": "leila-haddad",
+    "at": "2027-09-08T15:02:00Z"
+  },
+  "wrote": [
+    {
+      "person": "leila-haddad"
+    }
+  ],
+  "read": [
+    {
+      "person": "owen-price"
+    }
+  ],
+  "agreed": [],
+  "reason": "Faster answers",
+  "ended": "2027-09-08T15:20:00Z",
+  "page": "http://portal.pavedroads.localhost:7080/records/R-1080",
+  "entries": [
+    {
+      "n": 1,
+      "at": "2027-09-08T15:02:00Z",
+      "who": "leila-haddad",
+      "what": "asked",
+      "data": {
+        "version": "v1.1.1",
+        "with": "pave"
+      },
+      "before": null,
+      "digest": "sha256:4f849cf374c0b19f8c8deb9ec3c7a689e0b10621063ae589e66866bae89a75a8"
+    },
+    {
+      "n": 2,
+      "at": "2027-09-08T15:20:00Z",
+      "who": "sofia-marques",
+      "what": "refused",
+      "data": {
+        "says": "Sofia Marques said no",
+        "reason": "Not on the day before the audit. Ask again on Friday"
+      },
+      "before": "sha256:4f849cf374c0b19f8c8deb9ec3c7a689e0b10621063ae589e66866bae89a75a8",
+      "digest": "sha256:93ef7cc291839cbebb4e550be2625956e425752eac0999d17e61df0b78a618bb"
+    }
+  ]
+}

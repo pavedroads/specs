@@ -4,7 +4,7 @@ import { apiVersion, kinds } from '../words.js'
 
 /** @typedef {Record<string, string>} Files  repository and path, then the text */
 /** @typedef {keyof typeof kinds} Kind */
-/** @typedef {'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions'} List */
+/** @typedef {'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions' | 'stand-in'} List */
 /** @typedef {Doc & { kind?: Kind | List, name: string, home: boolean, broken: boolean }} Known */
 
 /** Where each kind lives. The first word is the repository. @type {[Kind | List, RegExp][]} */
@@ -23,9 +23,10 @@ const places = [
   ['Cell', /^deployments\/apps\/([^/]+)\/([^/]+)\.yaml$/],
   ['Path', /^golden-paths\/paths\/([^/]+)\.yaml$/],
   ['versions', /^golden-paths\/versions\.yaml$/],
-  ['Agent', /^agents\/([^/]+)(?:\/agent)?\.yaml$/],
+  ['Agent', /^agents\/([^/]+)\/agent\.yaml$/],
   ['Image', /^images\/([^/]+)\.yaml$/],
   ['App', /^([^/]+)\/app\.yaml$/],
+  ['stand-in', /^([^/]+)\/tests\/stand-ins\/([^/]+)\.json$/],
   ['Request', /(?:^|\/)pave-request\.json$/]
 ]
 
@@ -44,8 +45,9 @@ export function kindOfPlace(file) {
 export const isOurs = (file, text) => Boolean(kindOfPlace(file)) || /^\s*["']?apiVersion["']?\s*:\s*["']?pavedroads\.dev\//m.test(text) || /^\s*\{\s*"apiVersion"\s*:\s*"pavedroads\.dev\//.test(text)
 
 export class Company {
-  /** @param {Files} files */
-  constructor(files) {
+  /** @param {Files} files @param {Iterable<Kind | List>} [sees] kinds that count as seen, although there is no file yet */
+  constructor(files, sees = []) {
+    this.sees = new Set(sees)
     /** @type {Known[]} */
     this.docs = []
     /** @type {Map<string, Map<string, Known>>} */
@@ -73,7 +75,7 @@ export class Company {
   /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
   list(kind) { return [...this.all(kind).values()][0]?.data }
   /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
-  knows(kind) { return this.all(kind).size > 0 }
+  knows(kind) { return this.sees.has(kind) || this.all(kind).size > 0 }
 }
 
 /** The first two lines. Without them nobody knows how to read the rest. @param {Doc} doc @param {string} kind */

@@ -423,7 +423,7 @@
     "openToWithActions": {
       "type": "object",
       "minProperties": 1,
-      "description": "Who may come in, and what each may do: an app, public, staff, agents, team/NAME or partner/NAME. The actions are the app's own words, from its API description.",
+      "description": "It says who may come in, and to do what. Who: an app, public, staff, agents, team/NAME or partner/NAME. What: the app's own words, from its API description.",
       "otherWords": [
         "allow",
         "allowed",
@@ -457,7 +457,7 @@
       "type": "array",
       "minItems": 1,
       "say": "openTo of a web page is a list: [public], [staff] or [team/settlement].",
-      "description": "Who may open the page: public, staff or team/NAME.",
+      "description": "It says who may open the page. Who: public, staff or team/NAME.",
       "otherWords": [
         "allow",
         "allowed",

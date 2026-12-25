@@ -1,0 +1,19 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "ghcr.io/pavedroads/clusters",
+      "digest": {
+        "sha256": "e07c5a1fb3d2946880775f1c2e3d4b5a69788796a5b4c3d2e1f0011223344556"
+      }
+    }
+  ],
+  "predicateType": "https://pavedroads.dev/evidence/permit/v1",
+  "predicate": {
+    "cluster": "production",
+    "image": "sha256:e07c5a1fb3d2946880775f1c2e3d4b5a69788796a5b4c3d2e1f0011223344556",
+    "record": "R-1090",
+    "approvedBy": "amara-mensah",
+    "timestamp": "2027-09-10T10:00:00Z"
+  }
+}

@@ -81,6 +81,34 @@
       "$ref": "../../common/v1/common.schema.json#/$defs/record",
       "description": "The number of the alarm or failure that belongs to it."
     },
+    "ended": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+      "description": "When it was over."
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "Where the thing can be used, once it runs."
+    },
+    "waitsFor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only while it is open: what it waits for."
+    },
+    "since": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+      "description": "Only while it is open: since when it waits."
+    },
+    "usually": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only while it is open: how long that usually takes."
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "Its page: where a yes is given, while it waits for one."
+    },
     "entries": {
       "type": "array",
       "minItems": 1,
@@ -178,7 +206,7 @@
         },
         "data": {
           "type": "object",
-          "description": "Everything about it: values before and after, digests, rules with their versions."
+          "description": "Everything about it: values before and after, digests, rules with their versions. `says` is the sentence for people."
         },
         "before": {
           "type": [

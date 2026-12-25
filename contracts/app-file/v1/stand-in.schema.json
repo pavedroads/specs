@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/app-file/v1/stand-in.schema.json",
+  "title": "Stand-in",
+  "description": "How a called app or a partner answers on a laptop and in the app's own tests: tests/stand-ins/<name>.json. The first entry that fits a call wins.",
+  "type": "array",
+  "minItems": 1,
+  "say": "This file takes a list of calls, each with its answer.",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "method",
+      "path",
+      "answer"
+    ],
+    "keyWord": "a key of a call",
+    "ifMissing": {
+      "method": "method is missing. Write GET, POST, PUT, PATCH or DELETE.",
+      "path": "path is missing, such as /charges.",
+      "answer": "answer is missing. Write its status and its body."
+    },
+    "properties": {
+      "method": {
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "description": "The method of the call.",
+        "otherWords": [
+          "verb",
+          "type"
+        ]
+      },
+      "path": {
+        "type": "string",
+        "pattern": "^/\\S*$",
+        "maxLength": 200,
+        "say": "path begins with a slash, such as /charges/{charge}. What stands in {…} fits any one word.",
+        "description": "The path of the call. What stands in {…} fits any one word.",
+        "otherWords": [
+          "url",
+          "route",
+          "uri"
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "keyWord": "a key of an answer",
+        "description": "What comes back.",
+        "otherWords": [
+          "response",
+          "reply",
+          "returns"
+        ],
+        "ifMissing": {
+          "status": "answer: status is missing, such as 200."
+        },
+        "say": "answer takes status and body.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "pattern": "^[1-5][0-9][0-9]$",
+            "say": "status takes a number such as 200 or 404.",
+            "description": "The status of the answer.",
+            "otherWords": [
+              "code",
+              "statuscode"
+            ]
+          },
+          "body": {
+            "description": "The answer itself, as JSON.",
+            "otherWords": [
+              "json",
+              "data",
+              "payload"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

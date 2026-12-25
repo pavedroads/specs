@@ -8,7 +8,7 @@ What one agent may do, how far, for whom and until when, and which person answer
 
 ### Requirement: One card, one person, one end
 
-Every agent SHALL have the file `agents/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `lead`, `ends`, `model`, `may`, `levels`, `limits` and `handsOverTo`, and none of them SHALL be left out. `lead` is a person of the team in `owner`, who answers for what the agent does. `ends` is the last day on which it may start anything.
+Every agent SHALL have the file `agents/<name>/agent.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `lead`, `ends`, `model`, `may`, `levels`, `limits` and `handsOverTo`, and none of them SHALL be left out. `lead` is a person of the team in `owner`, who answers for what the agent does. `ends` is the last day on which it may start anything.
 
 #### Scenario: Nobody answers for it
 

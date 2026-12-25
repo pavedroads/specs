@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { didYouMean, meant, rightTime } from './hints.js'
 
-/** @typedef {import('./read.js').Doc} Doc */
+/** What this needs of a file: its values, and somebody who takes the sentences. @typedef {{ data: any, say: (at: Place, message: string, more?: { about?: string }) => void }} Doc */
 /** @typedef {import('./read.js').Place} Place */
 
 const root = new URL('../contracts/', import.meta.url)
@@ -14,7 +14,9 @@ ajv.addVocabulary(['otherWords', 'otherValues', 'say', 'sayOther', 'ifMissing', 
 
 /** Every schema by its short name: app, cell, team. @type {Record<string, any>} */
 export const schemas = {}
-for (const contract of readdirSync(root).sort()) for (const version of readdirSync(new URL(`${contract}/`, root))) {
+/** @param {URL} at  only the folders */
+const folders = at => readdirSync(at, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
+for (const contract of folders(root)) for (const version of folders(new URL(`${contract}/`, root))) {
   for (const file of readdirSync(new URL(`${contract}/${version}/`, root)).filter(f => f.endsWith('.schema.json'))) {
     const schema = JSON.parse(readFileSync(new URL(`${contract}/${version}/${file}`, root), 'utf8'))
     schemas[file.replace('.schema.json', '')] = schema
@@ -59,7 +61,8 @@ export function checkSchema(doc, name) {
   /** @type {Set<string>} */
   const said = new Set()
   for (const error of validate.errors ?? []) {
-    if (error.keyword === 'if') continue
+    // One of several forms: the sentence about the choice says enough.
+    if (error.keyword === 'if' || /\/(oneOf|anyOf)\/\d+\//.test(error.schemaPath)) continue
     /** @type {Place} */
     const at = error.instancePath.split('/').slice(1).map(step => step.replace(/~1/g, '/').replace(/~0/g, '~'))
     const words = messageOf(error, at, doc, home)
@@ -103,7 +106,8 @@ function messageOf(error, at, doc, home) {
     if (parent.sayUnknown) return [place, fill(parent.sayUnknown, { word, name })]
     if (word.includes(' ')) return [place, `A comma inside {...} starts a new key, here '${word}'. Put the sentence on a line of its own.`]
     const hint = didYouMean(word, mine, home.leaveOut), right = hint.includes('Did you mean') ? meant(word, mine) : undefined
-    return [place, `${word} is not ${told('keyWord') ?? 'a key'}.${hint || ` Known: ${Object.keys(mine).sort().join(', ')}.`}`, right && follow(parent.properties[right], home)?.description]
+    const about = right && follow(parent.properties[right], home)?.description
+    return [place, `${word} is not ${told('keyWord') ?? 'a key'}.${hint || ` Known: ${Object.keys(mine).sort().join(', ')}.`}`, about?.replace(/(?<=\.) .*$/, '')]
   }
 
   const hidden = mayBeSecret(at)
@@ -158,11 +162,11 @@ function schemasAt(at, home, doc) {
   }
   return here
 }
-/** A branch in our schemas only ever asks whether this is a map, or for one key with one value, a few, or a pattern. @param {any} condition @param {any} data */
+/** A branch in our schemas only ever asks whether this is a map, whether it has a key, or for one key with one value, a few, or a pattern. @param {any} condition @param {any} data */
 const fits = (condition, data) => {
   const isMap = typeof data === 'object' && data !== null && !Array.isArray(data)
   if (condition.type === 'object') return isMap
-  return isMap && Object.entries(condition.properties ?? {}).every(([key, part]) => {
+  return isMap && (condition.required ?? []).every((/** @type {string} */ key) => key in data) && Object.entries(condition.properties ?? {}).every(([key, part]) => {
     const { const: only, enum: some, pattern } = /** @type {any} */ (part)
     if (!(key in data)) return false
     const value = String(data[key])

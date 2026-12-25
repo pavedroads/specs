@@ -171,7 +171,9 @@ export const request = /** @type {const} */ ({ artifact: 'pave-request', file: '
 /** The hand-over between Pave, the cell maker and the release controller. */
 export const release = /** @type {const} */ ({
   configMap: 'pave-release-<app>-<environment>', previewMap: 'pave-preview-<app>-pr-<number>', namespace: 'pavedroads',
-  keys: { wish: 'pave-cells', state: 'pave-releases', ask: 'pave-api' },
+  keys: { wish: 'pave-cells', state: 'pave-releases', says: 'pave-releases', ask: 'pave-api' },
+  /** What the cell maker could not do: key `troubles`, a place and a sentence. */
+  troublesMap: 'pave-cells',
   /** Steps of a release in production, in their order, then those of going back. */
   steps: ['new', 'closed', 'starting', 'ten', 'fifty', 'all', 'settling', 'moving', 'latest'],
   aside: ['silent', 'back', 'returning', 'returned', 'retired'],

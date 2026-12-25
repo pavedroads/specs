@@ -1,6 +1,6 @@
 // What no schema can say about the other kinds of file.
 import { rolesOfOneTeam, title, tools, plain } from '../words.js'
-import { hasTeam, listOf, mapOf, teamOf } from './app.js'
+import { hasTeam, listOf, mapOf, teamOf, teamOfLine } from './app.js'
 import { minutes } from './hints.js'
 
 /** @typedef {import('./company.js').Company} Company */
@@ -186,8 +186,11 @@ export function checkList(doc, company, today) {
       if (!known) doc.say([week, turn], `${name} is in no team, so nobody can call them.`)
     }
   }
-  if (doc.kind === 'repositories') for (const [repository, team] of Object.entries(list)) {
-    if (company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], `There is no team ${team}.`)
+  if (doc.kind === 'repositories') for (const [repository, line] of Object.entries(list)) {
+    const team = teamOfLine(line)
+    if (typeof team === 'string' && company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], `There is no team ${team}.`)
+    if (mapOf(line).visibility === 'private' && repository !== 'porthos-results') doc.say([repository, 'visibility'], `${repository}: everything is public here. Only porthos-results is private.`)
+    realDay(doc, repository, 'retired')
     if (repository.startsWith('team-') && repository !== `team-${team}`) doc.say([repository], `${repository} belongs to the team ${repository.slice(5)}.`)
     const ours = [...tools, ...plain].some(name => name === repository) || repository.startsWith('team-')
     if (!ours && (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(repository) || repository.length > 20)) doc.say([repository], `${repository}: use lower case, digits and hyphens, at most 20.`)

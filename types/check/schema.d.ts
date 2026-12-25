@@ -1,4 +1,9 @@
-export type Doc = import('./read.js').Doc;
+export type Doc = {
+    data: any;
+    say: (at: Place, message: string, more?: {
+        about?: string;
+    }) => void;
+};
 export type Place = import('./read.js').Place;
 /** Every schema by its short name: app, cell, team. @type {Record<string, any>} */
 export declare const schemas: Record<string, any>;

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/evidence/v1/ready.schema.json",
+  "title": "Ready",
+  "description": "Porthos looked at this image, and nothing stops a release. It never lists an open flaw, because strangers can read it.",
+  "type": "object",
+  "required": [
+    "image",
+    "looked",
+    "until",
+    "rules",
+    "exceptions",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "image": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+      "description": "The image that was looked at."
+    },
+    "looked": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+      "description": "When Porthos looked. null: Porthos did not answer, nobody looked, and two people stand in for it.",
+      "say": "looked: the time, or null when nobody looked."
+    },
+    "until": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+      "description": "How long it counts: 48 hours."
+    },
+    "rules": {
+      "type": "object",
+      "description": "The rules that were asked, each with its version.",
+      "say": "rules: each rule with its version, such as SEC-04: 3.",
+      "propertyNames": {
+        "pattern": "^SEC-[0-9]{2}$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "The exceptions that were used, by their run record.",
+      "items": {
+        "type": "string",
+        "pattern": "^E-[1-9][0-9]*$"
+      },
+      "say": "exceptions: a list of run records, such as E-12."
+    },
+    "approvedBy": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/person"
+      },
+      "say": "approvedBy: the names of two people, one of them from Security.",
+      "description": "Only when nobody looked: the two people who stand in for Porthos, one of them from Security."
+    },
+    "record": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/record",
+      "description": "Only when nobody looked: the run record of that yes."
+    },
+    "timestamp": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+      "description": "When it was signed."
+    }
+  },
+  "if": {
+    "properties": {
+      "looked": {
+        "const": null
+      }
+    },
+    "required": [
+      "looked"
+    ]
+  },
+  "then": {
+    "required": [
+      "approvedBy"
+    ],
+    "ifMissing": {
+      "approvedBy": "approvedBy is missing. When nobody looked, two people stand in for Porthos."
+    }
+  },
+  "else": {
+    "properties": {
+      "approvedBy": {
+        "not": {},
+        "say": "approvedBy goes with looked: null only."
+      }
+    }
+  }
+}

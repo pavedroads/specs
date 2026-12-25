@@ -21,6 +21,10 @@
       "types": "./types/check/check.d.ts",
       "default": "./check/check.js"
     },
+    "./evidence": {
+      "types": "./types/evidence/evidence.d.ts",
+      "default": "./evidence/evidence.js"
+    },
     "./contracts/*": "./contracts/*",
     "./company/*": "./company/*",
     "./package.json": "./package.json"
@@ -28,6 +32,14 @@
   "bin": {
     "pavedroads-check": "check/cli.js"
   },
+  "files": [
+    "*.js",
+    "check",
+    "evidence",
+    "contracts",
+    "company",
+    "types"
+  ],
   "scripts": {
     "check": "node check/cli.js company --today 2027-03-10",
     "test": "node --test 'test/*.test.js'",

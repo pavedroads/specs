@@ -36,7 +36,7 @@
   to: "tier: critical\nimage: refunds:latest\n"
   says:
     - "line 7: image is not a key. Leave it out, the platform does it."
-- what: a schedule on a worker
+- what: A schedule on a worker
   file: refunds/app.yaml
   from: "    type: worker\n"
   to: "    type: worker\n    schedule: \"0 2 * * *\"\n"
@@ -74,7 +74,7 @@
   to: "calls: [payment]"
   says:
     - "line 14: There is no app payment. Did you mean payments?"
-- what: a call nobody opened
+- what: A call to a closed door
   file: refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: [payments, payouts]"
@@ -123,7 +123,7 @@
   to: "secrets: [sk_live_51H]"
   says:
     - "line 22: secrets takes names only, in capitals. The value never stands here."
-- what: a password among the settings
+- what: A password among the settings
   file: refunds/app.yaml
   from: "{REFUND_WINDOW_DAYS: 120}"
   to: "{REFUND_WINDOW_DAYS: 120, MAIL_PASSWORD: hunter2}"
@@ -141,7 +141,7 @@
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {type: worker}}\n"
   says:
     - "line 18: type is not something that may differ between environments. Known: copies, settings, size."
-- what: a call only in production
+- what: A call only in production
   file: refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {calls: [payouts]}}\n"
@@ -331,3 +331,9 @@
   to: "[team/accounts]"
   says:
     - "line 16: There is no team accounts."
+- what: The keys of the cluster among the settings
+  file: refunds/app.yaml
+  from: "settings: {REFUND_WINDOW_DAYS: 120}"
+  to: "settings: {REFUND_WINDOW_DAYS: 120, CALLER_KEYS: none}"
+  says:
+    - "line 16: CALLER_KEYS comes from Pave, for every component that others may call. Leave it out."

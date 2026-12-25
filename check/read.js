@@ -30,11 +30,13 @@ export class Doc {
   #read() {
     if (Buffer.byteLength(this.text) > largest) return this.say([], 'This file is larger than 256 KB, and we read none of that size.')
     const counter = new LineCounter()
-    const documents = parseAllDocuments(this.text, { lineCounter: counter, schema: 'failsafe', uniqueKeys: false, merge: false, logLevel: 'silent' })
+    // JSON may begin a line with a tab, and YAML may not.
+    const text = this.file.endsWith('.json') ? this.text.replace(/^[ \t]+/gm, spaces => ' '.repeat(spaces.length)) : this.text
+    const documents = parseAllDocuments(text, { lineCounter: counter, schema: 'failsafe', uniqueKeys: false, merge: false, logLevel: 'silent' })
     const [first, second] = documents
     const broken = documents.flatMap(document => [...document.errors, ...document.warnings])[0]
     // A tab where spaces belong is found a line late, so we look for it ourselves.
-    const tab = this.text.split('\n').findIndex(line => /^ *\t/.test(line)) + 1
+    const tab = text.split('\n').findIndex(line => /^ *\t/.test(line)) + 1
     if (broken) return void this.problems.push({ line: tab || broken.linePos?.[0].line || 1, message: unreadable })
     if (tab) return void this.problems.push({ line: tab, message: unreadable })
     if (second) return void this.problems.push({ line: counter.linePos(second.range[0]).line, message: 'One file says one thing. Take out the line --- and all that follows.' })
@@ -95,7 +97,7 @@ export class Doc {
 /** @param {Remark[]} list @param {Remark} remark */
 const add = (list, remark) => { if (!list.some(r => r.line === remark.line && r.message === remark.message)) list.push(remark) }
 /** @param {Place} at */
-const key = at => JSON.stringify(at)
+const key = at => JSON.stringify(at.map(String))
 
 /** @param {string} text @param {string} [file] */
 export const read = (text, file = 'the file') => new Doc(file, text)

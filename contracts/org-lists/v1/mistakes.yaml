@@ -48,3 +48,23 @@
   to: "payouts: treasury"
   says:
     - "line 14: There is no team treasury."
+- what: "fine: a retired app keeps its line"
+  file: org/repositories.yaml
+  from: "specs: platform"
+  to: "specs: platform\nstatements: {team: settlement, retired: 2027-03-01}"
+- what: "fine: what strangers must not read"
+  file: org/repositories.yaml
+  from: "porthos-results: security"
+  to: "porthos-results: {team: security, visibility: private}"
+- what: A private app
+  file: org/repositories.yaml
+  from: "payouts: settlement"
+  to: "payouts: {team: settlement, visibility: private}"
+  says:
+    - "line 14: payouts: everything is public here. Only porthos-results is private."
+- what: The longer form without a team
+  file: org/repositories.yaml
+  from: "specs: platform"
+  to: "specs: platform\nstatements: {retired: 2027-03-01}"
+  says:
+    - "line 19: statements: team is missing. Write the team that owns it."

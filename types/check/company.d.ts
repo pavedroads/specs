@@ -2,7 +2,7 @@ import { Doc } from './read.js';
 import { kinds } from '../words.js';
 export type Files = Record<string, string>;
 export type Kind = keyof typeof kinds;
-export type List = 'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions';
+export type List = 'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions' | 'stand-in';
 export type Known = Doc & {
     kind?: Kind | List;
     name: string;
@@ -17,12 +17,13 @@ export declare function kindOfPlace(file: string): {
 /** Does this file belong to us at all? By its place, or because it begins with our apiVersion. @param {string} file @param {string} text */
 export declare const isOurs: (file: string, text: string) => boolean;
 export declare class Company {
+    sees: Set<"Agent" | "App" | "Cell" | "Exception" | "Image" | "Partner" | "Path" | "Request" | "Rule" | "RunRecord" | "Team" | List>;
     /** @type {Known[]} */
     docs: Known[];
     /** @type {Map<string, Map<string, Known>>} */
     byKind: Map<string, Map<string, Known>>;
-    /** @param {Files} files */
-    constructor(files: Files);
+    /** @param {Files} files @param {Iterable<Kind | List>} [sees] kinds that count as seen, although there is no file yet */
+    constructor(files: Files, sees?: Iterable<Kind | List>);
     /** Every file of one kind, by name. @param {Kind | List} kind @returns {Map<string, Known>} */
     all(kind: Kind | List): Map<string, Known>;
     /** @param {Kind | List} kind @param {string} name */
