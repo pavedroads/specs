@@ -45,11 +45,13 @@
           "properties": {
             "signer": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Who signed it."
             },
             "issuer": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Who says that it was them."
             }
           },
           "additionalProperties": false
@@ -61,7 +63,8 @@
           "properties": {
             "key": {
               "type": "string",
-              "minLength": 1
+              "pattern": "^[A-Za-z0-9+/]+=*$",
+              "description": "The maker's public key itself, on one line: what stands between BEGIN and END."
             }
           },
           "additionalProperties": false
@@ -73,7 +76,8 @@
           "properties": {
             "sameAs": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Another image with the same content, whose maker we know."
             }
           },
           "additionalProperties": false
@@ -86,7 +90,16 @@
             "comparedBy": {
               "type": "object",
               "minProperties": 2,
-              "maxProperties": 2
+              "maxProperties": 2,
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{12}$"
+              },
+              "description": "Two people looked at the maker's page, each by themselves, and wrote down the first 12 letters of the digest."
+            },
+            "rehearsal": {
+              "const": true,
+              "description": "Invented people compared it."
             }
           },
           "additionalProperties": false

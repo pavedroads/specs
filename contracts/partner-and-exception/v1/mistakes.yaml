@@ -54,6 +54,16 @@
   to: "ends: 2027-08-31"
   says:
     - "line 9: ends: 30 days at most. Ask again when it is over."
+- what: One day too long
+  file: guardrails/exceptions/sec-04-payouts.yaml
+  from: "ends: 2027-04-03"
+  to: "ends: 2027-04-10"
+  says:
+    - "line 9: ends: 30 days at most. Ask again when it is over."
+- what: Thirty days to the day
+  file: guardrails/exceptions/sec-04-payouts.yaml
+  from: "ends: 2027-04-03"
+  to: "ends: 2027-04-09"
 - what: The second person
   file: guardrails/exceptions/sec-04-payouts.yaml
   from: "rule: SEC-04"

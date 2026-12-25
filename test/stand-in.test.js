@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { describe, test } from 'node:test'
-import { brokenAt, exitCodes } from '../index.js'
+import { brokenAt, exitCodes, words } from '../index.js'
 import { StandIn, standIn } from '../stand-in/pave.js'
 
 let n = 0
@@ -25,7 +25,7 @@ test('all seven exit codes', () => {
   }
   assert.deepEqual(Object.values(seen).map(({ status }) => status), Object.keys(seen).map(Number))
   assert.deepEqual([...new Set(Object.keys(seen).map(code => /** @type {any} */ (exitCodes)[code]))].sort((a, b) => a - b), [0, 3, 4, 5, 6, 9, 10])
-  for (const [code, { body }] of Object.entries(seen)) if (Number(code) >= 400) assert.ok(body.message && body.page.startsWith('https://pavedroads.dev/'), code)
+  for (const [code, { body }] of Object.entries(seen)) if (Number(code) >= 400) assert.ok(body.message && body.page.startsWith(`${words.handbook}/`), code)
 })
 
 describe('who may ask', () => {

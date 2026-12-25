@@ -2,7 +2,7 @@
   "_type": "https://in-toto.io/Statement/v1",
   "subject": [
     {
-      "name": "ghcr.io/pavedroads/java-25",
+      "name": "ghcr.io/pavedroads/images/java-25",
       "digest": {
         "sha256": "1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca"
       }

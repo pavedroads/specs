@@ -26,7 +26,7 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   const { status, stdout } = run(args)
   assert.equal(stdout, `app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
-  More: https://pavedroads.dev/schemas/app-file/v1/
+  More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
 1 file, 1 problem, 0 notes
 `)
   assert.equal(status, 3)

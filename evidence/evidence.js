@@ -16,7 +16,7 @@ import { statements } from '../words.js'
 const inToto = 'https://in-toto.io/Statement/v1'
 /** The longest time between signing and the end. */
 const longest = { ready: 48 * 60, look: 60, secret: 10 }
-/** What is said about a name in our words: java-25 is ghcr.io/pavedroads/java-25. @param {{ name: string, digest: string, statement: 'copy' | 'ready' | 'permit', predicate: Record<string, any> }} what @returns {Statement} */
+/** What is said about a name in our words: refunds is ghcr.io/pavedroads/refunds, and images/java-25 is ghcr.io/pavedroads/images/java-25. @param {{ name: string, digest: string, statement: 'copy' | 'ready' | 'permit', predicate: Record<string, any> }} what @returns {Statement} */
 export function statementOf({ name, digest, statement, predicate }) {
   const said = { _type: inToto, subject: [{ name: `ghcr.io/pavedroads/${name}`, digest: { sha256: digest.replace(/^sha256:/, '') } }], predicateType: statements[statement], predicate }
   const wrong = wrongWith(said, { statement, digest, now: new Date(predicate.timestamp) })

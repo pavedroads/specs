@@ -168,8 +168,9 @@ function schemasAt(at, home, doc) {
   }
   return here
 }
-/** A branch in our schemas only ever asks whether this is a map, whether it has a key, or for one key with one value, a few, or a pattern. @param {any} condition @param {any} data */
+/** A branch in our schemas only ever asks whether this is a map, whether it has a key, for one key with one value, a few, or a pattern, or for one of several such things. A test looks that no schema asks for more. @param {any} condition @param {any} data @returns {boolean} */
 const fits = (condition, data) => {
+  if (condition.anyOf) return condition.anyOf.some((/** @type {any} */ one) => fits(one, data))
   const isMap = typeof data === 'object' && data !== null && !Array.isArray(data)
   if (condition.type === 'object') return isMap
   return isMap && (condition.required ?? []).every((/** @type {string} */ key) => key in data) && Object.entries(condition.properties ?? {}).every(([key, part]) => {
