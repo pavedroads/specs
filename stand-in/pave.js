@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Plays Pave, from the examples in api/pave-v1.yaml and nothing else. The command, the portal, the approval machine and the
 // letterbox are tried against it, without a cluster and without a database.
-//   npx pavedroads-stand-in 7091
+//   ./node_modules/.bin/pavedroads-stand-in 7091
 //   curl -H 'Authorization: Bearer leila-haddad' http://127.0.0.1:7091/v1/apps/refunds
 // The pass is a name (leila-haddad, upkeep, pave-approval, letterbox-staging), or a JWT that nobody checks here.
 // `Prefer: code=422` or `Prefer: example=still-called` asks for one answer. Examples for the same call follow each other.
