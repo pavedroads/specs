@@ -16,6 +16,10 @@ const goodName = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
 const isMap = value => typeof value === 'object' && value !== null && !Array.isArray(value)
 /** @param {any} value @returns {Record<string, any>} */
 export const mapOf = value => (isMap(value) ? value : {})
+/** Did somebody write this key? Never ask with `in`: every map has a `constructor`, although nobody wrote one. @param {any} map @param {string} key */
+export const has = (map, key) => isMap(map) && Object.hasOwn(map, key)
+/** What somebody wrote under a key. @param {any} map @param {string} key */
+export const under = (map, key) => (has(map, key) ? map[key] : undefined)
 /** @param {any} value @returns {string[]} */
 export const listOf = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string') : [])
 /** Names without words from other tools, for a guess by spelling. @param {Iterable<string>} names */
@@ -27,8 +31,8 @@ export function checkApp(doc, company) {
   checkNames(doc)
   if (company) checkOwner(doc, company)
   const components = mapOf(app.components), resources = mapOf(app.resources)
-  /** @type {Record<string, string>} */
-  const callers = {}
+  /** @type {Map<string, string>} */
+  const callers = new Map()
   for (const [name, part] of Object.entries(components)) {
     if (!isMap(part) || !/** @type {readonly string[]} */ (componentTypes).includes(part.type)) continue
     checkComponent(doc, name, part, callers, company)
@@ -64,11 +68,11 @@ function checkNames(doc) {
 function checkOwner(doc, company) {
   const { name, owner } = doc.data
   if (typeof owner !== 'string' || !company.knows('Team')) return
-  const lines = company.list('repositories'), line = lines?.[name], home = teamOfLine(line)
+  const lines = company.list('repositories'), line = under(lines, name), home = teamOfLine(line)
   if (!hasTeam(company, owner)) doc.say(['owner'], `There is no team ${owner}.`)
-  else if (!lines) return
+  else if (!lines || doc.file.startsWith('golden-paths/')) return // a practice app has no line there
   else if (line === undefined) doc.say(['owner'], `org does not know ${name}. Use pave app create.`)
-  else if (mapOf(line).retired) doc.say(['name'], `${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
+  else if (company.ended(name)) doc.say(['name'], `${name} was retired on ${company.ended(name)}, and its name is never given again. Pick another.`)
   else if (home && !sameTeam(company, home, owner)) doc.say(['owner'], `org says ${name} belongs to ${home}. Use pave app move.`, { follows: 'org/repositories.yaml' })
 }
 
@@ -82,7 +86,7 @@ export const hasTeam = (company, name) => Boolean(teamOf(company, name))
 /** @param {Company} company @param {string} a @param {string} b */
 const sameTeam = (company, a, b) => a === b || teamOf(company, a) === teamOf(company, b)
 
-/** @param {Known} doc @param {string} name @param {Record<string, any>} part @param {Record<string, string>} callers @param {Company} [company] */
+/** @param {Known} doc @param {string} name @param {Record<string, any>} part @param {Map<string, string>} callers @param {Company} [company] */
 function checkComponent(doc, name, part, callers, company) {
   /** @type {Place} */
   const at = ['components', name]
@@ -94,14 +98,14 @@ function checkComponent(doc, name, part, callers, company) {
   }
 
   for (const used of listOf(part.uses)) {
-    if (used in resources || (used in mapOf(app.components) && used !== name)) continue
+    if (has(resources, used) || (has(app.components, used) && used !== name)) continue
     const place = [...at, 'uses'], other = used.split('/')[0], home = company?.one('App', other)
     if (used === name) doc.say(place, `${name} does not use itself.`)
     else if (home && other !== app.name) doc.say(place, `${used} belongs to ${other}, and only ${other} can use it. Call ${other}, or ask ${home.data?.owner ?? 'its team'} for a worker that calls ${app.name}.`)
     else doc.say(place, `${used} is not in this app.${didYouMean(used, justNames(Object.keys(resources)))}`)
   }
   if (part.type === 'worker') {
-    const topics = listOf(part.uses).filter(used => mapOf(resources[used]).type === 'topic')
+    const topics = listOf(part.uses).filter(used => mapOf(under(resources, used)).type === 'topic')
     if (!topics.length) doc.say(at, `${name} uses no topic, so nothing starts it. Add its topic to uses. If the clock or a person starts it, it is a job.`)
     else if (topics.length > 1) doc.say([...at, 'uses'], `${name} uses ${topics.length} topics. A worker takes its work from one. Make a worker for each.`)
   }
@@ -122,15 +126,15 @@ function checkDifferences(doc, at, part) {
     for (const [setting, value] of Object.entries(mapOf(mapOf(differs).settings))) {
       const place = [...at, 'environments', environment, 'settings', setting]
       checkSetting(doc, place, setting, value)
-      if (!(setting in mapOf(part.settings))) doc.say([...at, 'environments', environment], `${setting} exists only in ${environment}. Say it once for all first.`)
+      if (!has(part.settings, setting)) doc.say([...at, 'environments', environment], `${setting} exists only in ${environment}. Say it once for all first.`)
     }
   }
 }
 
-/** Who may come in at an api. @param {Known} doc @param {string} name @param {Record<string, any>} openTo @param {Record<string, string>} callers @param {Company} [company] */
+/** Who may come in at an api. @param {Known} doc @param {string} name @param {Record<string, any>} openTo @param {Map<string, string>} callers @param {Company} [company] */
 function checkDoors(doc, name, openTo, callers, company) {
   const at = ['components', name, 'openTo'], app = doc.data.name
-  if ('agents' in openTo && Object.keys(openTo).length > 1) doc.say([...at, 'agents'], 'Agents get a component of their own, because it speaks another language to them.')
+  if (has(openTo, 'agents') && Object.keys(openTo).length > 1) doc.say([...at, 'agents'], 'Agents get a component of their own, because it speaks another language to them.')
   for (const who of Object.keys(openTo)) {
     const place = [...at, who]
     if (who.startsWith('team/')) {
@@ -141,9 +145,10 @@ function checkDoors(doc, name, openTo, callers, company) {
       if (!partner) doc.say(place, `There is no partner ${who.slice(8)}. ${ask}`)
       else if (!partner.broken && !listOf(partner.data.calls).includes(app)) doc.say(place, `${who.slice(8)} may not call ${app}. ${ask}`)
     } else if (!['public', 'staff', 'agents'].includes(who)) {
-      if (who in callers) doc.say(place, `${who} already has a way in, at ${callers[who]}.`)
-      callers[who] = name
+      if (callers.has(who)) doc.say(place, `${who} already has a way in, at ${callers.get(who)}.`)
+      callers.set(who, name)
       if (who === app) doc.say(place, 'An app does not call itself. Use uses.')
+      else if (company?.ended(who)) doc.note(place, over(who))
       else if (company?.knows('App') && !company.one('App', who)) doc.say(place, `There is no app ${who}.${didYouMean(who, justNames(company.all('App').keys()))}`)
     }
   }
@@ -185,8 +190,11 @@ function startsOf(field, low, high) {
   return /** @type {number[]} */ ([...out])
 }
 
+/** An open door for somebody who never comes again lets nobody in, so it holds nothing up. @param {string} app */
+const over = app => `${app} was retired. Take this line out.`
+
 /** Does this app let somebody in? @param {Known} doc @param {string} who */
-export const opensTo = (doc, who) => Object.values(mapOf(doc.data?.components)).some(part => who in mapOf(mapOf(part).openTo))
+export const opensTo = (doc, who) => Object.values(mapOf(doc.data?.components)).some(part => has(mapOf(part).openTo, who))
 /** Does this app call it? @param {Known} doc @param {string} whom */
 export const callsIt = (doc, whom) => Object.values(mapOf(doc.data?.components)).some(part => listOf(mapOf(part).calls).includes(whom))
 
@@ -210,12 +218,14 @@ export function checkBothSides(company) {
     for (const who of Object.keys(mapOf(doc.data.openTo))) {
       if (who.startsWith('agent/')) { checkAgentWay(doc, who.slice(6), partner, company); continue }
       const app = apps.get(who)
-      if (!app) doc.say(['openTo', who], `There is no app ${who}.`)
+      if (!app && company.ended(who)) doc.note(['openTo', who], over(who))
+      else if (!app) doc.say(['openTo', who], `There is no app ${who}.`)
       else if (!app.broken && !callsIt(app, `partner/${partner}`)) doc.note(['openTo', who], `${who} does not call ${partner} yet. Nothing is open until it does.`, { follows: app.file })
     }
     for (const who of listOf(doc.data.calls)) {
       const app = apps.get(who)
-      if (!app) doc.say(['calls'], `There is no app ${who}.`)
+      if (!app && company.ended(who)) doc.note(['calls'], over(who))
+      else if (!app) doc.say(['calls'], `There is no app ${who}.`)
       else if (!app.broken && !opensTo(app, `partner/${partner}`)) doc.note(['calls'], `${who} is not open to ${partner} yet. Nothing is open until it is.`, { follows: app.file })
     }
   }
@@ -226,7 +236,7 @@ export function checkBothSides(company) {
 function checkCall(doc, at, called, app, company) {
   const other = company.one('App', called)
   if (!other) {
-    const own = called in { ...mapOf(doc.data.components), ...mapOf(doc.data.resources) }
+    const own = has(doc.data.components, called) || has(doc.data.resources, called)
     doc.say(at, own ? `${called} is in this app: put it in uses.` : `There is no app ${called}.${didYouMean(called, justNames(company.all('App').keys()))}`)
   } else if (!other.broken && !opensTo(other, app)) {
     doc.say(at, `${called} is not open to ${app}. Ask ${other.data.owner} to add '${app}: [...]' under openTo in ${called}/app.yaml.`, { follows: other.file })
@@ -237,7 +247,7 @@ function checkCall(doc, at, called, app, company) {
 function checkPartnerCall(doc, at, name, app, company) {
   if (!company.knows('Partner')) return
   const partner = company.one('Partner', name)
-  if (!partner || (!partner.broken && !(app in mapOf(partner.data.openTo)))) doc.say(at, `${name} is not open to ${app}. Ask with pave partner request ${name}.`)
+  if (!partner || (!partner.broken && !has(partner.data.openTo, app))) doc.say(at, `${name} is not open to ${app}. Ask with pave partner request ${name}.`)
 }
 
 /** @param {Known} doc @param {string} agent @param {string} partner @param {Company} company */
@@ -250,12 +260,12 @@ function checkAgentWay(doc, agent, partner, company) {
 
 /** Two apps can't have a thing with one name in OpenRiti: refunds and api-db, or refunds-api and db. @param {Map<string, Known>} apps */
 function checkClashes(apps) {
-  /** @type {Record<string, string>} */
-  const made = {}
+  /** @type {Map<string, string>} */
+  const made = new Map()
   for (const [app, doc] of apps) for (const part of ['components', 'resources']) for (const name of Object.keys(mapOf(doc.data?.[part]))) {
-    const full = `${app}-${name}`
-    made[full] ??= app
-    if (made[full] !== app) doc.say([part, name], `${full} would have the same name as something in ${made[full]}. Pick another.`)
+    const full = `${app}-${name}`, first = made.get(full) ?? app
+    made.set(full, first)
+    if (first !== app) doc.say([part, name], `${full} would have the same name as something in ${first}. Pick another.`)
   }
 }
 

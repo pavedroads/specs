@@ -57,8 +57,8 @@ export function sharedFileOf(repository) {
   return /** @type {readonly string[]} */ (plain).includes(repository) || repository.startsWith('team-') ? 'repository.yml' : 'app.yml'
 }
 
-/** No app, component or resource can be called like one of these words. */
-export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview'])
+/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. */
+export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor'])
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export const takenEndings = /** @type {const} */ (['-next', '-rw', '-ro', '-r'])
 

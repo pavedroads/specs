@@ -25,7 +25,8 @@ const places = [
   ['versions', /^golden-paths\/versions\.yaml$/],
   ['Agent', /^agents\/([^/]+)\/agent\.yaml$/],
   ['Image', /^images\/([^/]+)\.yaml$/],
-  ['App', /^([^/]+)\/app\.yaml$/],
+  // Our practice apps have no repository of their own. They lie beside the starter code, and their cells in deployments like all others.
+  ['App', /^(?:golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.yaml$/],
   ['stand-in', /^([^/]+)\/tests\/stand-ins\/([^/]+)\.json$/],
   ['Request', /(?:^|\/)pave-request\.json$/]
 ]
@@ -40,6 +41,9 @@ export function kindOfPlace(file) {
     if (hit) return { kind, name: hit.slice(1).filter(Boolean).join('/') }
   }
 }
+
+/** Every kind of file that stands in here, by its place. @param {Files} files @returns {Set<Kind | List>} */
+export const kindsIn = files => new Set(Object.keys(files).flatMap(file => kindOfPlace(file)?.kind ?? []))
 
 /** Does this file belong to us at all? By its place, or because it begins with our apiVersion. @param {string} file @param {string} text */
 export const isOurs = (file, text) => Boolean(kindOfPlace(file)) || /^\s*["']?apiVersion["']?\s*:\s*["']?pavedroads\.dev\//m.test(text) || /^\s*\{\s*"apiVersion"\s*:\s*"pavedroads\.dev\//.test(text)
@@ -59,7 +63,7 @@ export class Company {
       doc.broken = doc.data === undefined
       doc.home = Boolean(place)
       const said = Array.isArray(doc.data) ? undefined : doc.data?.kind
-      doc.kind = place?.kind ?? (typeof said === 'string' && said in kinds ? /** @type {Kind} */ (said) : undefined)
+      doc.kind = place?.kind ?? (typeof said === 'string' && Object.hasOwn(kinds, said) ? /** @type {Kind} */ (said) : undefined)
       doc.name = place?.name ?? String(doc.data?.name ?? '')
       this.docs.push(doc)
       if (!place) continue
@@ -74,6 +78,11 @@ export class Company {
   one(kind, name) { return this.all(kind).get(name) }
   /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
   list(kind) { return [...this.all(kind).values()][0]?.data }
+  /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
+  ended(app) {
+    const lines = this.list('repositories'), line = lines && Object.hasOwn(lines, app) ? lines[app] : undefined
+    return typeof line === 'object' ? line?.retired : undefined
+  }
   /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
   knows(kind) { return this.sees.has(kind) || this.all(kind).size > 0 }
 }

@@ -13,20 +13,24 @@ const shared = ['org', 'guardrails', 'images', 'agents', 'golden-paths', 'deploy
 /** GitHub did not answer, or not in the way we know. It is not the fault of whoever asked. */
 export class Unreadable extends Error {}
 
-/** @param {string} address @param {typeof fetch} ask @returns {Promise<Buffer | undefined>} */
-async function get(address, ask) {
+/** What lies at an address, or nothing when GitHub says that nothing is there. @template T @param {string} address @param {typeof fetch} ask @param {(bytes: Buffer) => T} open @returns {Promise<T | undefined>} */
+async function get(address, ask, open) {
   let trouble = ''
   for (const wait of [0, 1000, 4000]) {
     await new Promise(done => setTimeout(done, wait))
     try {
       const answer = await ask(address, { signal: AbortSignal.timeout(20_000) })
       if (answer.status === 404) return undefined
-      if (answer.ok) return Buffer.from(await answer.arrayBuffer())
+      // Opened in here, so half an answer is asked for once more, like no answer at all.
+      if (answer.ok) return open(Buffer.from(await answer.arrayBuffer()))
       trouble = `GitHub answered ${answer.status}`
-    } catch { trouble = 'GitHub did not answer' }
+    } catch { trouble = 'GitHub did not answer, or sent only a part' }
   }
-  throw new Unreadable(`We could not read ${address.split('/').slice(3, 5).join('/')}: ${trouble}. It is not you. Try again in a minute.`)
+  throw unread(address.split('/').slice(3, 5).join('/'), trouble)
 }
+
+/** @param {string} what @param {string} trouble */
+const unread = (what, trouble) => new Unreadable(`We could not read ${what}: ${trouble}. It is not you. Try again in a minute.`)
 
 /** The files of a packed repository, without the folder that GitHub puts around them. @param {Uint8Array} packed @returns {Files} */
 export function unpack(packed) {
@@ -43,21 +47,22 @@ export function unpack(packed) {
 }
 
 /**
- * Everything on main that a check compares with: teams, partners, rules, images, agents, paths and every app.yaml.
+ * Everything on main that a check compares with: teams, partners, rules, images, agents, paths, cells and every app.yaml.
  * @param {typeof fetch} [ask] @returns {Promise<Files>}
  */
 export async function companyOnMain(ask = fetch) {
   /** @type {Files} */
   const files = {}
   await Promise.all(shared.map(async repository => {
-    const packed = await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/refs/heads/main`, ask)
-    if (!packed && repository === 'org') throw new Unreadable('org has no main, so nobody can say who is in which team. It is not you.')
-    for (const [path, text] of Object.entries(packed ? unpack(packed) : {})) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
+    const found = await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/refs/heads/main`, ask, unpack)
+    if (!found) throw unread(`${organisation}/${repository}`, 'GitHub says that it is not there')
+    for (const [path, text] of Object.entries(found)) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
   }))
-  const list = read(files['org/repositories.yaml'] ?? '').data ?? {}
+  const list = read(files['org/repositories.yaml'] ?? '').data
+  if (!list) throw unread('org/repositories.yaml', 'it is not there, or nobody can read it')
   await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([app]) => {
-    const text = await get(`https://raw.githubusercontent.com/${organisation}/${app}/main/app.yaml`, ask)
-    if (text) files[`${app}/app.yaml`] = text.toString('utf8')
+    const text = await get(`https://raw.githubusercontent.com/${organisation}/${app}/main/app.yaml`, ask, String)
+    if (text !== undefined) files[`${app}/app.yaml`] = text
   }))
   return files
 }

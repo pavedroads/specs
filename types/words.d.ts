@@ -60,7 +60,7 @@ export declare const tools: readonly ['pave', 'golden-paths', 'workflows', 'clus
 export declare const plain: readonly ['.github', 'deployments', 'handbook', 'images', 'org', 'specs', 'porthos-results'];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
-/** No app, component or resource can be called like one of these words. */
+/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. */
 export declare const takenWords: readonly string[];
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
