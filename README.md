@@ -76,7 +76,7 @@ pave.prefer = { release: 'a-serious-flaw' }   // this call, this answer, until y
 
 ## Change something here
 
-One more optional key is a small change. Taking a word away, renaming it or making it a must is a new version of that contract, and the old one works for 90 days at least. Write the example first, then the schema, then the check.
+One more optional key is a small change. Taking a word away, renaming it or making it a must is a new version of that contract, and the old one works for 90 days at least. Each pull request is compared with `main` for that (`check/older.js`). Write the example first, then the schema, then the check.
 
 **The spec says what is promised.** [Why and what](openspec/changes/agree-the-contracts/proposal.md), [how](openspec/changes/agree-the-contracts/design.md), [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md). It was written first, and it is what we build against.
 
