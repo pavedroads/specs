@@ -161,7 +161,7 @@ export class StandIn {
     const owner = app ?? about?.split('/')[0] ?? message?.replace(/-\d+$/, '')
     if (owner !== undefined && !(owner in this.apps)) return String(owner)
     if (team !== undefined && !first.value.teams.some((/** @type {any} */ one) => one.name === team)) return String(team)
-    if (agent !== undefined && !agents.some((/** @type {any} */ one) => one.name === agent)) return String(agent)
+    if (agent !== undefined && agent !== 'all' && !agents.some((/** @type {any} */ one) => one.name === agent)) return String(agent)
     if (record !== undefined && name === undefined && !this.records.has(record) && !examplesOf(operation('record')).some(one => one.value.record === record) && !['R-1046', 'R-1090', 'R-1094', 'R-1107'].includes(record)) return String(record)
   }
 
