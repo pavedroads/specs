@@ -59,8 +59,8 @@ describe('who may ask', () => {
     ['chloe-dubois', 'POST /v1/apps/refunds/pause?plan=yes', { reason: 'INC-209' }, 200], ['daniel-cho', 'POST /v1/apps/refunds/pause?plan=yes', { reason: 'INC-209' }, 200], ['ravi-shah', 'POST /v1/apps/refunds/pause?plan=yes', { reason: 'INC-209' }, 403],
     ['chloe-dubois', 'GET /v1/apps/refunds/logs', undefined, 200], ['ines-carvalho', 'GET /v1/apps/refunds/logs', undefined, 403], ['an-auditor', 'GET /v1/records/R-1077', undefined, 200], ['an-auditor', 'GET /v1/apps', undefined, 403],
     ['upkeep', 'GET /v1/apps/refunds', undefined, 200], ['upkeep', 'POST /v1/apps/refunds/retire', {}, 403], ['somebody-else', 'GET /v1/me', undefined, 403],
-    ['letterbox-staging', 'GET /v1/letters', undefined, 200], ['leila-haddad', 'GET /v1/letters', undefined, 403], ['letterbox-staging', 'GET /v1/apps', undefined, 403], ['tom-okafor', 'POST /v1/agents/upkeep/resume', {}, 202], ['leila-haddad', 'POST /v1/agents/upkeep/resume', {}, 403],
-    ['leila-haddad', 'POST /v1/agents/upkeep/pause', { reason: 'Too many pull requests' }, 403], ['daniel-cho', 'POST /v1/agents/all/pause', { reason: 'INC-231' }, 202], ['chloe-dubois', 'POST /v1/agents/upkeep/pause', { reason: 'INC-231' }, 202], ['daniel-cho', 'POST /v1/agents/nobody/pause', { reason: 'INC-231' }, 404]
+    ['letterbox-staging', 'GET /v1/letters', undefined, 200], ['leila-haddad', 'GET /v1/letters', undefined, 403], ['letterbox-staging', 'GET /v1/apps', undefined, 403], ['tom-okafor', 'POST /v1/agents/upkeep/resume', {}, 202], ['leila-haddad', 'POST /v1/agents/upkeep/resume', {}, 202],
+    ['ben-whitfield', 'POST /v1/agents/upkeep/pause', { reason: 'Too many pull requests' }, 202], ['an-auditor', 'POST /v1/agents/upkeep/pause', { reason: 'Too many pull requests' }, 403], ['an-auditor', 'POST /v1/records/R-1077/yes', undefined, 403], ['upkeep', 'POST /v1/agents/all/pause', { reason: 'Too many pull requests' }, 403], ['daniel-cho', 'POST /v1/agents/all/pause', { reason: 'INC-231' }, 202], ['chloe-dubois', 'POST /v1/agents/upkeep/pause', { reason: 'INC-231' }, 202], ['daniel-cho', 'POST /v1/agents/nobody/pause', { reason: 'INC-231' }, 404]
   ])) test(`${who}: ${call} gives ${status}`, () => assert.equal(ask(new StandIn(), who, call, body).status, status))
   test('a no for another app names its own team and people', () => {
     const { body } = ask(new StandIn(), 'leila-haddad', 'POST /v1/releases', { app: 'ledger' })
@@ -73,6 +73,11 @@ test('Something looks wrong at night: one person stops all agents, and starting 
   assert.deepEqual(ask(pave, 'daniel-cho', 'POST /v1/agents/all/pause?plan=yes', { reason: 'INC-231' }).body.would, ['no agent takes another step', 'apps, releases and Dependabot go on'])
   assert.equal(ask(pave, 'daniel-cho', 'POST /v1/agents/all/pause', { reason: 'INC-231' }).body.waitsFor, 'the end of their steps')
   assert.equal(ask(pave, 'tom-okafor', 'POST /v1/agents/all/resume', {}).body.waitsFor, 'a yes from a second person')
+  const serious = { reason: 'It merged a change that no test had run', serious: true }
+  assert.match(ask(pave, 'sofia-marques', 'POST /v1/agents/upkeep/pause?plan=yes', serious).body.would[1], /^it is at 0 for this work in every team/)
+  assert.equal(ask(pave, 'sofia-marques', 'POST /v1/agents/upkeep/pause', serious).body.record, 'R-1123')
+  assert.deepEqual(ask(pave, 'sofia-marques', 'POST /v1/agents/upkeep/pause', serious, { prefer: 'example=serious-needs-a-team-that-uses-it' }).status, 403)
+  assert.equal(ask(pave, 'sofia-marques', 'POST /v1/agents/upkeep/pause', { serious: true }).body.message, 'reason is missing. Say why, in one sentence.')
 })
 
 test('A rule says no', () => {

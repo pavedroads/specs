@@ -47,6 +47,7 @@ describe('the description is whole', () => {
       const codes = Object.keys(operation.responses), open = operation['x-who'].includes('everybody')
       assert.match(operation.summary, /[.?]$/, `${method} ${path}`)
       assert.ok(operation['x-who'].length && operation.tags.length === 1, `${method} ${path}`)
+      if (!open) assert.ok(examplesOf(operation).some(({ status, when }) => status === 403 && when === undefined), `${method} ${path} has no 403 for whoever may not`)
       if (!open) for (const code of ['401', '403', '503']) assert.ok(codes.includes(code), `${method} ${path} says nothing about ${code}`)
       if (operation.requestBody) assert.ok(codes.includes('400'), `${method} ${path} says nothing about 400`)
       if (/\{/.test(path)) assert.ok(codes.includes('404') || operation['x-who'].includes('letterbox'), `${method} ${path} says nothing about 404`)

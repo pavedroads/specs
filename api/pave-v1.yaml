@@ -809,6 +809,7 @@ paths:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
                 an-agent: {x-when: {who: agent}, value: {message: 'No. An agent is never one of the two.', page: 'https://pavedroads.dev/no/an-agent-never-says-yes/', rule: SEC-03}}
+                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security}}
                 your-own-ask: {x-when: {who: leila-haddad, record: R-1077}, value: {message: 'You asked for this. Somebody else has to agree.', page: 'https://pavedroads.dev/no/not-your-role/', rule: SEC-03, ask: Sofia or Yuki}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409':
@@ -882,17 +883,24 @@ paths:
     post:
       operationId: pauseAgent
       tags: [company]
-      summary: 'Stop one agent, or `all`, at its next step. One person is enough: from its team, from Security, or on call.'
+      summary: 'Stop one agent, or `all`, at its next step. Everybody of ours may, alone and at once. `serious` is for a team that uses it, and for Security.'
       x-command: pave agent pause upkeep --reason "Too many pull requests"
-      x-who: [team, security, on-call]
+      x-who: [person]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {upkeep: {value: {reason: Too many pull requests}}, all: {value: {reason: INC-231}}}}}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/StopAgent'}, examples: {upkeep: {value: {reason: Too many pull requests}}, all: {value: {reason: INC-231}}, serious: {value: {reason: 'It merged a change that no test had run', serious: true}}}}}}
       responses:
-        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['upkeep takes no other step']}}, all: {x-when: {agent: all}, value: {would: ['no agent takes another step', 'apps, releases and Dependabot go on']}}}}}}
-        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1120, page: 'http://portal.pavedroads.localhost:7080/records/R-1120', waitsFor: the end of its step, usually: 1 minute}}, all: {x-when: {agent: all}, value: {record: R-1122, page: 'http://portal.pavedroads.localhost:7080/records/R-1122', waitsFor: the end of their steps, usually: 1 minute}}}}}}
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['upkeep takes no other step']}}, all: {x-when: {agent: all}, value: {would: ['no agent takes another step', 'apps, releases and Dependabot go on']}}, serious: {x-when: {serious: true}, value: {would: ['upkeep takes no other step', 'it is at 0 for this work in every team, before its card says so']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1120, page: 'http://portal.pavedroads.localhost:7080/records/R-1120', waitsFor: the end of its step, usually: 1 minute}}, all: {x-when: {agent: all}, value: {record: R-1122, page: 'http://portal.pavedroads.localhost:7080/records/R-1122', waitsFor: the end of their steps, usually: 1 minute}}, serious: {x-when: {serious: true}, value: {record: R-1123, page: 'http://portal.pavedroads.localhost:7080/records/R-1123', waitsFor: the end of its step, usually: 1 minute}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
-        '403': {$ref: '#/components/responses/NotYourRole'}
+        '403':
+          description: 'A guest stops nothing, and `serious` takes trust away in every team'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security}}
+                serious-needs-a-team-that-uses-it: {x-when: never, value: {message: 'Only a team that uses upkeep, or Security, can call this serious.', page: 'https://pavedroads.dev/no/not-your-role/', hint: 'Leave --serious out, and it stops at once all the same.', ask: Security}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409': {$ref: '#/components/responses/UnderWay'}
         '503': {$ref: '#/components/responses/OurTurn'}
@@ -901,9 +909,9 @@ paths:
     post:
       operationId: resumeAgent
       tags: [company]
-      summary: 'Let one agent, or `all`, work again. Whoever may stop it can ask, and a second person agrees.'
+      summary: 'Let one agent, or `all`, work again. It takes two people, and one of them is from a team that uses it or from Security.'
       x-command: pave agent resume upkeep
-      x-who: [team, security, on-call]
+      x-who: [person]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
       requestBody: {required: false, content: {application/json: {schema: {$ref: '#/components/schemas/MaybeReason'}, examples: {upkeep: {value: {reason: Its limit is lower now}}}}}}
       responses:
@@ -1125,6 +1133,14 @@ components:
         tier: {enum: [critical, standard, low], otherValues: {critical: [high, '1', gold], standard: [medium, normal], low: [small]}, description: How bad it is when it stops.}
         data: {enum: [public, internal, confidential], otherValues: {confidential: [secret, private, personal, pii]}, description: The most private data in it.}
         reason: {$ref: '#/components/schemas/Sentence', description: Why now. It goes into the record.}
+    StopAgent:
+      type: object
+      required: [reason]
+      ifMissing: {reason: 'reason is missing. Say why, in one sentence.'}
+      additionalProperties: false
+      properties:
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+        serious: {type: boolean, description: 'true: it made a serious mistake. Pave holds it at 0 for this kind of work in every team, before its card says so. Without it the agent is only paused.', say: 'serious takes true, or leave it out.'}
     Reason: {type: object, additionalProperties: false, required: [reason], ifMissing: {reason: 'reason is missing. Say why, in one sentence.'}, properties: {reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}}}
     MaybeReason: {type: object, additionalProperties: false, properties: {reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}}}
     Order:
