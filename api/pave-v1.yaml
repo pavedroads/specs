@@ -4,6 +4,7 @@
 #              pave-approval, letterbox
 #   x-command  the command that makes this call
 #   x-again    in production Pave wants the second factor once more, after the ask
+#   x-not-for-a-plan  words that the real ask needs, and a plan does without
 #   x-when     beside an example: with which app, record, reason or person it is the answer. Examples for the same call follow each
 #              other, and the last one stays.
 openapi: 3.1.1
@@ -603,6 +604,7 @@ paths:
       summary: Set a secret. The command seals the value on the laptop, so nobody on the way can read it. In production somebody else agrees to exactly this value.
       x-command: pave secret set refunds/CARD_PROCESSOR_KEY --env staging
       x-who: [team]
+      x-not-for-a-plan: [sealed]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
       requestBody:
         required: true
@@ -1241,13 +1243,13 @@ components:
       type: object
       additionalProperties: false
       notHere: {value: 'Never send the value. The command seals it on your laptop: pave secret set.'}
-      required: [app, component, name, environment, sealed]
+      required: [app, component, name, environment]
       properties:
         app: {$ref: '#/components/schemas/Name', description: The app.}
         component: {$ref: '#/components/schemas/Name', description: The component that reads it.}
         name: {type: string, pattern: '^[A-Z][A-Z0-9_]*$', maxLength: 64, say: 'name: write it as in app.yaml, such as CARD_PROCESSOR_KEY.', description: 'Its name in app.yaml.'}
         environment: {$ref: '#/components/schemas/Environment', description: Where.}
-        sealed: {type: string, pattern: '^[A-Za-z0-9_-]{82,90000}$', say: 'sealed: this is no sealed value. Update the command, then try again: pave secret set.', description: 'Fresh public key (32 bytes), beginning (12), text, tag (16), as base64url. X25519, HKDF-SHA-256, AES-256-GCM, bound to `<environment>/<app>/<component>/<NAME>`.'}
+        sealed: {type: string, pattern: '^[A-Za-z0-9_-]{82,90000}$', say: 'sealed: this is no sealed value. Update the command, then try again: pave secret set.', description: 'Needed for everything but a plan. Fresh public key (32 bytes), beginning (12), text, tag (16), as base64url. X25519, HKDF-SHA-256, AES-256-GCM, bound to `<environment>/<app>/<component>/<NAME>`.'}
         reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
     NewTeam:
       type: object
@@ -1270,7 +1272,7 @@ components:
       say: 'Say one thing about them: role, to, away or leaves.'
       oneOf: [{required: [role]}, {required: [to]}, {required: [away]}, {required: [leaves]}]
       properties:
-        person: {$ref: '#/components/schemas/Person', description: Who.}
+        person: {$ref: '#/components/schemas/Person', description: 'Who. Somebody who is not in org/accounts.yaml yet is named by their account at GitHub.'}
         role: {$ref: '#/components/schemas/Role', description: 'They join, or get this role.'}
         to: {$ref: '#/components/schemas/Name', description: They move to this team.}
         away: {type: [string, boolean], pattern: '^\d{4}-\d\d-\d\d$', say: 'away: the first day back, such as 2027-04-05, or false.', description: 'The first day back, or false when they are back already. Until then no yes is asked of them.'}
