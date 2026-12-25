@@ -85,7 +85,7 @@ export class StandIn {
       return { status: 403, body: this.#named(refusal, values) }
     }
 
-    const wrong = wrongWithAsk(call, asked.body)[0]
+    const wrong = wrongWithAsk(call, asked.body, { plan })[0]
     if (wrong) return no(400, wrong, wrong.startsWith('This looks like') ? 'something-private' : 'not-a-word')
     if (call.method === 'GET' || plan || caller.kind !== 'person') return this.#pick(call, examples, values, caller, plan)
     return this.#once(call, examples, values, caller, asked)

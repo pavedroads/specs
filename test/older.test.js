@@ -9,7 +9,7 @@ import { contractsIn, refusedNow, takenAway } from '../check/older.js'
 
 const root = join(import.meta.dirname, '..'), now = contractsIn(root)
 const app = 'contracts/app-file/v1/app.schema.json', record = 'contracts/run-record/v1/record.schema.json', common = 'contracts/common/v1/common.schema.json', api = 'api/pave-v1.yaml'
-const copy = 'contracts/evidence/v1/copy.schema.json', request = 'contracts/pave-api/v1/request.schema.json'
+const copy = 'contracts/evidence/v1/copy.schema.json', request = 'contracts/pave-api/v1/request.schema.json', agent = 'contracts/agent-card/v1/agent.schema.json'
 /** What we say after a change of today's contracts. @param {(files: any) => void} change */
 const after = change => { const files = structuredClone(now); change(files); return takenAway(now, files) }
 
@@ -49,7 +49,10 @@ describe('a new version', () => {
     ['less behind a condition', files => { files[request].$defs.version.properties.version = { type: 'integer' } }, /when ask is version, version: a string does not fit any more\.$|^contracts\/pave-api\/v1\/request\.schema\.json: version, version: a string does not fit any more\.$/],
     ['a new condition', files => { files[app].allOf = [...(files[app].allOf ?? []), { if: { required: ['tier'] }, then: { required: ['budget'] } }] }, /there is a new condition\.$/],
     ['a smaller limit', files => { files[app].properties.purpose.maxLength = 5 }, /purpose: maxLength is 5 now\.$/],
-    ['a pattern where none was', files => { files[app].properties.tier = { type: 'string' }; files[app].properties.data.enum = ['public'] }, /data: the word (internal|confidential) is gone\.$/],
+    ['a greater limit from below', files => { files[common].$defs.sentence.minLength = 20 }, /minLength is 20 now\.$/],
+    ['a pattern where none was', files => { files[agent].properties.model.properties.name.pattern = '^x' }, /model, name: it has to fit a pattern now\.$/],
+    ['one more must behind a condition', files => { files[app].$defs.resource.allOf[0].then.required.push('size') }, /when type is database, .*size is a must now\.$|size is a must now\.$/],
+    ['fewer names for a setting', files => { files[app].$defs.settings.propertyNames.maxLength = 3 }, /each key: maxLength is 3 now\.$/],
     ['only some words', files => { files[app].properties.purpose.enum = ['x'] }, /purpose: only some words fit now\.$/],
     ['a question wants more', files => { files[api].paths['/v1/waiting'].get.parameters = [{ name: 'team', in: 'query', required: true }] }, /GET \/v1\/waiting: team is a must now\.$/]
   ]
@@ -83,4 +86,5 @@ test('a file that was fine before has to be fine today, whatever the forms say',
   change('contracts/run-record/v1/examples/R-1077.json', '"state": "done"', '"state": "refused"')
   change('contracts/evidence/v1/examples/permit-app.json', '"environment": "production"', '"environment": "somewhere"')
   assert.deepEqual(refusedNow(before).map(line => line.replace(/ line \d+ .*/, '')).sort(), ['company/refunds/app.yaml', 'contracts/evidence/v1/examples/permit-app.json', 'contracts/run-record/v1/examples/R-1077.json'])
+  assert.throws(() => execFileSync(process.execPath, [join(root, 'check/older.js'), before], { stdio: 'pipe' }), error => /** @type {any} */ (error).status === 3 && /^company\/refunds\/app\.yaml line 6 was fine before: tier: vital does not exist\./m.test(String(/** @type {any} */ (error).stdout)), 'as a program too')
 })

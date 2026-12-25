@@ -93,16 +93,20 @@ export function checkChange(before, after, { today = now() } = {}) {
   // Both are asked with the same eyes. Else the first app of the company would bring to light old troubles of others, and pay for them.
   // And whoever takes away the last partner would hear nothing, because nobody could say any more which partners there are.
   const kinds = new Set([...kindsIn(before), ...kindsIn(after)]), fresh = companyOf(after, today, kinds), old = companyOf(before, today, kinds)
-  const problems = said(fresh, 'problems'), known = standing(said(old, 'problems'), problems), added = problems.filter(problem => !known.has(problem))
+  const problems = said(fresh, 'problems'), known = standing(said(old, 'problems'), problems), follows = problems.filter(problem => !known.has(problem) && isSecondHalf(problem, before, after)), added = problems.filter(problem => !known.has(problem) && !follows.includes(problem))
   const notes = said(fresh, 'notes'), waiting = standing(said(old, 'notes'), notes)
   const refused = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
   const told = [
     ...causesOnly(notes.filter(note => !waiting.has(note)), added),
+    ...follows.map(problem => ({ ...problem, message: 'The line in org goes first. Write the same team here next.' })),
     ...causesOnly(problems.filter(problem => known.has(problem))).map(problem => ({ ...problem, message: `${wrongBefore}${problem.message}` })),
     ...lost(before, after)
   ]
   return { ok: refused.length === 0, files: fresh.docs.length, problems: refused, notes: plain(told) }
 }
+
+/** An app moves to another team in two repositories, so one half is always first. It is the line in org: it needs a yes from outside the team. The other way round stays refused. @param {Said} problem @param {Files} before @param {Files} after */
+const isSecondHalf = ({ file, place }, before, after) => place === '["owner"]' && before[file] === after[file] && before['org/repositories.yaml'] !== after['org/repositories.yaml']
 
 /**
  * What stood there before, whatever its line is now. The same words count only as often as they stood there, first at their own place:

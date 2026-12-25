@@ -27,7 +27,9 @@ export declare function callFor(method: string, path: string): {
     call: Call;
     words: Record<string, string>;
 } | undefined;
-/** Everything that is wrong with what somebody sent, as sentences for them. An empty list: it fits. @param {Call} call @param {unknown} body @returns {string[]} */
-export declare function wrongWithAsk({ operation }: Call, body: unknown): string[];
+/** Everything that is wrong with what somebody sent, as sentences for them. An empty list: it fits. A plan does without some words: nothing sealed has to travel for it. @param {Call} call @param {unknown} body @param {{ plan?: boolean }} [how] @returns {string[]} */
+export declare function wrongWithAsk({ operation }: Call, body: unknown, { plan }?: {
+    plan?: boolean;
+}): string[];
 /** Every example of a call, with its answer code. @param {Record<string, any>} operation @returns {Example[]} */
 export declare const examplesOf: (operation: Record<string, any>) => Example[];

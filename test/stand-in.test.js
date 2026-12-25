@@ -167,6 +167,12 @@ describe('the second factor once more, after the ask', () => {
   })
 })
 
+test('Leila asks what a new secret would do, before she types it', () => {
+  const secret = { app: 'refunds', component: 'sender', name: 'CARD_PROCESSOR_KEY', environment: 'production' }
+  assert.equal(ask(new StandIn(), 'leila-haddad', 'POST /v1/secrets?plan=yes', secret).status, 200)
+  const { status, body } = ask(new StandIn(), 'leila-haddad', 'POST /v1/secrets', secret)
+  assert.deepEqual([status, body.message], [400, 'sealed is missing.'])
+})
 test('Owen has an old command', () => {
   const [before, after] = [new StandIn(), new StandIn({ until: '2027-12-31' })].map(pave => ask(pave, 'owen-price', 'GET /v1/apps/refunds'))
   assert.deepEqual(after.body, before.body)
@@ -213,21 +219,22 @@ describe('an odd ask gets an answer, and the next one too', () => {
     const keys = ['app', 'about', 'message', 'team', 'agent', 'record', 'name', 'environment', 'reason', 'component'], odd = [5, null, true, ['refunds'], { a: 1 }, 'constructor', '__proto__', '']
     for (const { method, path, operation } of calls.filter(call => call.operation.requestBody)) {
       const address = pave.address + path.replace('{app}', 'refunds').replace('{record}', 'R-1077').replace('{team}', 'checkout').replace('{agent}', 'upkeep')
-      for (const body of [...keys.flatMap(key => odd.map(value => ({ [key]: value }))), 5, 'x', [], null]) for (const who of ['leila-haddad', 'letterbox-staging', 'constructor']) {
+      for (const body of [...keys.flatMap(key => odd.map(value => ({ [key]: value }))), { name: 'hello', type: 'api' }, { name: 'hello', type: 'api', team: 5 }, 5, 'x', [], null]) for (const who of ['leila-haddad', 'letterbox-staging', 'constructor']) {
         const answer = await fetch(address, { method, headers: { ...headers, authorization: `Bearer ${who}` }, body: JSON.stringify(body) }), said = await answer.json()
         assert.ok(answer.status < 500, `${operation.operationId} ${who} ${JSON.stringify(body)}: ${answer.status}`)
         if (answer.status >= 400) assert.ok(said.message && said.page)
       }
     }
   })
-  test('somebody hangs up in the middle of a word', async t => {
-    const pave = await standIn()
+  test('somebody hangs up in the middle of a word: that is no mistake of ours', async t => {
+    const pave = await standIn(), told = t.mock.method(console, 'error', () => {})
     t.after(() => pave.close())
     await new Promise(done => {
       const line = connect(pave.port, '127.0.0.1', () => line.write('POST /v1/apps HTTP/1.1\r\nhost: pave\r\ncontent-length: 500\r\n\r\n{"name":', () => { line.destroy(); done(undefined) }))
     })
     await new Promise(done => setTimeout(done, 50))
     assert.equal((await fetch(`${pave.address}/v1/apps/refunds`, { headers })).status, 200)
+    assert.equal(told.mock.callCount(), 0)
   })
 })
 /** Sends exactly these letters: fetch mends an odd address before it leaves. @param {number} port @param {string} text @returns {Promise<{ status: number, body: any }>} */
