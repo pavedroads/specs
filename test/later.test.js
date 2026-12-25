@@ -40,7 +40,7 @@ test("the first app of the company does not pay for others' old troubles", () =>
   const before = withChange(rest, 'org/repositories.yaml', 'refunds: checkout\n', '')
   const answer = checkChange(before, { ...rest, 'refunds/app.yaml': refunds }, { today })
   assert.deepEqual(answer.problems.map(problem => problem.file), Array(4).fill('refunds/app.yaml'), 'only its own: the apps it calls are not there yet')
-  assert.ok(answer.notes.some(note => note.file === 'guardrails/partners/bank.yaml' && note.message.endsWith('There is no app payouts.')))
+  assert.ok(answer.notes.some(note => note.file === 'guardrails/partners/bank.yaml' && note.message.includes('There is no app payouts. Is it planned? Make it first with pave app create payouts, or ')))
 })
 
 test('the name of a retired app is never given again', () => {

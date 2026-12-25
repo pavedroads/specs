@@ -1,6 +1,6 @@
 // What no schema can say about an app: it needs other lines, other files, or some arithmetic.
 import { componentTypes, longestName, plain, takenEndings, takenWords, tools } from '../words.js'
-import { didYouMean, minutes, shown, tell } from './hints.js'
+import { didYouMean, minutes, noApp, shown, tell } from './hints.js'
 import { has, isMap, listOf, mapOf, under } from './maps.js'
 
 /** @typedef {import('./company.js').Company} Company */
@@ -142,7 +142,7 @@ function checkDoors(doc, name, openTo, callers, company) {
       callers.set(who, name)
       if (who === app) doc.say(place, 'An app does not call itself. Use uses.')
       else if (company?.ended(who)) doc.note(place, over(who))
-      else if (company?.knows('App') && !company.one('App', who)) doc.say(place, tell`There is no app ${who}.` + didYouMean(who, justNames(company.all('App').keys())))
+      else if (company?.knows('App') && !company.one('App', who)) doc.say(place, noApp(who, company.all('App').keys()))
     }
   }
 }
@@ -212,13 +212,13 @@ export function checkBothSides(company) {
       if (who.startsWith('agent/')) { checkAgentWay(doc, who.slice(6), partner, company); continue }
       const app = apps.get(who)
       if (!app && company.ended(who)) doc.note(['openTo', who], over(who))
-      else if (!app) doc.say(['openTo', who], tell`There is no app ${who}.`)
+      else if (!app) doc.say(['openTo', who], noApp(who, apps.keys()))
       else if (!app.broken && !callsIt(app, `partner/${partner}`)) doc.note(['openTo', who], tell`${who} does not call ${partner} yet. Nothing is open until it does.`, { follows: app.file })
     }
     for (const who of listOf(doc.data.calls)) {
       const app = apps.get(who)
       if (!app && company.ended(who)) doc.note(['calls'], over(who))
-      else if (!app) doc.say(['calls'], tell`There is no app ${who}.`)
+      else if (!app) doc.say(['calls'], noApp(who, apps.keys()))
       else if (!app.broken && !opensTo(app, `partner/${partner}`)) doc.note(['calls'], tell`${who} is not open to ${partner} yet. Nothing is open until it is.`, { follows: app.file })
     }
   }
@@ -230,7 +230,7 @@ function checkCall(doc, at, called, app, company) {
   const other = company.one('App', called)
   if (!other) {
     const own = has(doc.data.components, called) || has(doc.data.resources, called)
-    doc.say(at, own ? tell`${called} is in this app: put it in uses.` : tell`There is no app ${called}.` + didYouMean(called, justNames(company.all('App').keys())))
+    doc.say(at, own ? tell`${called} is in this app: put it in uses.` : noApp(called, company.all('App').keys()))
   } else if (!other.broken && !opensTo(other, app)) {
     doc.say(at, tell`${called} is not open to ${app}. Ask ${other.data.owner} to add '${app}: [...]' under openTo in ${called}/app.yaml.`, { follows: other.file })
   }

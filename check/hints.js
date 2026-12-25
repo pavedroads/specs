@@ -32,6 +32,12 @@ export function didYouMean(word, known, leaveOut = []) {
   return hint ? ` Did you mean ${hint}?` : ''
 }
 
+/** Nobody knows this app: a guess when it is only a slip of the pen, and otherwise what to do now. @param {string} who @param {Iterable<string>} apps */
+export function noApp(who, apps) {
+  const guess = didYouMean(who, Object.fromEntries([...apps].map(name => [name, []])))
+  return tell`There is no app ${who}.` + (guess || tell` Is it planned? Make it first with pave app create ${who}, or take this out until it is there.`)
+}
+
 /** The nearest name, if it is near enough. @param {string} word @param {readonly string[]} names */
 export function near(word, names) {
   const scored = names.map(name => ({ name, score: alike(word, name) })).filter(({ score }) => score >= 0.75).sort((a, b) => b.score - a.score)

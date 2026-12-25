@@ -1,7 +1,7 @@
 // What no schema can say about the other kinds of file.
 import { isTakenForTeams, organisation, rolesOfOneTeam, title, tools, plain } from '../words.js'
 import { hasTeam, teamOf, teamOfLine } from './app.js'
-import { minutes, tell } from './hints.js'
+import { minutes, noApp, tell } from './hints.js'
 import { has, listOf, mapOf, under } from './maps.js'
 
 /** @typedef {import('./company.js').Company} Company */
@@ -67,7 +67,7 @@ export function checkException(doc, company, today) {
   const never = ['SEC-01', 'SEC-03'].includes(rule), unknown = company?.knows('Rule') && !company.one('Rule', String(rule).toLowerCase())
   if (never) doc.say(['rule'], tell`There is no exception for ${rule}. Nobody leaves out a signature or the second person.`)
   else if (unknown) doc.say(['rule'], tell`There is no rule ${rule}.`)
-  if (company?.knows('App') && !company.one('App', app)) doc.say(['app'], tell`There is no app ${app}.`)
+  if (company?.knows('App') && !company.one('App', app)) doc.say(['app'], noApp(app, company.all('App').keys()))
   if (!never && !unknown && typeof rule === 'string' && typeof app === 'string' && typeof name === 'string' && name !== `${rule.toLowerCase()}-${app}` && !name.startsWith(`${rule.toLowerCase()}-${app}-`)) doc.say(['name'], tell`name: write ${rule.toLowerCase()}-${app}, the rule and the app.`)
   if (rule === 'SEC-10' && !image) doc.say(['image'], 'image is missing. For SEC-10 name the image with its digest.')
   if (rule !== 'SEC-10' && image) doc.say(['image'], tell`image goes with SEC-10 only, and this is for ${rule}.`)

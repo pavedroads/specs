@@ -45,7 +45,7 @@ const callOfStatements = /** @type {const} */ ([S, '    schedule: "0 7 1 * *"\n'
 
 test('a new app that calls ledger, and the end of that call', () => {
   const k = story()
-  assert.deepEqual(k.change([...doorOfLedger]), refused(`${L} line 15: There is no app statements.`), 'ledger opens to an app that does not exist')
+  assert.deepEqual(k.change([...doorOfLedger]), refused(`${L} line 15: There is no app statements. Is it planned? Make it first with pave app create statements, or take this out until it is there.`), 'ledger opens to an app that does not exist')
   assert.deepEqual(k.change([S, null, statements], [O, 'specs: platform\n', 'specs: platform\nstatements: settlement\n']), fine, 'pave app create statements --type job')
   assert.deepEqual(k.change([...callOfStatements]), refused(`${S} line 12: ledger is not open to statements. Ask settlement to add 'statements: [...]' under openTo in ledger/app.yaml.`), 'it calls before the door is open')
   assert.deepEqual(k.change([...doorOfLedger]), noted(`${L} line 15: statements does not call ledger yet. Nothing is open until it does.`), 'ledger opens')
@@ -58,7 +58,7 @@ test('a new app that calls ledger, and the end of that call', () => {
 test('refunds is retired', () => {
   const k = story()
   const early = k.change([R, null, null])
-  assert.ok(early.problems.includes(`${M} line 12: There is no app refunds.`), JSON.stringify(early.problems))
+  assert.ok(early.problems.includes(`${M} line 12: There is no app refunds. Is it planned? Make it first with pave app create refunds, or take this out until it is there.`), JSON.stringify(early.problems))
   assert.deepEqual(k.change([M, '    calls: [payments, refunds, payouts, partner', '    calls: [payments, payouts, partner'], [M, '    calls: [payments, refunds, payouts]', '    calls: [payments, payouts]']),
     noted(`${R} line 12: merchant-app does not call refunds yet. Nothing is open until it does.`), 'first merchant-app stops calling')
   assert.deepEqual(k.change([R, null, null], [L, '      refunds: [write]\n', ''], ['payments/app.yaml', '      refunds: [read]\n', ''],
@@ -68,7 +68,7 @@ test('refunds is retired', () => {
 
 test('Pave retires refunds: the line in org changes, and the last file still stands in its repository', () => {
   const k = story(), line = /** @type {const} */ ([O, 'refunds: checkout', 'refunds: {team: checkout, retired: 2027-03-10}'])
-  assert.ok(k.change([...line]).problems.includes(`${M} line 12: There is no app refunds.`), 'not while merchant-app still calls it')
+  assert.ok(k.change([...line]).problems.includes(`${M} line 12: There is no app refunds. Is it planned? Make it first with pave app create refunds, or take this out until it is there.`), 'not while merchant-app still calls it')
   k.change([M, '    calls: [payments, refunds, payouts, partner', '    calls: [payments, payouts, partner'], [M, '    calls: [payments, refunds, payouts]', '    calls: [payments, payouts]'])
   k.change(['deployments/apps/refunds/development.yaml', null, null], ['deployments/apps/refunds/staging.yaml', null, null], ['deployments/apps/refunds/production.yaml', null, null])
   const over = k.change([...line])
