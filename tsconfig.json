@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noImplicitReturns": false,
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [
+      "node"
+    ],
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": "types"
+  },
+  "include": [
+    "*.js",
+    "check/*.js",
+    "evidence/*.js",
+    "stand-in/*.js"
+  ]
+}

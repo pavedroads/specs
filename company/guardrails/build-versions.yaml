@@ -1,0 +1,4 @@
+# The versions of the shared build whose signature counts. Security adds one, after two people have read it.
+app: [v1.0.0]
+tool: [v1.0.0]
+repository: [v1.0.0]

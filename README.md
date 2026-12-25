@@ -1,9 +1,64 @@
 # specs
 
-The contracts that several repositories share: the app file, the API, the signed statements.
+Everything that two repositories have to agree on, defined once: the words, the files that people write, the signed statements, Pave's API, and one program that checks them.
 
-One home for everything that two repositories must agree on. A team writes one short file for its app. This is where every word of it is defined, together with Pave's API and the statements we sign.
+A team writes one short file for its app. This is where every word of it is defined. The command, the portal, the workflows, Pave and the approval machine all ask the same program, so they all give the same answer.
 
-**Start with the spec.** [Why and what](openspec/changes/agree-the-contracts/proposal.md), [how](openspec/changes/agree-the-contracts/design.md), [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md). It was written first, and it is what we build against.
+## Try it in five minutes
+
+You need [Node](https://nodejs.org) 24 or newer.
+
+```
+git clone https://github.com/pavedroads/specs
+cd specs
+npm ci --ignore-scripts
+npm run check
+```
+
+This checks the example company in [`company/`](company): five apps, five teams, their partners, images, rules and an agent. Now write `openFor:` instead of `openTo:` in `company/refunds/app.yaml`, and run it again:
+
+```
+refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
+  Who may come in, and what each may do: an app, public, staff, agents, team/NAME or partner/NAME. The actions are the app's own words, from its API description.
+  More: https://pavedroads.dev/schemas/app-file/v1/
+35 files, 1 problem, 0 notes
+```
+
+`npm test` runs every example: good files, files with a mistake and the answer each one gets, letter for letter, and what may change later.
+
+## What is where
+
+| Folder | What stands there |
+|---|---|
+| [`contracts/`](contracts) | one folder for each contract, with its version: a [JSON Schema](https://json-schema.org) for each kind of file, and `mistakes.yaml` with what people get wrong and what we answer |
+| [`words.js`](words.js) | words that programs share: addresses, repositories, roles, environments, labels, states |
+| [`check/`](check) | the program. It reads one repository or all of them, and says for each mistake the line, what is wrong and what to write instead |
+| [`company/`](company) | a complete example company, one folder for each repository |
+| [`types/`](types) | types for editors, made from the code with `npm run types` |
+
+## Use it in a program
+
+There are no versions here: `main` is the truth, and you name the commit.
+
+```
+npm install --save-exact "github:pavedroads/specs#<commit>"
+```
+
+```js
+import { checkChange, checkFile, words } from '@pavedroads/specs'
+
+checkFile('refunds/app.yaml', text)         // one file by itself
+checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that the change adds
+```
+
+Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. No answer repeats a value that may be a secret.
+
+`npx pavedroads-check . --main github` compares one repository with all others as they are on `main`.
+
+## Change something here
+
+One more optional key is a small change. Taking a word away, renaming it or making it a must is a new version of that contract, and the old one works for 90 days at least. Write the example first, then the schema, then the check.
+
+**The spec says what is promised.** [Why and what](openspec/changes/agree-the-contracts/proposal.md), [how](openspec/changes/agree-the-contracts/design.md), [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md). It was written first, and it is what we build against.
 
 This repository belongs to Platform. It is one of several that make up [Paved Roads](https://github.com/pavedroads), a small and complete example of a developer platform. Licence: [MIT](LICENSE).

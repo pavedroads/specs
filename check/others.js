@@ -1,0 +1,208 @@
+// What no schema can say about the other kinds of file.
+import { rolesOfOneTeam, title, tools, plain } from '../words.js'
+import { hasTeam, listOf, mapOf, teamOf } from './app.js'
+import { minutes } from './hints.js'
+
+/** @typedef {import('./company.js').Company} Company */
+/** @typedef {import('./company.js').Known} Known */
+
+const day = 24 * 60 * 60 * 1000
+/** @param {string} from @param {string} to  whole days between two days like 2027-03-31 */
+export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / day)
+/** Does this day exist? 2027-02-30 does not. @param {unknown} text */
+export const isDay = text => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) && new Date(text).toISOString().startsWith(text)
+
+/** The day at a place, if there is one and it exists. @param {Known} doc @param {string[]} at */
+function realDay(doc, ...at) {
+  const value = at.reduce((/** @type {any} */ part, step) => part?.[step], doc.data)
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
+  if (isDay(value)) return value
+  doc.say(at, `${at.at(-1)}: there is no day ${value}.`)
+}
+
+/** @param {Known} doc @param {Company} [company] */
+export function checkTeam(doc, company) {
+  const team = doc.data, members = mapOf(team.members)
+  /** @type {Record<string, string>} */
+  const plays = {}
+  for (const [person, line] of Object.entries(members)) {
+    const at = ['members', person], { role, playedBy } = typeof line === 'string' ? { role: line, playedBy: undefined } : mapOf(line)
+    if (/** @type {readonly string[]} */ (rolesOfOneTeam).includes(role) && team.name !== role) doc.say(at, `${person}: ${role} stands only in the file of ${title(role)}.`)
+    if (typeof line === 'object') realDay(doc, 'members', person, 'away')
+    if (!playedBy) continue
+    if (!team.invented) doc.say(at, `${person} is a real person, so nobody can play them.`)
+    if (plays[playedBy]) doc.say(at, `${playedBy} plays ${plays[playedBy]} in this team already.`)
+    plays[playedBy] ??= person
+    const accounts = company?.list('accounts')
+    if (accounts && !(playedBy in accounts)) doc.say(at, `${playedBy} has no number in org/accounts.yaml, so they can't sign in.`)
+  }
+  if (typeof team.lead === 'string' && Object.keys(members).length && !(team.lead in members)) doc.note(['lead'], `${team.lead} is not in this team any more. Who leads it now?`)
+  if (team.buddy !== undefined && team.buddy === team.name) doc.say(['buddy'], "A team can't be its own buddy.")
+  if (!company) return
+  if (team.buddy !== team.name && typeof team.buddy === 'string' && !hasTeam(company, team.buddy)) doc.note(['buddy'], `There is no team ${team.buddy} yet. Platform stands in until there is.`)
+  for (const [name, other] of company.all('Team')) {
+    if (other === doc || !team.was) continue
+    if (name === team.was || other.data?.was === team.was) doc.say(['was'], `was: ${team.was} belongs to another team, so its name can't be yours.`)
+  }
+}
+
+/** @param {Known} doc @param {Company | undefined} company @param {string} today */
+export function checkPartner(doc, company, today) {
+  const { data } = doc
+  for (const [environment, hosts] of Object.entries(mapOf(data.addresses))) for (const host of listOf(hosts)) {
+    if (/(^|\.)(localhost|local|internal|svc|cluster|lan|home|arpa)$|(^|\.)pavedroads\.dev$/.test(host)) doc.say(['addresses', environment], `addresses: ${host} is no full host name of a partner.`)
+  }
+  for (const who of Object.keys(mapOf(data.openTo))) {
+    const ends = realDay(doc, 'openTo', who, 'ends')
+    if (ends && ends < today) doc.note(['openTo', who, 'ends'], `The way for ${who} ended on ${ends}. Nothing new opens until somebody asks again.`)
+  }
+  checkOwner(doc, company)
+}
+
+/** @param {Known} doc @param {Company | undefined} company @param {string} today */
+export function checkException(doc, company, today) {
+  const { rule, app, name, image } = doc.data, ends = realDay(doc, 'ends')
+  const never = ['SEC-01', 'SEC-03'].includes(rule), unknown = company?.knows('Rule') && !company.one('Rule', String(rule).toLowerCase())
+  if (never) doc.say(['rule'], `There is no exception for ${rule}. Nobody leaves out a signature or the second person.`)
+  else if (unknown) doc.say(['rule'], `There is no rule ${rule}.`)
+  if (company?.knows('App') && !company.one('App', app)) doc.say(['app'], `There is no app ${app}.`)
+  if (!never && !unknown && typeof rule === 'string' && typeof app === 'string' && typeof name === 'string' && name !== `${rule.toLowerCase()}-${app}` && !name.startsWith(`${rule.toLowerCase()}-${app}-`)) doc.say(['name'], `name: write ${rule.toLowerCase()}-${app}, the rule and the app.`)
+  if (rule === 'SEC-10' && !image) doc.say(['image'], 'image is missing. For SEC-10 name the image with its digest.')
+  if (rule !== 'SEC-10' && image) doc.say(['image'], `image goes with SEC-10 only, and this is for ${rule}.`)
+  if (ends && daysBetween(today, ends) > 30) doc.say(['ends'], 'ends: 30 days at most. Ask again when it is over.')
+  if (ends && ends < today) doc.note(['ends'], `This ended on ${ends}. It opens nothing new.`)
+  checkOwner(doc, company)
+}
+
+/** @param {Known} doc @param {Company} [company] */
+export function checkImage(doc, company) {
+  const { image, signer, issuer, key, sameAs, comparedBy } = doc.data
+  const ways = [signer !== undefined || issuer !== undefined, key !== undefined, sameAs !== undefined, comparedBy !== undefined].filter(Boolean).length
+  if (ways !== 1 || (signer === undefined) !== (issuer === undefined)) doc.say([], 'Say how we know its maker: signer and issuer, or key, or sameAs for a maker who signs nothing, or comparedBy if there is no second place.')
+  const [place, digest] = String(image).split('@')
+  if (sameAs !== undefined && /** @param {string} text */ (text => text.replace(/:[^/:]*$/, ''))(place) === String(sameAs).replace(/@.*$/, '').replace(/:[^/:]*$/, '')) doc.say(['sameAs'], 'sameAs: this is the same place, so it shows nothing. Name a second place that the maker fills, or use comparedBy.')
+  const read = Object.values(mapOf(comparedBy)).filter(letters => /^[0-9a-f]{12}$/.test(String(letters)))
+  if (typeof digest === 'string' && read.some(letters => !digest.startsWith(`sha256:${letters}`))) doc.say(['comparedBy'], 'comparedBy: two people have to read the new digest first.')
+  const next = doc.data.next
+  if (next !== undefined && company?.knows('Image') && !company.one('Image', next)) doc.say(['next'], `There is no image ${next}.`)
+  checkOwner(doc, company)
+}
+
+/** Work that no agent ever does: a yes, a rule, an access, a partner. */
+const neverForAgents = /(^|-)(yes|approve|approval|approvals|rule|rules|access|right|rights|partner|partners|secret|secrets|exception|exceptions)(-|$)/
+
+/** @param {Known} doc @param {Company | undefined} company @param {string} today */
+export function checkAgent(doc, company, today) {
+  const { data } = doc, may = listOf(data.may)
+  for (const kind of Object.keys(mapOf(data.levels))) {
+    if (neverForAgents.test(kind)) doc.say(['levels', kind], `levels: ${kind} is no work for an agent. A person does it.`)
+    if (company?.knows('Team')) for (const team of Object.keys(mapOf(data.levels[kind]))) if (!hasTeam(company, team)) doc.say(['levels', kind, team], `There is no team ${team}.`)
+  }
+  if (may.includes('read-logs') && may.some(word => !['read-logs', 'answer'].includes(word))) doc.say(['may'], 'read-logs stands alone, or with answer. An agent that reads logs answers the person who asked, and does nothing else.')
+  const ends = realDay(doc, 'ends')
+  if (ends && ends < today) doc.note(['ends'], `This card ended on ${ends}. The agent starts nothing.`)
+  if (company?.knows('Partner') && typeof data.model?.partner === 'string') {
+    const partner = company.one('Partner', data.model.partner)
+    if (!partner) doc.say(['model', 'partner'], `There is no partner ${data.model.partner}. Security adds it first.`)
+    else if (!partner.broken && !(`agent/${data.name}` in mapOf(partner.data.openTo))) doc.note(['model', 'partner'], `${data.model.partner} is not open to agent/${data.name} yet. Nothing is open until it is.`)
+  }
+  if (company?.knows('Team')) {
+    const team = teamOf(company, data.owner)
+    if (team && !team.broken && typeof data.lead === 'string' && !(data.lead in mapOf(team.data.members))) doc.say(['lead'], `${data.lead} is not in the team ${data.owner}. Name a person of that team, who answers for the agent.`)
+  }
+  checkOwner(doc, company)
+}
+
+/** @param {Known} doc @param {Company | undefined} company @param {string} today */
+export function checkRule(doc, company, today) {
+  const { data } = doc, from = realDay(doc, 'blocksFrom')
+  if (data.before && !data.blocksFrom) doc.say(['before'], 'before goes with blocksFrom: the day on which the new version starts to refuse.')
+  if (data.before && Number(mapOf(data.before).version) >= Number(data.version)) doc.say(['before', 'version'], `before: its version is lower than ${data.version}.`)
+  if (from && from < today && data.before) doc.note(['before'], `The new version has refused since ${from}. Take out before and blocksFrom.`)
+  for (const [name, limit] of Object.entries(mapOf(data.limits))) for (const value of typeof limit === 'object' ? Object.values(limit) : [limit]) {
+    if (/^\d+(\.\d+)?\s*[a-z]/i.test(String(value)) && minutes(value) === undefined) doc.say(['limits', name], `${name}: write a number, a space and a unit, such as 14 days.`)
+  }
+  checkOwner(doc, company)
+}
+
+/** @param {Known} doc @param {Company} [company] */
+export function checkPath(doc, company) { checkOwner(doc, company) }
+
+/** @param {Known} doc @param {Company} [company] */
+export function checkCell(doc, company) {
+  const { app, environment, components, resources, version } = doc.data, [folder, file] = doc.home ? doc.name.split('/') : [app, environment]
+  if (folder !== app) doc.say(['app'], `app: this file lies in the folder of ${folder}. Write ${folder}.`)
+  if (typeof version === 'string' && version.startsWith('pr-') !== (environment === 'preview')) doc.say(['version'], 'version: a preview has the number of its pull request, such as pr-41, and nothing else has.')
+  if (environment === 'preview') doc.home && doc.say(['environment'], 'A preview never stands in Git. It goes by itself.')
+  else if (file !== environment) doc.say(['environment'], `environment: this file is called ${file}. Write ${file}.`)
+  if (company?.knows('App') && !company.one('App', app)) doc.say(['app'], `There is no app ${app}.`)
+  for (const [name, part] of Object.entries(mapOf(components))) for (const used of listOf(mapOf(part).uses)) {
+    if (!(used in mapOf(resources)) && !(used in mapOf(components))) doc.say(['components', name, 'uses'], `${used} is not in this file.`)
+  }
+}
+
+/** @param {Known} doc @param {Company} [company] */
+function checkOwner(doc, company) {
+  const { owner } = doc.data
+  if (typeof owner === 'string' && company?.knows('Team') && !hasTeam(company, owner)) doc.say(['owner'], `There is no team ${owner}.`)
+}
+
+/** @param {Known} doc @param {Company | undefined} company @param {string} today */
+export function checkList(doc, company, today) {
+  const list = mapOf(doc.data)
+  if (doc.kind === 'accounts') {
+    /** @type {Record<string, string>} */
+    const seen = {}
+    for (const [name, line] of Object.entries(list)) {
+      const number = String(typeof line === 'object' ? mapOf(line).number : line), person = mapOf(line).person
+      if (seen[number]) doc.say([name], `${name}: the number ${number} stands beside ${seen[number]} already.`)
+      seen[number] ??= name
+      if (person === name) doc.say([name], `${name}: person names another account of the same person. Leave it out here.`)
+      else if (person !== undefined && !(person in list)) doc.say([name], `${name}: there is no line for ${person}.`)
+      else if (person !== undefined && mapOf(list[person]).person !== undefined) doc.say([name], `${name}: ${person} is a second account too. Name the first one.`)
+    }
+  }
+  if (doc.kind === 'strong-accounts') {
+    const accounts = company?.list('accounts')
+    for (const [door, sides] of Object.entries(list)) {
+      const { platform, security } = mapOf(sides)
+      for (const [side, name] of Object.entries(mapOf(sides))) if (accounts && name !== 'no second person' && !(name in accounts)) doc.say([door, side], `${name} has no number in org/accounts.yaml.`)
+      if (platform === 'no second person' && security === 'no second person') doc.say([door], `${door}: somebody has to hold it.`)
+      if (platform === security && platform !== 'no second person') doc.say([door], `${door}: one person can't stand on both sides. Write: no second person.`)
+    }
+  }
+  if (doc.kind === 'guests') for (const name of Object.keys(list)) {
+    const until = realDay(doc, name, 'until')
+    if (until && daysBetween(today, until) > 30) doc.say([name, 'until'], 'until: 30 days at most. Ask again when it is over.')
+    if (until && until < today) doc.note([name, 'until'], `${name} was a guest until ${until}. Take the line out.`)
+  }
+  if (doc.kind === 'rota') for (const [week, who] of Object.entries(list)) {
+    if (!isDay(week)) doc.say([week], `${week} is no day.`)
+    else if (new Date(week).getUTCDay() !== 1) doc.say([week], `${week} is no Monday. Each line begins a week.`)
+    const { first, second } = mapOf(who)
+    if (first && first === second) doc.say([week], `${first} can't be the second call too.`)
+    if (company?.knows('Team')) for (const [turn, name] of Object.entries(mapOf(who))) {
+      const known = [...company.all('Team').values()].some(team => team.broken || name in mapOf(team.data.members) || Object.values(mapOf(team.data.members)).some(line => mapOf(line).playedBy === name))
+      if (!known) doc.say([week, turn], `${name} is in no team, so nobody can call them.`)
+    }
+  }
+  if (doc.kind === 'repositories') for (const [repository, team] of Object.entries(list)) {
+    if (company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], `There is no team ${team}.`)
+    if (repository.startsWith('team-') && repository !== `team-${team}`) doc.say([repository], `${repository} belongs to the team ${repository.slice(5)}.`)
+    const ours = [...tools, ...plain].some(name => name === repository) || repository.startsWith('team-')
+    if (!ours && (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(repository) || repository.length > 20)) doc.say([repository], `${repository}: use lower case, digits and hyphens, at most 20.`)
+  }
+  if (doc.kind === 'blocked') checkBlocked(doc)
+}
+
+/** One digest and one run record on a line, and no reason, because strangers can read it. @param {Known} doc */
+function checkBlocked(doc) {
+  const seen = new Set()
+  for (const [i, line] of doc.text.split('\n').entries()) {
+    if (!/^\s*-/.test(line)) continue
+    const [, digest] = /^- (sha256:[0-9a-f]{64}) # ((?:R|P|E|INC)-[1-9]\d*)\s*$/.exec(line) ?? []
+    if (!digest) doc.sayOnLine(i + 1, 'Write one digest and one run record on a line, and no reason: - sha256:<64 characters> # R-1093')
+    else if (seen.has(digest)) doc.sayOnLine(i + 1, 'This image is blocked already, by a line above.')
+    seen.add(digest)
+  }
+}

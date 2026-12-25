@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/guardrails-lists/v1/blocked.schema.json",
+  "title": "Blocked images",
+  "description": "Images that start nowhere, and that nothing may stand on: guardrails/blocked.yaml. One digest and one run record on a line, no reason.",
+  "type": "array",
+  "uniqueItems": true,
+  "say": "Write one digest and one run record on a line, and no reason: - sha256:<64 characters> # R-1093",
+  "items": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+    "say": "Write one digest and one run record on a line, and no reason: - sha256:<64 characters> # R-1093"
+  }
+}

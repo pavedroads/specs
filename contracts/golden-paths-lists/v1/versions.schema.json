@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/golden-paths-lists/v1/versions.schema.json",
+  "title": "Versions of the types",
+  "description": "Which version of each type goes with which version of the shared build: golden-paths/versions.yaml.",
+  "type": "object",
+  "minProperties": 1,
+  "say": "versions takes a version of the shared build, and in it the version of each type: v1.0.0: {api: 3.1.0, web: 3.1.0}.",
+  "propertyNames": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/version",
+    "say": "{value} is no version of the shared build. Write it like v1.0.0."
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "api",
+      "web",
+      "worker",
+      "job",
+      "custom",
+      "database",
+      "topic",
+      "files"
+    ],
+    "additionalProperties": false,
+    "say": "{key} takes the version of each type.",
+    "properties": {
+      "api": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type api."
+      },
+      "web": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type web."
+      },
+      "worker": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type worker."
+      },
+      "job": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type job."
+      },
+      "custom": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type custom."
+      },
+      "database": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type database."
+      },
+      "topic": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type topic."
+      },
+      "files": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "say": "{key}: the version of a type looks like 3.1.0.",
+        "description": "The version of the type files."
+      }
+    }
+  }
+}

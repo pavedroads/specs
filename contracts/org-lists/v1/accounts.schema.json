@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/org-lists/v1/accounts.schema.json",
+  "title": "Accounts",
+  "description": "GitHub's number of each real account: org/accounts.yaml. A name on GitHub can go to somebody else, a number can't.",
+  "type": "object",
+  "minProperties": 1,
+  "say": "accounts takes a name and its number: a-real-account: 12345678.",
+  "propertyNames": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/person"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/account"
+  },
+  "$defs": {
+    "account": {
+      "description": "The number, or number and person for a second account of somebody.",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "number",
+          "person"
+        ],
+        "additionalProperties": false,
+        "ifMissing": {
+          "person": "{name}: name the first account of the same person: {number: 87654321, person: a-real-account}.",
+          "number": "{name} has no number."
+        },
+        "properties": {
+          "number": {
+            "$ref": "#/$defs/number"
+          },
+          "person": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/person",
+            "description": "The first account of the same person."
+          }
+        }
+      },
+      "else": {
+        "$ref": "#/$defs/number"
+      }
+    },
+    "number": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^[1-9][0-9]*$",
+      "minimum": 1,
+      "description": "The number that GitHub gave the account.",
+      "say": "{key}: write the number that GitHub gave the account, such as 12345678."
+    }
+  }
+}

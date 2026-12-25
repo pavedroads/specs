@@ -1,0 +1,50 @@
+# What people write, and what the check answers. Each one changes a good file in company/.
+# Without `says` the line is right, and the check stays quiet.
+- what: One number for two people
+  file: org/accounts.yaml
+  from: "{number: 87654321, person"
+  to: "{number: 12345678, person"
+  says:
+    - "line 4: a-second-account: the number 12345678 stands beside a-real-account already."
+- what: A second account of nobody
+  file: org/accounts.yaml
+  from: "person: a-real-account}"
+  to: "person: somebody-else}"
+  says:
+    - "line 4: a-second-account: there is no line for somebody-else."
+- what: One person on both sides
+  file: org/strong-accounts.yaml
+  from: "github: {platform: a-real-account, security: no second person}"
+  to: "github: {platform: a-real-account, security: a-real-account}"
+  says:
+    - "line 2: github: one person can't stand on both sides. Write: no second person."
+- what: A guest for half a year
+  file: org/guests.yaml
+  from: "2027-04-02"
+  to: "2027-09-02"
+  says:
+    - "line 2: until: 30 days at most. Ask again when it is over."
+- what: A week that begins on a Tuesday
+  file: org/rota.yaml
+  from: "2027-03-15"
+  to: "2027-03-16"
+  says:
+    - "line 3: 2027-03-16 is no Monday. Each line begins a week."
+- what: On call twice
+  file: org/rota.yaml
+  from: "{first: yuki-tanaka, second: mateo-ruiz}"
+  to: "{first: yuki-tanaka, second: yuki-tanaka}"
+  says:
+    - "line 3: yuki-tanaka can't be the second call too."
+- what: Somebody that nobody knows is on call
+  file: org/rota.yaml
+  from: "second: tom-okafor"
+  to: "second: tom-okafar"
+  says:
+    - "line 4: tom-okafar is in no team, so nobody can call them."
+- what: A repository without a team
+  file: org/repositories.yaml
+  from: "payouts: settlement"
+  to: "payouts: treasury"
+  says:
+    - "line 14: There is no team treasury."

@@ -1,0 +1,25 @@
+apiVersion: pavedroads.dev/v1
+kind: App
+name: merchant-app
+owner: merchants
+purpose: Lets a business sign up and see its money
+tier: critical
+data: confidential
+components:
+  web:
+    type: web
+    openTo: [public]
+    calls: [payments, refunds, payouts, partner/identity-check]
+    uses: [db]
+    secrets: [IDENTITY_CHECK_KEY]
+  assistant:
+    type: api
+    openTo:
+      agents: [read]
+    calls: [payments, refunds, payouts]
+    objectives: {availability: 99.5%}
+resources:
+  db:
+    type: database
+    purpose: Remembers each business and who may sign in
+    keep: 5 years

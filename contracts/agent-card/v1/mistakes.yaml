@@ -1,0 +1,60 @@
+# What people write, and what the check answers. Each one changes a good file in company/.
+# Without `says` the line is right, and the check stays quiet.
+- what: Nobody answers for it
+  file: agents/upkeep/agent.yaml
+  from: "lead: elin-berg\n"
+  to: ""
+  says:
+    - "line 1: lead is missing."
+- what: Somebody of another team answers for it
+  file: agents/upkeep/agent.yaml
+  from: "lead: elin-berg"
+  to: "lead: leila-haddad"
+  says:
+    - "line 6: leila-haddad is not in the team platform. Name a person of that team, who answers for the agent."
+- what: An agent that wants to agree
+  file: agents/upkeep/agent.yaml
+  from: "[open-pull-request, run-checks, merge]"
+  to: "[open-pull-request, approve]"
+  says:
+    - "line 9: No. An agent is never one of the two."
+- what: A secret on the card
+  file: agents/upkeep/agent.yaml
+  from: "levels:\n"
+  to: "secrets: [CARD_PROCESSOR_KEY]\nlevels:\n"
+  says:
+    - "line 10: secrets is not a key."
+- what: Logs and a pull request
+  file: agents/upkeep/agent.yaml
+  from: "[open-pull-request, run-checks, merge]"
+  to: "[read-logs, open-pull-request]"
+  says:
+    - "line 9: read-logs stands alone, or with answer. An agent that reads logs answers the person who asked, and does nothing else."
+- what: Logs and an answer
+  file: agents/upkeep/agent.yaml
+  from: "[open-pull-request, run-checks, merge]"
+  to: "[read-logs, answer]"
+- what: Level 4
+  file: agents/upkeep/agent.yaml
+  from: "checkout: 3"
+  to: "checkout: 4"
+  says:
+    - "line 11: levels: 4 does not exist. Use 0, 1, 2, 3."
+- what: A yes as a kind of work
+  file: agents/upkeep/agent.yaml
+  from: "  update-dependencies:"
+  to: "  say-yes: {checkout: 0}\n  update-dependencies:"
+  says:
+    - "line 11: levels: say-yes is no work for an agent. A person does it."
+- what: A task without a price
+  file: agents/upkeep/agent.yaml
+  from: ", budget: £2 a task"
+  to: ""
+  says:
+    - "line 12: limits: budget is missing."
+- what: A model from a company that nobody knows
+  file: agents/upkeep/agent.yaml
+  from: "partner: model-maker"
+  to: "partner: somebody"
+  says:
+    - "line 8: There is no partner somebody. Security adds it first."

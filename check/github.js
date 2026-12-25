@@ -1,0 +1,63 @@
+// The company as it stands on main, read from GitHub without a sign-in, because all of it is public.
+// Unknown is never read as empty: when one file can't be read, nothing is checked.
+import { gunzipSync } from 'node:zlib'
+import { read } from './read.js'
+import { kindOfPlace } from './company.js'
+import { organisation, sharedFileOf } from '../words.js'
+
+/** @typedef {import('./company.js').Files} Files */
+
+/** Repositories that hold files for others, besides the apps themselves. */
+const shared = ['org', 'guardrails', 'images', 'agents', 'golden-paths']
+
+/** GitHub did not answer, or not in the way we know. It is not the fault of whoever asked. */
+export class Unreadable extends Error {}
+
+/** @param {string} address @param {typeof fetch} ask @returns {Promise<Buffer | undefined>} */
+async function get(address, ask) {
+  let trouble = ''
+  for (const wait of [0, 1000, 4000]) {
+    await new Promise(done => setTimeout(done, wait))
+    try {
+      const answer = await ask(address, { signal: AbortSignal.timeout(20_000) })
+      if (answer.status === 404) return undefined
+      if (answer.ok) return Buffer.from(await answer.arrayBuffer())
+      trouble = `GitHub answered ${answer.status}`
+    } catch { trouble = 'GitHub did not answer' }
+  }
+  throw new Unreadable(`We could not read ${address.split('/').slice(3, 5).join('/')}: ${trouble}. It is not you. Try again in a minute.`)
+}
+
+/** The files of a packed repository, without the folder that GitHub puts around them. @param {Uint8Array} packed @returns {Files} */
+export function unpack(packed) {
+  const all = gunzipSync(packed, { maxOutputLength: 256 * 1024 * 1024 })
+  const word = (/** @type {number} */ from, /** @type {number} */ length) => all.toString('utf8', from, from + length).split('\0')[0]
+  /** @type {Files} */
+  const files = {}
+  for (let at = 0; at + 512 <= all.length && all[at] !== 0;) {
+    const size = parseInt(word(at + 124, 12).trim() || '0', 8), path = [word(at + 345, 155), word(at, 100)].filter(Boolean).join('/')
+    if (all[at + 156] === 48 || all[at + 156] === 0) files[path.replace(/^[^/]+\//, '')] = all.toString('utf8', at + 512, at + 512 + size)
+    at += 512 + Math.ceil(size / 512) * 512
+  }
+  return files
+}
+
+/**
+ * Everything on main that a check compares with: teams, partners, rules, images, agents, paths and every app.yaml.
+ * @param {typeof fetch} [ask] @returns {Promise<Files>}
+ */
+export async function companyOnMain(ask = fetch) {
+  /** @type {Files} */
+  const files = {}
+  await Promise.all(shared.map(async repository => {
+    const packed = await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/refs/heads/main`, ask)
+    if (!packed && repository === 'org') throw new Unreadable('org has no main, so nobody can say who is in which team. It is not you.')
+    for (const [path, text] of Object.entries(packed ? unpack(packed) : {})) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
+  }))
+  const list = read(files['org/repositories.yaml'] ?? '').data ?? {}
+  await Promise.all(Object.keys(list).filter(name => sharedFileOf(name) === 'app.yml').map(async app => {
+    const text = await get(`https://raw.githubusercontent.com/${organisation}/${app}/main/app.yaml`, ask)
+    if (text) files[`${app}/app.yaml`] = text.toString('utf8')
+  }))
+  return files
+}

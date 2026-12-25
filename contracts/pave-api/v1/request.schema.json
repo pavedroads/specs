@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/pave-api/v1/request.schema.json",
+  "title": "Request",
+  "description": "What a workflow of ours leaves in its own run: pave-request.json. Repository, workflow file, branch, commit, event and person never stand in it, because Pave asks GitHub.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "ask"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Request",
+      "description": "What this file is about."
+    },
+    "ask": {
+      "enum": [
+        "image",
+        "preview",
+        "version",
+        "copy",
+        "site",
+        "news"
+      ],
+      "description": "image: put it into development and staging. preview: a small copy for a pull request. version: publish a tool. copy: a new copy of a base. site: build the public site. news: something for a team."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "image"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/image"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "preview"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/preview"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "version"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/version"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "copy"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/copy"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "site"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/site"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ask": {
+            "const": "news"
+          }
+        },
+        "required": [
+          "ask"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/news"
+      }
+    }
+  ],
+  "$defs": {
+    "image": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true,
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The image that this run built and signed."
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true,
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The image that this run built and signed."
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "required": [
+        "version",
+        "image",
+        "files"
+      ],
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true,
+        "version": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/version",
+          "description": "The version to publish."
+        },
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The image of the tool."
+        },
+        "files": {
+          "type": "array",
+          "description": "Every file that this run attached to the draft.",
+          "say": "files takes a list of name and sha256.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "maxLength": 100,
+                "description": "The name of the file.",
+                "say": "files: a name has letters, digits, dots and hyphens."
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "SHA-256 of the file.",
+                "say": "files: sha256 takes 64 characters."
+              }
+            }
+          }
+        }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "required": [
+        "images"
+      ],
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true,
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each new copy, by the name of its card.",
+          "say": "images takes a list of name and digest.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "digest"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "../../common/v1/common.schema.json#/$defs/name",
+                "description": "The name of the card."
+              },
+              "digest": {
+                "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+                "description": "The digest of the copy."
+              }
+            }
+          }
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true
+      }
+    },
+    "news": {
+      "type": "object",
+      "required": [
+        "sealed"
+      ],
+      "additionalProperties": false,
+      "notHere": {
+        "repository": "repository is not a key. Leave it out, Pave asks GitHub.",
+        "workflow": "workflow is not a key. Leave it out, Pave asks GitHub.",
+        "branch": "branch is not a key. Leave it out, Pave asks GitHub.",
+        "commit": "commit is not a key. Leave it out, Pave asks GitHub.",
+        "event": "event is not a key. Leave it out, Pave asks GitHub.",
+        "person": "person is not a key. Leave it out, Pave asks GitHub.",
+        "actor": "actor is not a key. Leave it out, Pave asks GitHub.",
+        "ref": "ref is not a key. Leave it out, Pave asks GitHub.",
+        "sha": "sha is not a key. Leave it out, Pave asks GitHub.",
+        "run": "run is not a key. Leave it out, Pave asks GitHub.",
+        "fork": "fork is not a key. Leave it out, Pave asks GitHub."
+      },
+      "properties": {
+        "apiVersion": true,
+        "kind": true,
+        "ask": true,
+        "sealed": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{80,}$",
+          "description": "The news, locked with Pave's public key.",
+          "say": "sealed: lock the text with Pave's public key."
+        }
+      }
+    }
+  }
+}

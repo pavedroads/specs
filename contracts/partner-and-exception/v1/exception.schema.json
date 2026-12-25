@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/partner-and-exception/v1/exception.schema.json",
+  "title": "Exception",
+  "description": "One rule waits for one app, for 30 days at most: guardrails/exceptions/NAME.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "rule",
+    "app",
+    "reason",
+    "protects",
+    "ends",
+    "record"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Exception",
+      "description": "What this file is about."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^sec-[0-9]{2}-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 40,
+      "description": "The rule and the app, such as sec-04-payouts.",
+      "say": "name: the rule and the app, such as sec-04-payouts."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that answers for it: security."
+    },
+    "rule": {
+      "type": "string",
+      "pattern": "^SEC-[0-9]{2}$",
+      "description": "The rule that waits.",
+      "say": "rule: the number of the rule, such as SEC-04."
+    },
+    "app": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The one app it is for."
+    },
+    "image": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+      "description": "Only for SEC-10: the image that may start, by its digest."
+    },
+    "reason": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "Why the rule can't be kept yet. Never which flaw it is about, because strangers can read this.",
+      "otherWords": [
+        "why",
+        "purpose",
+        "description",
+        "because"
+      ]
+    },
+    "protects": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "What keeps us safe until then.",
+      "otherWords": [
+        "mitigation",
+        "compensating"
+      ]
+    },
+    "ends": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/day",
+      "description": "The last day on which it counts, 30 days after the yes at most.",
+      "otherWords": [
+        "until",
+        "expires",
+        "end"
+      ]
+    },
+    "record": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/record",
+      "description": "The run record with the yes, such as E-12."
+    }
+  }
+}

@@ -1,0 +1,48 @@
+# What people write, and what the check answers. Each one changes a good file in company/.
+# Without `says` the line is right, and the check stays quiet.
+- what: A tag in production
+  file: deployments/apps/refunds/production.yaml
+  from: "sha256:9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b"
+  to: "refunds:latest"
+  says:
+    - "line 6: image: name it with its digest, or somebody else can change what runs."
+- what: A digest that somebody shortened
+  file: deployments/apps/refunds/production.yaml
+  from: "sha256:9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b"
+  to: "sha256:9f2c61d4"
+  says:
+    - "line 6: image: name it with its digest, or somebody else can change what runs."
+- what: A preview in Git
+  file: deployments/apps/refunds/production.yaml
+  from: "environment: production\nversion: v1.1.0"
+  to: "environment: preview\nversion: pr-41"
+  says:
+    - "line 4: A preview never stands in Git. It goes by itself."
+- what: A line that nobody filled in
+  file: deployments/apps/refunds/production.yaml
+  from: "    size: small\n"
+  to: ""
+  says:
+    - "line 12: api: size is missing."
+- what: A type without its version
+  file: deployments/apps/refunds/production.yaml
+  from: "type: worker 2.0.4"
+  to: "type: worker"
+  says:
+    - "line 22: type: write api, web, worker, job or custom, and the version that is used, such as api 3.1.0."
+- what: Copies of a job
+  file: deployments/apps/payouts/production.yaml
+  from: "    paused: R-1101\n"
+  to: "    copies: 2\n"
+  says:
+    - "line 34: A job has no copies. It runs once at a time."
+- what: Nobody says who stopped it
+  file: deployments/apps/payouts/production.yaml
+  from: "paused: R-1101"
+  to: "paused: none"
+  says:
+    - "line 34: paused: the number of the run record that stopped it, such as R-1101."
+- what: It came while Pave was down
+  file: deployments/apps/refunds/production.yaml
+  from: "record: R-1077"
+  to: "record: none"

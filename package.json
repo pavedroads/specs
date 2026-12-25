@@ -1,0 +1,44 @@
+{
+  "name": "@pavedroads/specs",
+  "version": "0.0.0",
+  "description": "What the repositories of Paved Roads share, defined once: words, forms of files, statements, Pave's API, and the program that checks them",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./words": {
+      "types": "./types/words.d.ts",
+      "default": "./words.js"
+    },
+    "./check": {
+      "types": "./types/check/check.d.ts",
+      "default": "./check/check.js"
+    },
+    "./contracts/*": "./contracts/*",
+    "./company/*": "./company/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "pavedroads-check": "check/cli.js"
+  },
+  "scripts": {
+    "check": "node check/cli.js company --today 2027-03-10",
+    "test": "node --test 'test/*.test.js'",
+    "types": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

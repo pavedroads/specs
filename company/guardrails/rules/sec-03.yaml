@@ -1,0 +1,11 @@
+apiVersion: pavedroads.dev/v1
+kind: Rule
+name: sec-03
+owner: security
+purpose: Nobody can change production alone, by mistake or on purpose
+says: Somebody else reads every change, then an approver says yes
+version: 4
+limits: {people: 2}
+checked: [pull-request, start, every-day]
+helpsWith: [PCI DSS 6.2.3.1, PCI DSS 6.5.1, PCI DSS 6.5.4]
+test: tests/sec-03

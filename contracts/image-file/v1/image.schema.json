@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/image-file/v1/image.schema.json",
+  "title": "Image",
+  "description": "One image that we did not make, and may use: images/NAME.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "use",
+    "image",
+    "ends"
+  ],
+  "ifMissing": {
+    "ends": "ends: the month its maker stops mending it, such as 2027-09. With a day in it, Dependabot skips this file and says nothing."
+  },
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Image",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "Our name for it. Our copy is called images/NAME."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that looks after it: platform."
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "What we use it for, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "use": {
+      "enum": [
+        "base",
+        "tool",
+        "as-is"
+      ],
+      "description": "base: apps stand on it. tool: it helps while building or looking, and never ships. as-is: it runs unchanged."
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+\\.[a-z]+(:[0-9]+)?/[a-z0-9/._-]+(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[0-9a-f]{64}$",
+      "description": "The maker's address and the whole digest.",
+      "say": "image: name it with its digest, or somebody else can change what we copy."
+    },
+    "signer": {
+      "type": "string",
+      "minLength": 3,
+      "description": "The identity with which the maker signs. It goes with issuer."
+    },
+    "issuer": {
+      "type": "string",
+      "pattern": "^https://",
+      "description": "Who vouches for that identity.",
+      "say": "issuer: an address that begins with https://."
+    },
+    "key": {
+      "type": "string",
+      "minLength": 3,
+      "description": "The public key with which the maker signs."
+    },
+    "sameAs": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+\\.[a-z]+(:[0-9]+)?/[a-z0-9/._-]+:[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+      "description": "The maker signs nothing, and fills a second place too, where the same digest lies. A mirror that only follows the first place is no second one.",
+      "say": "sameAs: the second place with its name and tag, such as ghcr.io/anchore/syft:v1.58.0."
+    },
+    "comparedBy": {
+      "type": "object",
+      "minProperties": 2,
+      "maxProperties": 2,
+      "description": "The maker signs nothing, and there is no second place: two people who read this digest on two networks, each with its first 12 letters.",
+      "say": "comparedBy: two people read the digest on two networks, each with the first 12 characters: {elin-berg: 3f9a1c04b7de, daniel-cho: 3f9a1c04b7de}.",
+      "propertyNames": {
+        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|no second person)$",
+        "say": "{value}: write the name on GitHub, in lower case."
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{12}$",
+        "say": "comparedBy: write the first 12 letters of the digest that {key} read."
+      }
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/Dockerfile$",
+      "description": "The file with which we build our own image on top of it.",
+      "say": "build: the Dockerfile in a folder of its own, such as debian-13/Dockerfile."
+    },
+    "ends": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/month",
+      "description": "The month in which its maker stops mending it, without a day.",
+      "say": "ends: the month its maker stops mending it, such as 2027-09. With a day in it, Dependabot skips this file and says nothing."
+    },
+    "next": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The image that follows this one."
+    }
+  }
+}

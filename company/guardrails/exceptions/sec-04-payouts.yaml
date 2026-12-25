@@ -1,0 +1,10 @@
+apiVersion: pavedroads.dev/v1
+kind: Exception
+name: sec-04-payouts
+owner: security
+rule: SEC-04
+app: payouts
+reason: The new version of the bank's library breaks our file
+protects: Only payout-file runs this code, and nobody can call a job
+ends: 2027-04-03
+record: E-12

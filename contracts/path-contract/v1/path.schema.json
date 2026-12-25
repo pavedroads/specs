@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/path-contract/v1/path.schema.json",
+  "title": "Path",
+  "description": "What a golden path asks of a team, and what it promises back: golden-paths/paths/NAME.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "version",
+    "covers",
+    "youGive",
+    "wePromise",
+    "undo",
+    "fails",
+    "test"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Path",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name of the path."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that keeps the promise: platform."
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "From where to where it leads, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "version": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/number",
+      "description": "One more with each change of what it asks, promises or can fail with."
+    },
+    "covers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The component types it is for.",
+      "say": "covers takes a list of types: [api, web].",
+      "items": {
+        "enum": [
+          "api",
+          "web",
+          "worker",
+          "job",
+          "custom"
+        ],
+        "otherValues": {
+          "api": [
+            "service",
+            "backend",
+            "server",
+            "rest",
+            "grpc",
+            "mcp"
+          ],
+          "web": [
+            "website",
+            "frontend",
+            "site",
+            "ui",
+            "spa"
+          ],
+          "worker": [
+            "background-worker",
+            "background",
+            "consumer",
+            "daemon",
+            "queue-worker"
+          ],
+          "job": [
+            "cron",
+            "cronjob",
+            "cron-job",
+            "scheduled",
+            "batch",
+            "task"
+          ]
+        }
+      }
+    },
+    "youGive": {
+      "type": "array",
+      "description": "Everything that it asks. What is not here it never asks.",
+      "say": "youGive takes a list: [name, type, purpose].",
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/sentence"
+      }
+    },
+    "wePromise": {
+      "type": "object",
+      "required": [
+        "result",
+        "within"
+      ],
+      "additionalProperties": false,
+      "description": "A result that anybody can see, and the time until it is there.",
+      "say": "wePromise takes keys: {result: running in development, within: 10 minutes}.",
+      "properties": {
+        "result": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+          "description": "What is there at the end, and what it leans on."
+        },
+        "within": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "The time from the accepted ask to the result."
+        }
+      }
+    },
+    "undo": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "One command, or one line to take out, and nothing of it runs any more."
+    },
+    "fails": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Each way it can fail, with the exit code that a team gets: 3, 4, 5, 6 or 9.",
+      "say": "fails takes a name and an exit code: {name-is-taken: 3}.",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "say": "{value}: name a failure in lower case, such as name-is-taken."
+      },
+      "additionalProperties": {
+        "enum": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          "3",
+          "4",
+          "5",
+          "6",
+          "9"
+        ],
+        "say": "fails: {value} is no exit code of a failure. Use 3, 4, 5, 6, 9."
+      }
+    },
+    "test": {
+      "type": "string",
+      "pattern": "^[a-z0-9._/-]+$",
+      "description": "The folder of the test that runs it from the first command to the undo.",
+      "say": "test: the folder of the test, such as tests/start-an-app."
+    }
+  }
+}

@@ -1,0 +1,84 @@
+// All files of the company that we check, sorted by kind and name. A key is a repository and a path: "refunds/app.yaml", "org/teams/checkout.yaml".
+import { Doc } from './read.js'
+import { apiVersion, kinds } from '../words.js'
+
+/** @typedef {Record<string, string>} Files  repository and path, then the text */
+/** @typedef {keyof typeof kinds} Kind */
+/** @typedef {'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions'} List */
+/** @typedef {Doc & { kind?: Kind | List, name: string, home: boolean, broken: boolean }} Known */
+
+/** Where each kind lives. The first word is the repository. @type {[Kind | List, RegExp][]} */
+const places = [
+  ['Team', /^org\/teams\/([^/]+)\.yaml$/],
+  ['accounts', /^org\/accounts\.yaml$/],
+  ['strong-accounts', /^org\/strong-accounts\.yaml$/],
+  ['guests', /^org\/guests\.yaml$/],
+  ['rota', /^org\/rota\.yaml$/],
+  ['repositories', /^org\/repositories\.yaml$/],
+  ['Partner', /^guardrails\/partners\/([^/]+)\.yaml$/],
+  ['Exception', /^guardrails\/exceptions\/([^/]+)\.yaml$/],
+  ['Rule', /^guardrails\/rules\/([^/]+)\.yaml$/],
+  ['build-versions', /^guardrails\/build-versions\.yaml$/],
+  ['blocked', /^guardrails\/blocked\.yaml$/],
+  ['Cell', /^deployments\/apps\/([^/]+)\/([^/]+)\.yaml$/],
+  ['Path', /^golden-paths\/paths\/([^/]+)\.yaml$/],
+  ['versions', /^golden-paths\/versions\.yaml$/],
+  ['Agent', /^agents\/([^/]+)(?:\/agent)?\.yaml$/],
+  ['Image', /^images\/([^/]+)\.yaml$/],
+  ['App', /^([^/]+)\/app\.yaml$/],
+  ['Request', /(?:^|\/)pave-request\.json$/]
+]
+
+/** Two lists are often empty, and then they hold only a comment. @type {Record<string, any>} */
+const mayBeEmpty = { guests: {}, blocked: [] }
+
+/** What kind of file stands at a place, and the name it gives. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
+export function kindOfPlace(file) {
+  for (const [kind, form] of places) {
+    const hit = form.exec(file)
+    if (hit) return { kind, name: hit.slice(1).filter(Boolean).join('/') }
+  }
+}
+
+/** Does this file belong to us at all? By its place, or because it begins with our apiVersion. @param {string} file @param {string} text */
+export const isOurs = (file, text) => Boolean(kindOfPlace(file)) || /^\s*["']?apiVersion["']?\s*:\s*["']?pavedroads\.dev\//m.test(text) || /^\s*\{\s*"apiVersion"\s*:\s*"pavedroads\.dev\//.test(text)
+
+export class Company {
+  /** @param {Files} files */
+  constructor(files) {
+    /** @type {Known[]} */
+    this.docs = []
+    /** @type {Map<string, Map<string, Known>>} */
+    this.byKind = new Map()
+    for (const file of Object.keys(files).sort()) {
+      const place = kindOfPlace(file)
+      if (!place && !isOurs(file, files[file])) continue
+      const doc = /** @type {Known} */ (new Doc(file, files[file], place && mayBeEmpty[place.kind]))
+      doc.broken = doc.data === undefined
+      doc.home = Boolean(place)
+      const said = Array.isArray(doc.data) ? undefined : doc.data?.kind
+      doc.kind = place?.kind ?? (typeof said === 'string' && said in kinds ? /** @type {Kind} */ (said) : undefined)
+      doc.name = place?.name ?? String(doc.data?.name ?? '')
+      this.docs.push(doc)
+      if (!place) continue
+      const same = this.byKind.get(place.kind) ?? new Map()
+      this.byKind.set(place.kind, same.set(place.name, doc))
+    }
+  }
+
+  /** Every file of one kind, by name. @param {Kind | List} kind @returns {Map<string, Known>} */
+  all(kind) { return this.byKind.get(kind) ?? new Map() }
+  /** @param {Kind | List} kind @param {string} name */
+  one(kind, name) { return this.all(kind).get(name) }
+  /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
+  list(kind) { return [...this.all(kind).values()][0]?.data }
+  /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
+  knows(kind) { return this.all(kind).size > 0 }
+}
+
+/** The first two lines. Without them nobody knows how to read the rest. @param {Doc} doc @param {string} kind */
+export function checkBegin(doc, kind) {
+  const { apiVersion: form, kind: said } = doc.data
+  if (form !== apiVersion) doc.say(['apiVersion'], form === undefined ? `apiVersion is missing. Write ${apiVersion}.` : `apiVersion: we do not know this version of the form. Write ${apiVersion}.`)
+  if (said !== kind) doc.say(['kind'], said === undefined ? `kind is missing. Write ${kind}.` : `kind: ${typeof said === 'string' ? said : 'this'} does not belong here. Write ${kind}.`)
+}

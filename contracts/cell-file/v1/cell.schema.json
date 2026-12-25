@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/cell-file/v1/cell.schema.json",
+  "title": "Cell",
+  "description": "What one app runs with in one place, every value filled in: deployments/apps/APP/ENVIRONMENT.yaml. Pave writes it, one fact on each line.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "app",
+    "environment",
+    "version",
+    "image",
+    "record",
+    "owner",
+    "tier",
+    "data",
+    "components"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Cell",
+      "description": "What this file is about."
+    },
+    "app": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The app, the same as the name of the folder."
+    },
+    "environment": {
+      "enum": [
+        "development",
+        "staging",
+        "production",
+        "preview"
+      ],
+      "description": "Where it runs. A preview never stands in Git.",
+      "otherValues": {
+        "development": [
+          "dev",
+          "develop",
+          "local"
+        ],
+        "staging": [
+          "stage",
+          "preprod",
+          "uat",
+          "test"
+        ],
+        "production": [
+          "prod",
+          "live",
+          "prd"
+        ]
+      }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)|pr-[1-9][0-9]*)$",
+      "description": "The version of the app, or the pull request of a preview, such as pr-41.",
+      "say": "version: write it like v1.2.3, or pr-41 in a preview."
+    },
+    "image": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+      "description": "The one image for all components, by its whole digest.",
+      "say": "image: name it with its digest, or somebody else can change what runs."
+    },
+    "record": {
+      "type": "string",
+      "pattern": "^((R|P|E|INC)-[1-9][0-9]*|none)$",
+      "description": "The run record that brought this version, or none if it came while Pave was down.",
+      "say": "record: the number of a run record, such as R-1077, or none if it came while Pave was down."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that answers for the app."
+    },
+    "tier": {
+      "enum": [
+        "critical",
+        "standard",
+        "low"
+      ],
+      "description": "How long it may be down."
+    },
+    "data": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential"
+      ],
+      "description": "Who may look inside."
+    },
+    "paused": {
+      "$ref": "#/$defs/paused"
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Every part that runs, with every value filled in.",
+      "say": "components takes a block for each part.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "description": "What the app keeps here, and its topics.",
+      "say": "resources takes a block for each thing.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "paused": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/record",
+      "description": "The run record that stopped it. While this line stands here, nothing starts it again.",
+      "say": "paused: the number of the run record that stopped it, such as R-1101."
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "type",
+        "objectives",
+        "size"
+      ],
+      "additionalProperties": false,
+      "say": "{key} takes keys.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^(api|web|worker|job|custom) (0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "description": "The type with the version that is used, such as api 3.1.0.",
+          "say": "type: write api, web, worker, job or custom, and the version that is used, such as api 3.1.0."
+        },
+        "schedule": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/schedule",
+          "description": "When a job starts."
+        },
+        "openTo": {
+          "description": "Who may come in: a list for a page, a map with actions for an api.",
+          "type": [
+            "object",
+            "array"
+          ],
+          "say": "openTo is a list for a page, and names who with their actions for an api."
+        },
+        "calls": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/calls",
+          "description": "Other apps and partners that it calls."
+        },
+        "uses": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/uses",
+          "description": "What it uses of its own app."
+        },
+        "settings": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/settings",
+          "description": "Values that the program reads, as they are in this place."
+        },
+        "secrets": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/secrets",
+          "description": "Names of secrets. A value never stands here."
+        },
+        "objectives": {
+          "type": "object",
+          "description": "What good means here.",
+          "say": "objectives takes keys."
+        },
+        "copies": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/copies",
+          "description": "How many run beside each other in this place."
+        },
+        "size": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/size",
+          "description": "How much memory and processor one copy gets."
+        },
+        "paused": {
+          "$ref": "#/$defs/paused"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^(api|web|custom) "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "copies"
+            ],
+            "properties": {
+              "schedule": {
+                "not": {},
+                "say": "Only a job has a schedule."
+              },
+              "objectives": {
+                "$ref": "#/$defs/objectivesOfAnswers"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^worker "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "copies"
+            ],
+            "properties": {
+              "schedule": {
+                "not": {},
+                "say": "Only a job has a schedule."
+              },
+              "openTo": {
+                "not": {},
+                "say": "openTo does not go with the type worker."
+              },
+              "objectives": {
+                "$ref": "#/$defs/objectivesOfWork"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^job "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "schedule"
+            ],
+            "properties": {
+              "copies": {
+                "not": {},
+                "say": "A job has no copies. It runs once at a time."
+              },
+              "openTo": {
+                "not": {},
+                "say": "openTo does not go with the type job."
+              },
+              "objectives": {
+                "$ref": "#/$defs/objectivesOfWork"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^web "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "openTo": {
+                "$ref": "../../app-file/v1/app.schema.json#/$defs/openToOfPage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^(api|custom) "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "openTo": {
+                "$ref": "../../app-file/v1/app.schema.json#/$defs/openToWithActions",
+                "say": "openTo names who, and what each may do, such as staff: [read]."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objectivesOfAnswers": {
+      "type": "object",
+      "required": [
+        "availability",
+        "within"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/share",
+          "description": "The share of calls that get an answer without an error."
+        },
+        "within": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "The time in which 99 of 100 answers are there."
+        }
+      }
+    },
+    "objectivesOfWork": {
+      "type": "object",
+      "required": [
+        "within"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "within": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "How long a message may wait, or a job may take."
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "say": "{key} takes keys.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^(database|topic|files) (0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "description": "The type with the version that is used, such as database 1.6.2.",
+          "say": "type: write database, topic or files, and the version that is used, such as database 1.6.2."
+        },
+        "keep": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "How long everything in it stays, at least."
+        },
+        "size": {
+          "$ref": "../../app-file/v1/app.schema.json#/$defs/size",
+          "description": "The size of a database in this place."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^database "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "keep",
+              "size"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^files "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "keep"
+            ],
+            "properties": {
+              "size": {
+                "not": {},
+                "say": "Only a database has a size."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^topic "
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "keep": {
+                "not": {},
+                "say": "keep does not go with the type topic."
+              },
+              "size": {
+                "not": {},
+                "say": "Only a database has a size."
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
