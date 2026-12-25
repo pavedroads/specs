@@ -13,7 +13,7 @@ export type Answer = {
 };
 export type Caller = {
     name: string;
-    kind: 'person' | 'agent' | 'pave-approval' | 'letterbox';
+    kind: 'person' | 'agent' | 'pave-approval' | 'letterbox' | 'task' | 'agents-place' | 'model-door';
     signedInAt?: number;
     me?: any;
 };
