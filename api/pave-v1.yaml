@@ -236,6 +236,7 @@ paths:
                 payouts: {x-when: {app: payouts}, externalValue: examples/releases-payouts.json}
                 after-the-night: {x-when: never, externalValue: examples/releases-refunds-after-the-night.json}
                 a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', versions: [], next: {version: v1.0.0, label: minor, changes: [{what: The first version, wrote: Leila Haddad, read: Sofia Marques}], says: Runs in staging}}}
+                one-of-our-own-tools: {x-when: never, value: {asOf: '2027-09-14T08:00:00Z', versions: [{version: v1.0.0, word: Latest, label: major, what: The first version., wrote: Tom Okafor, asked: '', live: '2027-09-01T09:00:00Z', share: 100}], next: {version: v1.0.1, label: patch, changes: [{what: Give Maven more time, wrote: Elin Berg, read: Mateo Ruiz}], says: Nobody has asked for it yet}}}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
         '404': {$ref: '#/components/responses/NotThere'}
@@ -1862,7 +1863,7 @@ components:
           description: The newest first.
           items:
             type: object
-            required: [version, word, label, what, wrote, asked, live, share, record]
+            required: [version, word, label, what, wrote, asked, live, share]
             properties:
               version: {$ref: '#/components/schemas/Version', description: Its number.}
               word: {enum: [Latest, Pre-release, Older], description: Which one runs? Latest is with every customer.}
@@ -1875,7 +1876,7 @@ components:
               note: {type: string, description: rehearsal or no second person.}
               live: {$ref: '#/components/schemas/Time', description: Since when every customer had it.}
               share: {type: number, description: How many of 100 calls it gets.}
-              record: {$ref: '#/components/schemas/Record', description: Its record.}
+              record: {$ref: '#/components/schemas/Record', description: Its record. The first version of one of our own tools has none, because a person brings it out by hand.}
               page: {$ref: '#/components/schemas/Page', description: Its notes.}
               back: {$ref: '#/components/schemas/Back'}
     Security:
