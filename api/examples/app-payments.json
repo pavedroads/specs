@@ -377,6 +377,17 @@
       "cost": 64
     }
   ],
+  "addresses": {
+    "production": [
+      "http://payments.production.pavedroads.localhost:7080"
+    ],
+    "staging": [
+      "http://payments.staging.pavedroads.localhost:7080"
+    ],
+    "development": [
+      "http://payments.development.pavedroads.localhost:7080"
+    ]
+  },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=checkout",
     "wiki": "https://github.com/pavedroads/checkout/wiki",

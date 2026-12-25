@@ -373,6 +373,17 @@
       "cost": 22
     }
   ],
+  "addresses": {
+    "production": [
+      "http://merchant-app.production.pavedroads.localhost:7080"
+    ],
+    "staging": [
+      "http://merchant-app.staging.pavedroads.localhost:7080"
+    ],
+    "development": [
+      "http://merchant-app.development.pavedroads.localhost:7080"
+    ]
+  },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=merchants",
     "wiki": "https://github.com/pavedroads/merchants/wiki",
