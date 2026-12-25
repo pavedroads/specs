@@ -80,3 +80,6 @@ test('nothing here can start with a word that only a schema needs', () => {
   const text = readFileSync(new URL('../contracts/common/v1/common.schema.json', import.meta.url), 'utf8')
   assert.ok(!text.includes('schema.json#/'), 'the shared forms point to no other file')
 })
+test('no page of ours tells people to run us with npx, because it may fetch a stranger with our name', () => {
+  for (const file of ['README.md', 'stand-in/pave.js', 'check/cli.js']) assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /npx (?:-\S+ )*pave/)
+})

@@ -56,7 +56,7 @@ checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that t
 
 Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. No answer repeats a value that may be a secret.
 
-`npx pavedroads-check . --main github` compares one repository with all others as they are on `main`.
+`./node_modules/.bin/pavedroads-check . --main github` compares one repository with all others as they are on `main`. Type the whole path, and not `npx`: in a folder without our package, `npx` fetches and runs whatever somebody has published on npm under that name.
 
 ## Try something against Pave, without Pave
 
