@@ -51,7 +51,7 @@ describe('the description is whole', () => {
       if (!open) for (const code of ['401', '403', '503']) assert.ok(codes.includes(code), `${method} ${path} says nothing about ${code}`)
       if (operation.requestBody) assert.ok(codes.includes('400'), `${method} ${path} says nothing about 400`)
       if (/\{/.test(path)) assert.ok(codes.includes('404') || operation['x-who'].includes('letterbox'), `${method} ${path} says nothing about 404`)
-      if (method === 'POST' && !operation['x-who'].some((/** @type {string} */ who) => ['pave-approval', 'letterbox'].includes(who))) assert.ok(operation.parameters.some((/** @type {any} */ one) => one.name === 'Idempotency-Key'), `${method} ${path} has no key`)
+      if (method === 'POST' && !operation['x-who'].some((/** @type {string} */ who) => ['pave-approval', 'letterbox', 'model-door'].includes(who))) assert.ok(operation.parameters.some((/** @type {any} */ one) => one.name === 'Idempotency-Key'), `${method} ${path} has no key`)
       for (const code of codes) assert.ok(code in exitCodes, `${method} ${path}: the command does not know ${code}`)
     }
   })

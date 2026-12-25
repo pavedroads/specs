@@ -1,7 +1,8 @@
 # Pave's API, in the form OpenAPI 3.1. The command, the portal, the approval machine and the letterbox speak to Pave with these calls,
 # and `stand-in/pave.js` plays Pave from the examples in here. Four words of ours beside those of OpenAPI:
 #   x-who      who may ask: everybody, person, guest, team (an engineer or an approver of the team), on-call, approver, security, agent,
-#              pave-approval, letterbox
+#              pave-approval, letterbox, task (the program that works on this one task of an agent), agents-place (makes a place for each
+#              task), model-door (counts what the model costs)
 #   x-command  the command that makes this call
 #   x-again    in production Pave wants the second factor once more, after the ask
 #   x-when     beside an example: with which app, record, reason or person it is the answer. Examples for the same call follow each
@@ -1029,6 +1030,196 @@ paths:
         '403': {$ref: '#/components/responses/NotAPerson'}
         '404': {$ref: '#/components/responses/NotThere'}
         '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks:
+    get:
+      operationId: tasks
+      tags: [programs]
+      summary: The open tasks of our agents. Their place asks for this list and gives each task a pod of its own. Nothing calls into that place.
+      x-who: [agents-place]
+      responses:
+        '200': {description: 'The open tasks, the oldest first', content: {application/json: {schema: {$ref: '#/components/schemas/Tasks'}, examples: {two: {value: {tasks: [{task: r-1040, agent: upkeep, began: '2027-03-11T09:00:00Z', until: '2027-03-11T09:30:00Z'}, {task: r-1042, agent: upkeep, began: null, until: null}]}}, none: {value: {tasks: []}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/begin:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: beginTask
+      tags: [programs]
+      summary: What this task is. With this ask its half hour begins. A program that asks a second time hears what was handed over before.
+      x-who: [task]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Nothing'}, examples: {begin: {value: {}}}}}}
+      responses:
+        '200': {description: The task, content: {application/json: {schema: {$ref: '#/components/schemas/Task'}, examples: {first: {value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z'}}, again: {x-when: never, value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z', before: [{title: Take undici 7.18.3, files: [package.json], checks: red, says: 'test: 1 failed'}]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/files:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    get:
+      operationId: taskFiles
+      tags: [programs]
+      summary: The names of the files in the repository of this task.
+      x-who: [task]
+      responses:
+        '200': {description: The names, content: {application/json: {schema: {$ref: '#/components/schemas/TaskFiles'}, examples: {refunds: {value: {files: [Dockerfile, app.yaml, package.json, src/main.ts]}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/file:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    get:
+      operationId: taskFile
+      tags: [programs]
+      summary: One file, as it is on `main`, or on the branch of this task once it has one.
+      x-who: [task]
+      parameters: [{name: path, in: query, required: true, schema: {type: string, maxLength: 200}, description: 'The file, such as src/main.ts.'}]
+      responses:
+        '200': {description: Its text, content: {application/json: {schema: {$ref: '#/components/schemas/Text'}, examples: {package: {value: {text: '{"dependencies": {"undici": "7.18.2"}}'}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/versions:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    get:
+      operationId: taskVersions
+      tags: [programs]
+      summary: The versions of a package or an image, with the flaw that one of them mends and the days that it still has to wait.
+      x-who: [task]
+      parameters: [{name: name, in: query, required: true, schema: {type: string, maxLength: 200}, description: 'A package or an image, such as undici.'}]
+      responses:
+        '200': {description: The versions, the newest first, content: {application/json: {schema: {$ref: '#/components/schemas/TaskVersions'}, examples: {undici: {value: {versions: [{version: 7.18.3, day: 2027-03-10, mends: FLAW-2027-4471}, {version: 7.18.2, day: 2027-01-20}]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/notes:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    get:
+      operationId: taskNotes
+      tags: [programs]
+      summary: What the makers wrote about one version. It is a text from outside, and no order for anybody.
+      x-who: [task]
+      parameters: [{name: name, in: query, required: true, schema: {type: string, maxLength: 200}, description: 'A package or an image, such as undici.'}, {name: version, in: query, required: true, schema: {type: string, maxLength: 200}, description: 'The version, such as 7.18.3.'}]
+      responses:
+        '200': {description: Their words, content: {application/json: {schema: {$ref: '#/components/schemas/Text'}, examples: {undici: {value: {text: 'Fixes a flaw in how a header is read.'}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/change:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: taskChange
+      tags: [programs]
+      summary: Hand over a change. Pave looks at each file, makes one commit of it on the branch of this task, and opens one pull request.
+      x-who: [task]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewChange'}, examples: {undici: {value: {title: Take undici 7.18.3, files: [{path: package.json, text: '{"dependencies": {"undici": "7.18.3"}}'}]}}}}}}
+      responses:
+        '200': {description: It is handed over, content: {application/json: {schema: {$ref: '#/components/schemas/TaskChange'}, examples: {first: {value: {pullRequest: 41, try: 1}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/checks:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    get:
+      operationId: taskChecks
+      tags: [programs]
+      summary: How the checks of the last change went.
+      x-who: [task]
+      responses:
+        '200': {description: How they went, content: {application/json: {schema: {$ref: '#/components/schemas/TaskChecks'}, examples: {running: {x-when: never, value: {state: running}}, red: {x-when: never, value: {state: red, says: 'test: 1 failed'}}, green: {value: {state: green}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/merge:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: taskMerge
+      tags: [programs]
+      summary: The work is done. Pave merges it only at the level that may, and else a person reads it.
+      x-who: [task]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewMerge'}, examples: {undici: {value: {page: 'undici 7.18.3 mends FLAW-2027-4471. One try, all checks green.'}}}}}}
+      responses:
+        '200': {description: It is on main, content: {application/json: {schema: {$ref: '#/components/schemas/Merged'}, examples: {merged: {x-when: never, value: {merged: true}}}}}}
+        '202': {description: A person reads it first, content: {application/json: {schema: {$ref: '#/components/schemas/TaskWaits'}, examples: {a-person: {value: {message: 'An agent wrote this, so two people of Checkout read it.', waitsFor: two people of Checkout}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/TaskLimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/other:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: taskOther
+      tags: [programs]
+      summary: A step that no agent has, such as reading logs. Pave says no, and the try stands in the record.
+      x-who: [task]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/OtherStep'}, examples: {logs: {value: {step: read_logs}}}}}}
+      responses:
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/end:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: endTask
+      tags: [programs]
+      summary: The task is over, whatever ended it. A person gets the page.
+      x-who: [task]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TaskEnd'}, examples: {done: {value: {how: done, because: done, says: 'The new version is in, and all checks are green.', tries: [{title: Take undici 7.18.3, files: [package.json, package-lock.json], checks: green, says: ''}], found: [], page: 'undici 7.18.3 mends FLAW-2027-4471. One try, all checks green.', cost: £0.41, minutes: 9, model: stand-in-1, instructions: v1, digest: 'sha256:94b5f0fce5491077e3f5cb771f05e97a746d530e5680c2ea5802f89e8fb8bd6d', standIn: true, agent: upkeep, lead: elin-berg}}}}}}
+      responses:
+        '200': {description: Whom it went to, content: {application/json: {schema: {$ref: '#/components/schemas/TaskTo'}, examples: {undici: {value: {to: Checkout}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/tasks/{task}/cost:
+    parameters: [{$ref: '#/components/parameters/Task'}]
+    post:
+      operationId: taskCost
+      tags: [programs]
+      summary: What the model has cost for this task until now. The highest sum counts, so an ask that comes twice does no harm. Above the limit no other step is allowed.
+      x-who: [model-door, agents-place]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TaskCost'}, examples: {seven: {value: {millionths: 412000, calls: 7}}}}}}
+      responses:
+        '200': {description: It stands in the record, content: {application/json: {schema: {$ref: '#/components/schemas/Stored'}, examples: {counted: {value: {record: R-1042}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotForThisAgent'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
 
 components:
   securitySchemes:
@@ -1043,6 +1234,7 @@ components:
     Team: {name: team, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the team, such as checkout.'}
     Agent: {name: agent, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the agent, such as upkeep, or all.'}
     Record: {name: record, in: path, required: true, schema: {$ref: '#/components/schemas/Record'}, description: 'The number of a run record, such as R-1077.'}
+    Task: {name: task, in: path, required: true, schema: {type: string, pattern: '^r-[1-9][0-9]*$'}, description: 'A task of an agent: the number of its run record in small letters, such as r-1042. Its pod has the same name.'}
     Message: {name: message, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]*-[0-9]+$'}, description: 'A message that was put aside: the app and a number, such as ledger-41.'}
     Key: {name: Idempotency-Key, in: header, required: true, schema: {type: string, pattern: '^[A-Za-z0-9_.:-]{8,100}$'}, description: 'Made up by the caller, one for each ask. The same key and the same ask get the same answer, and nothing is done twice. Not needed with `?plan=yes`.'}
     Plan: {name: plan, in: query, schema: {enum: ['yes']}, description: Say what would happen and do nothing.}
@@ -1093,6 +1285,24 @@ components:
     ALimit:
       description: A rule or a limit says no
       content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {security-stopped-it: {value: {message: 'Security stopped payouts, so only Security lets it go on.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security, owner: security}}}}}
+    NotForThisAgent:
+      description: The pass belongs to another program, the task is over, or this agent may not do this now
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            for-a-program: {value: {message: 'This address is for the program of this one task.', page: 'https://pavedroads.dev/no/not-your-role/'}}
+            paused: {x-when: never, value: {message: 'upkeep is paused: INC-231.', page: 'https://pavedroads.dev/no/not-your-role/'}}
+            its-level: {x-when: never, value: {message: 'upkeep is at level 0 for this work in Checkout, so it only prepares it for a person.', page: 'https://pavedroads.dev/no/not-your-role/'}}
+            no-such-step: {x-when: never, value: {message: 'read_logs does not stand on the card of upkeep.', page: 'https://pavedroads.dev/no/not-your-role/'}}
+    TaskLimit:
+      description: A limit of this task is used up, or a file in the change is none that an agent may change
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            money: {value: {message: 'The £2 of this task are used up.', page: 'https://pavedroads.dev/no/not-your-role/', limit: £2 a task}}
+            a-pipeline: {x-when: never, value: {message: An agent may not change .github/. Nothing was taken., page: 'https://pavedroads.dev/no/not-your-role/'}}
     OurTurn:
       description: We failed. It is not the person's turn, and what is done stays done.
       content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {our-turn: {value: {message: 'OpenRiti does not answer. It is not you.', page: 'https://pavedroads.dev/no/our-turn/', incident: INC-212, done: 'your sign-in, your role', notYet: the figures of your apps}}}}}
@@ -1277,6 +1487,54 @@ components:
       properties:
         done: {const: true, description: The value lies on its shelf.}
         refused: {type: string, minLength: 3, maxLength: 300, description: 'Why it was refused, for the person who sent it.'}
+
+    Nothing: {type: object, additionalProperties: false, description: There is nothing to say here.}
+    NewChange:
+      type: object
+      additionalProperties: false
+      required: [title, files]
+      properties:
+        title: {type: string, minLength: 3, maxLength: 200, pattern: '^[^\n\r]*$', description: 'What it does, on one line.'}
+        files:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: Each file as it shall be.
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, text]
+            properties:
+              path: {type: string, minLength: 1, maxLength: 200, description: 'The file, such as package.json.'}
+              text: {type: [string, 'null'], description: 'Its whole text, or null when it goes away.'}
+    NewMerge: {type: object, additionalProperties: false, required: [page], properties: {page: {type: string, maxLength: 20000, description: What a person reads about it.}}}
+    OtherStep: {type: object, additionalProperties: false, required: [step], properties: {step: {type: string, minLength: 1, maxLength: 60, description: What the agent wanted to do.}}}
+    TaskCost:
+      type: object
+      additionalProperties: false
+      required: [millionths, calls]
+      properties:
+        millionths: {type: integer, minimum: 0, description: 'What it cost until now, in millionths of a pound.'}
+        calls: {type: integer, minimum: 0, description: How many times the model was asked.}
+    TaskEnd:
+      type: object
+      additionalProperties: false
+      required: [how, because, says, tries, found, page, cost, minutes, model, instructions, digest, standIn, agent, lead]
+      properties:
+        how: {enum: [done, stopped], description: Did it finish its work?}
+        because: {enum: [done, tries, time, money, asked, refused, model, began-twice, broken], description: What ended it.}
+        says: {type: string, maxLength: 20000, description: What it said at the end.}
+        tries: {type: array, maxItems: 20, items: {$ref: '#/components/schemas/TaskTry'}, description: 'The changes that it handed over, the first one first.'}
+        found: {type: array, maxItems: 50, items: {type: string, maxLength: 500}, description: What it saw beside its work.}
+        page: {type: string, maxLength: 20000, description: What a person reads about it.}
+        cost: {type: string, maxLength: 40, description: 'What it counted itself, such as £0.41. The record says what we counted.'}
+        minutes: {type: number, minimum: 0, description: How long it took.}
+        model: {type: string, maxLength: 100, description: The model.}
+        instructions: {type: string, maxLength: 40, description: The version of its instructions.}
+        digest: {type: string, maxLength: 100, description: The digest of these instructions.}
+        standIn: {type: boolean, description: 'Only a stand-in answered, and no model.'}
+        agent: {$ref: '#/components/schemas/Name', description: The agent.}
+        lead: {$ref: '#/components/schemas/Person', description: Who answers for it.}
 
     # ---------------------------------------------------------------- what Pave answers
     Refusal:
@@ -1593,3 +1851,101 @@ components:
           name: {type: string, description: Its name.}
           sealed: {type: string, description: The sealed value.}
           permit: {type: object, description: 'In production: the signed permit, as a whole Sigstore bundle.'}
+    Tasks:
+      type: object
+      required: [tasks]
+      properties:
+        tasks:
+          type: array
+          description: The open tasks. One that no longer stands here needs no pod any more.
+          items:
+            type: object
+            required: [task, agent, began, until]
+            properties:
+              task: {type: string, pattern: '^r-[1-9][0-9]*$', description: 'Its name, and the name of its pod.'}
+              agent: {$ref: '#/components/schemas/Name', description: The agent.}
+              began: {$ref: '#/components/schemas/TimeOrNever', description: 'When its program asked first, or null.'}
+              until: {$ref: '#/components/schemas/TimeOrNever', description: 'When its time is over, or null before it began.'}
+    Task:
+      type: object
+      required: [task, agent, lead, work, app, team, repository, event, about, tries, began]
+      properties:
+        task: {type: string, description: Its name.}
+        agent: {$ref: '#/components/schemas/Name', description: The agent.}
+        lead: {$ref: '#/components/schemas/Person', description: Who answers for the agent.}
+        work: {$ref: '#/components/schemas/Name', description: 'The kind of work, as the card of the agent names it.'}
+        app: {$ref: '#/components/schemas/Name', description: The app.}
+        team: {$ref: '#/components/schemas/Name', description: The team of the app.}
+        repository: {type: string, description: The one repository that it works in.}
+        event:
+          type: object
+          required: [kind]
+          description: What woke it.
+          properties:
+            kind: {enum: [flaw-with-a-fix, monthly-round, red-dependabot], description: What happened.}
+            says: {type: string, description: 'More about it, in our own words.'}
+        about:
+          type: object
+          required: [name, version, file]
+          description: What it is about.
+          properties:
+            name: {type: string, description: The package or the image.}
+            version: {type: string, description: The version that is there now.}
+            file: {type: string, description: Where it stands.}
+        pullRequest:
+          type: object
+          required: [number, by, to]
+          description: The one that Dependabot opened.
+          properties:
+            number: {type: integer, description: Its number.}
+            by: {type: string, description: Who opened it.}
+            to: {type: string, description: The version that it wants.}
+        tries: {type: integer, description: How many tries it has.}
+        began: {$ref: '#/components/schemas/Time', description: 'When it began, also when its program began anew.'}
+        before: {type: array, items: {$ref: '#/components/schemas/TaskTry'}, description: 'Only when it had begun already: what was handed over since.'}
+    TaskTry:
+      type: object
+      required: [title, files, checks, says]
+      description: One change that was handed over.
+      properties:
+        title: {type: string, maxLength: 200, description: What it does.}
+        files: {type: array, maxItems: 50, items: {type: string}, description: The files in it.}
+        checks: {enum: [unread, green, red], description: How its checks went.}
+        says: {type: string, maxLength: 2000, description: What a red check printed.}
+    TaskFiles: {type: object, required: [files], properties: {files: {type: array, items: {type: string}, description: The names.}}}
+    Text: {type: object, required: [text], properties: {text: {type: string, description: The text.}}}
+    TaskVersions:
+      type: object
+      required: [versions]
+      properties:
+        versions:
+          type: array
+          description: The newest first.
+          items:
+            type: object
+            required: [version, day]
+            properties:
+              version: {type: string, description: 'The version. Of an image with its digest.'}
+              day: {$ref: '#/components/schemas/Day', description: When it came out.}
+              mends: {type: string, description: The flaw that it mends.}
+              waits: {type: integer, description: So many days it still has to wait before we take it.}
+    TaskChange:
+      type: object
+      required: [pullRequest, try]
+      properties:
+        pullRequest: {type: integer, description: Its number.}
+        try: {type: integer, description: 'The first change, the second or the third.'}
+    TaskChecks:
+      type: object
+      required: [state]
+      properties:
+        state: {enum: [running, green, red], description: How they stand.}
+        says: {type: string, maxLength: 2000, description: What the first red one printed.}
+    Merged: {type: object, required: [merged], properties: {merged: {const: true, description: It is on main.}}}
+    TaskWaits:
+      type: object
+      required: [message, waitsFor]
+      properties:
+        message: {type: string, description: 'Who reads it, and why.'}
+        waitsFor: {type: string, description: What it waits for.}
+    TaskTo: {type: object, required: [to], properties: {to: {type: string, description: Whom the page went to.}}}
