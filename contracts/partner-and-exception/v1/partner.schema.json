@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/partner-and-exception/v1/partner.schema.json",
   "title": "Partner",
-  "description": "A company that our apps may call, or that may call us: guardrails/partners/NAME.yaml.",
+  "description": "A company that our apps may call, or that may call us: security-guardrails/partners/NAME.yaml.",
   "type": "object",
   "required": [
     "apiVersion",

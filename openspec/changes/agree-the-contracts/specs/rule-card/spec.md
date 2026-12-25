@@ -2,13 +2,13 @@
 
 ## Purpose
 
-One rule on one card: what must be true, why, the limits a program can read, where it is checked and with which test. Security writes it in `guardrails`. `pave`, `clusters`, `workflows` and `porthos` read it.
+One rule on one card: what must be true, why, the limits a program can read, where it is checked and with which test. Security writes it in `security-guardrails`. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-porthos` read it.
 
 ## ADDED Requirements
 
 ### Requirement: One card for one rule
 
-Every rule SHALL have the file `guardrails/rules/sec-NN.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose` (why), `says` (the rule in one sentence), `version`, `checked` and `test`. `limits`, `helpsWith`, `blocksFrom` and `before` are optional. A refusal SHALL name the number of the card, and a number is never given to another rule.
+Every rule SHALL have the file `security-guardrails/rules/sec-NN.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose` (why), `says` (the rule in one sentence), `version`, `checked` and `test`. `limits`, `helpsWith`, `blocksFrom` and `before` are optional. A refusal SHALL name the number of the card, and a number is never given to another rule.
 
 #### Scenario: Leila asks what SEC-04 is
 
@@ -18,7 +18,7 @@ Every rule SHALL have the file `guardrails/rules/sec-NN.yaml` with `apiVersion`,
 
 ### Requirement: A limit is a number that a program reads
 
-`limits` SHALL hold every number of the rule: one value for all, or one for each tier. No program SHALL carry such a number itself. A time has a number, a space and a unit. In sec-03 `people` SHALL never be less than 2, and `touches: 2` beside it makes whoever wrote a change touch their key too (`guardrails/approval`). We begin without that line.
+`limits` SHALL hold every number of the rule: one value for all, or one for each tier. No program SHALL carry such a number itself. A time has a number, a space and a unit. In sec-03 `people` SHALL never be less than 2, and `touches: 2` beside it makes whoever wrote a change touch their key too (`security-guardrails/approval`). We begin without that line.
 
 #### Scenario: One person is enough
 
@@ -70,7 +70,7 @@ Each change of `says`, `limits` or `checked` SHALL raise `version`, and a run re
 
 ### Requirement: An old form is read until the last card has left it
 
-One more optional key is a small change. Removing, renaming or requiring one SHALL be a new version of the form. `pave`, `clusters`, `workflows` and `porthos` SHALL read both until no card uses the old one, for 90 days at least. A card with a key that a program does not know SHALL never count as "no rule".
+One more optional key is a small change. Removing, renaming or requiring one SHALL be a new version of the form. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-porthos` SHALL read both until no card uses the old one, for 90 days at least. A card with a key that a program does not know SHALL never count as "no rule".
 
 #### Scenario: A cluster that is behind
 

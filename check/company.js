@@ -18,18 +18,18 @@ const places = [
   ['guests', /^org\/guests\.ya?ml$/],
   ['rota', /^org\/rota\.ya?ml$/],
   ['repositories', /^org\/repositories\.ya?ml$/],
-  ['Partner', /^guardrails\/partners\/([^/]+)\.ya?ml$/],
-  ['Exception', /^guardrails\/exceptions\/([^/]+)\.ya?ml$/],
-  ['Rule', /^guardrails\/rules\/([^/]+)\.ya?ml$/],
-  ['build-versions', /^guardrails\/build-versions\.ya?ml$/],
-  ['blocked', /^guardrails\/blocked\.ya?ml$/],
-  ['Cell', /^deployments\/apps\/([^/]+)\/([^/]+)\.ya?ml$/],
-  ['Path', /^golden-paths\/paths\/([^/]+)\.ya?ml$/],
-  ['versions', /^golden-paths\/versions\.ya?ml$/],
-  ['Agent', /^agents\/([^/]+)\/agent\.ya?ml$/],
-  ['Image', /^images\/([^/]+)\.ya?ml$/],
-  // Our practice apps have no repository of their own. They lie beside the starter code, and their cells in deployments like all others.
-  ['App', /^(?:golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.ya?ml$/],
+  ['Partner', /^security-guardrails\/partners\/([^/]+)\.ya?ml$/],
+  ['Exception', /^security-guardrails\/exceptions\/([^/]+)\.ya?ml$/],
+  ['Rule', /^security-guardrails\/rules\/([^/]+)\.ya?ml$/],
+  ['build-versions', /^security-guardrails\/build-versions\.ya?ml$/],
+  ['blocked', /^security-guardrails\/blocked\.ya?ml$/],
+  ['Cell', /^platform-deployments\/apps\/([^/]+)\/([^/]+)\.ya?ml$/],
+  ['Path', /^platform-golden-paths\/paths\/([^/]+)\.ya?ml$/],
+  ['versions', /^platform-golden-paths\/versions\.ya?ml$/],
+  ['Agent', /^platform-agents\/([^/]+)\/agent\.ya?ml$/],
+  ['Image', /^platform-images\/([^/]+)\.ya?ml$/],
+  // Our practice apps have no repository of their own. They lie beside the starter code, and their cells in platform-deployments like all others.
+  ['App', /^(?:platform-golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.ya?ml$/],
   ['stand-in', /^([^/]+)\/tests\/stand-ins\/([^/]+)\.json$/],
   ['Request', /^(?:[^/]+\/)?pave-request\.json$/]
 ]
@@ -108,7 +108,7 @@ export class Company {
   all(kind) { return this.byKind.get(kind) ?? new Map() }
   /** @param {Kind | List} kind @param {string} name */
   one(kind, name) { return this.all(kind).get(name) }
-  /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
+  /** A plain list of org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
   list(kind) { return [...this.all(kind).values()][0]?.data }
   /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
   ended(app) { return this.apps.get(app)?.retired }

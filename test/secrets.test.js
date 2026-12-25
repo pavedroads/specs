@@ -9,7 +9,7 @@ import { company, today, withChange } from './company.js'
 
 const password = 'hunter2-Correct.Horse'
 const goals = 'objectives: {availability: 99.9%, within: 500 ms}'
-const R = 'app-api-refunds/app.yaml', A = 'agents/upkeep/agent.yaml', T = 'org/teams/checkout.yaml'
+const R = 'app-api-refunds/app.yaml', A = 'platform-agents/upkeep/agent.yaml', T = 'org/teams/checkout.yaml'
 /** @type {[string, string, string, string][]} */
 const places = [
   ['among the settings', R, '{REFUND_WINDOW_DAYS: 120}', `{MAIL_PASSWORD: ${password}}`],

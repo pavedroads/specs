@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `org`. `pave`, `guardrails` and `clusters` read it.
+Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `org`. `platform-pave`, `security-guardrails` and `platform-clusters` read it.
 
 ## ADDED Requirements
 
@@ -23,7 +23,7 @@ Every team SHALL have the file `org/teams/<team>.yaml` with `apiVersion`, `kind`
 
 ### Requirement: A member is a name and a role
 
-`members` SHALL name each person by their GitHub name, with one role: engineer, approver, product, platform or security. `platform` and `security` SHALL stand only in the files of these teams. The long form, `name: {role: engineer, away: 2027-09-01}`, may hold `role`, `away` (the first day back) and `playedBy`, and nothing else, because strangers can read it. Account numbers stand in `org/accounts.yaml`, guests in `org/guests.yaml`. What a role may do: `org/people` and `guardrails/approval`.
+`members` SHALL name each person by their GitHub name, with one role: engineer, approver, product, platform or security. `platform` and `security` SHALL stand only in the files of these teams. The long form, `name: {role: engineer, away: 2027-09-01}`, may hold `role`, `away` (the first day back) and `playedBy`, nothing else: strangers can read it. Account numbers stand in `org/accounts.yaml`, guests in `org/guests.yaml`. What a role may do: `org/people`, `security-guardrails/approval`.
 
 #### Scenario: A role that does not exist
 
@@ -85,6 +85,6 @@ A new optional key or role SHALL come to the programs that read the file first, 
 
 #### Scenario: A new role
 
-- **GIVEN** the role designer is agreed, and `guardrails` can't read it yet
+- **GIVEN** the role designer is agreed, and `security-guardrails` can't read it yet
 - **WHEN** Sofia gives it to somebody
 - **THEN** the check still refuses: "designer does not exist"

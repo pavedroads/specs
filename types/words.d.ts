@@ -55,12 +55,14 @@ export declare const agentLevels: readonly [0, 1, 2, 3];
 export declare const agentMay: readonly ['read-code', 'read-records', 'read-logs', 'answer', 'comment', 'open-issue', 'open-pull-request', 'run-checks', 'merge', 'ask-for-release'];
 export declare const noSecondPerson = "no second person";
 /** Others install what these seven make, so they have versions. Shared file: tool.yml. */
-export declare const tools: readonly ['pave', 'golden-paths', 'workflows', 'clusters', 'guardrails', 'porthos', 'agents'];
+export declare const tools: readonly ['platform-agents', 'platform-clusters', 'platform-golden-paths', 'platform-pave', 'platform-workflows', 'security-guardrails', 'security-porthos'];
 /** No versions here, main is the truth. Shared file: repository.yml. Every repository team-NAME belongs to them too. */
-export declare const plain: readonly ['.github', 'deployments', 'handbook', 'images', 'org', 'specs', 'porthos-results'];
+export declare const plain: readonly ['.github', 'handbook', 'org', 'platform-deployments', 'platform-images', 'security-porthos-results', 'specs'];
+/** What our repositories hold, in one word: `pave` lives in platform-pave. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
+export declare const ourThings: readonly string[];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
-/** Programs of ours whose image is not called like its repository: `images:` in the tool.yaml of pave and clusters, and those of guardrails and porthos. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
+/** Programs of ours whose image is called like none of `ourThings`: `images:` in the tool.yaml of platform-pave and platform-clusters, and those of security-guardrails and security-porthos. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
 export declare const programs: readonly ['agents-place', 'blocked', 'by-hand', 'last-check-test', 'letterbox', 'look', 'look-door', 'outward', 'pave-approval', 'people', 'portal', 'porthos-test', 'staff-door'];
 /** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
 export declare const takenWords: readonly string[];
@@ -68,6 +70,8 @@ export declare const takenWords: readonly string[];
 export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
 /** Can no app be called so? It is a word, a repository or a program of ours, or begins like a repository. @param {string} name */
 export declare const isTakenForApps: (name: string) => boolean;
+/** The repository of the shared build, whose name stands in each of its signatures. Up to v1.1.0 it was called workflows, and what those versions signed still runs. @param {string} version */
+export declare const buildHome: (version: string) => "platform-workflows" | "workflows";
 /** The repository of an app: app-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
 export declare const appRepository: (type: string, app: string) => string;
 /**
@@ -78,7 +82,7 @@ export declare function appOf(repository: string): string | undefined;
 /** The one address of the demo. Everything else is made from it. */
 export declare const address = "pavedroads.localhost:7080";
 /**
- * Every name in front of the address, and where it leads. `clusters` compares its files with this list.
+ * Every name in front of the address, and where it leads. `platform-clusters` compares its files with this list.
  * `tls`: the door only passes it on. `closed`: nothing answers there yet.
  * @type {Record<string, { to: 'door' | 'platform' | 'nonprod' | 'production' | 'files' | 'approval', port?: number, tls?: true, closed?: true, what: string }>}
  */
@@ -203,10 +207,10 @@ export declare const releaseWords: readonly ['Draft', 'Pre-release', 'Latest'];
 export declare const events: {
     readonly people: 'org';
     readonly settings: 'org';
-    readonly look: 'porthos';
+    readonly look: 'security-porthos';
     readonly release: 'a tool';
     readonly site: 'handbook';
-    readonly tests: 'agents';
+    readonly tests: 'platform-agents';
 };
 /** The branch of a pull request that Pave opened. @param {string} record */
 export declare const branchOf: (record: string) => string;
@@ -342,8 +346,9 @@ export declare const words: {
     agentLevels: readonly [0, 1, 2, 3];
     agentMay: readonly ["read-code", "read-records", "read-logs", "answer", "comment", "open-issue", "open-pull-request", "run-checks", "merge", "ask-for-release"];
     noSecondPerson: string;
-    tools: readonly ["pave", "golden-paths", "workflows", "clusters", "guardrails", "porthos", "agents"];
-    plain: readonly [".github", "deployments", "handbook", "images", "org", "specs", "porthos-results"];
+    tools: readonly ["platform-agents", "platform-clusters", "platform-golden-paths", "platform-pave", "platform-workflows", "security-guardrails", "security-porthos"];
+    plain: readonly [".github", "handbook", "org", "platform-deployments", "platform-images", "security-porthos-results", "specs"];
+    ourThings: readonly string[];
     programs: readonly ["agents-place", "blocked", "by-hand", "last-check-test", "letterbox", "look", "look-door", "outward", "pave-approval", "people", "portal", "porthos-test", "staff-door"];
     takenWords: readonly string[];
     takenEndings: readonly ["-next", "-rw", "-ro", "-r"];
@@ -440,10 +445,10 @@ export declare const words: {
     events: {
         readonly people: 'org';
         readonly settings: 'org';
-        readonly look: 'porthos';
+        readonly look: 'security-porthos';
         readonly release: 'a tool';
         readonly site: 'handbook';
-        readonly tests: 'agents';
+        readonly tests: 'platform-agents';
     };
     lines: {
         readonly image: 'Image: ';

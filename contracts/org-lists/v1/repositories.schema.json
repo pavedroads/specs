@@ -35,7 +35,7 @@
         },
         "was": {
           "$ref": "../../common/v1/common.schema.json#/$defs/name",
-          "description": "How the repository of an app was called before app-<type>- came in front: payments for app-api-payments. Old links and old images still carry this name, so the word stays for good and nobody else ever gets it."
+          "description": "How the repository of an app was called before app-<type>- came in front: payments for app-api-payments. Old links and old images still carry this name, so the word stays for good and nobody else ever gets it. At a repository of ours it is the name before platform- or security- came in front, and goes once GitHub has the new one."
         },
         "visibility": {
           "enum": [

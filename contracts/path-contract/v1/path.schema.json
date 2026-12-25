@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/path-contract/v1/path.schema.json",
   "title": "Path",
-  "description": "What a golden path asks of a team, and what it promises back: golden-paths/paths/NAME.yaml.",
+  "description": "What a golden path asks of a team, and what it promises back: platform-golden-paths/paths/NAME.yaml.",
   "type": "object",
   "required": [
     "apiVersion",

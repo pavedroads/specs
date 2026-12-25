@@ -15,7 +15,7 @@
   "properties": {
     "name": {
       "$ref": "../../common/v1/common.schema.json#/$defs/name",
-      "description": "The name of its file in the repository images."
+      "description": "The name of its file in the repository platform-images."
     },
     "use": {
       "enum": [

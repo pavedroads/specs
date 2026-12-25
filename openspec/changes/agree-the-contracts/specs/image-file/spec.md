@@ -2,13 +2,13 @@
 
 ## Purpose
 
-One image that we did not make, and may use: what for, who made it, how we know that, and when its maker stops mending it. Platform writes it in `images`. `workflows`, `porthos` and `pave` read it.
+One image that we did not make, and may use: what for, who made it, how we know that, and when its maker stops mending it. Platform writes it in `platform-images`. `platform-workflows`, `security-porthos` and `platform-pave` read it.
 
 ## ADDED Requirements
 
 ### Requirement: One small file for each image
 
-Every image of others SHALL have the file `images/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `use`, `image`, `ends`, and how we know its maker. An image without a file is not on the list: no build and no cluster takes it.
+Every image of others SHALL have the file `platform-images/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `use`, `image`, `ends`, and how we know its maker. An image without a file is not on the list: no build and no cluster takes it.
 
 #### Scenario: A quick test with something from the web
 
@@ -64,7 +64,7 @@ The file SHALL hold one of four: `signer` with `issuer` (the maker signs with an
 
 ### Requirement: Its end is a month
 
-`ends` SHALL be the month in which the maker stops mending it, written without a day. When the maker has named no month yet, a comment behind it SHALL say that it is a guess. The optional key `next` names the image that follows (`images/end-of-life`).
+`ends` SHALL be the month in which the maker stops mending it, written without a day. When the maker has named no month yet, a comment behind it SHALL say that it is a guess. The optional key `next` names the image that follows (`platform-images/end-of-life`).
 
 #### Scenario: With a day
 

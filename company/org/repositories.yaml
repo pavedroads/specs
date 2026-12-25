@@ -1,24 +1,24 @@
 .github: platform
-agents: platform
 app-api-ledger: {team: settlement, was: ledger}
 app-api-payments: {team: checkout, was: payments}
 app-api-payouts: {team: settlement, was: payouts}
 app-api-refunds: checkout
 app-web-merchant-app: {team: merchants, was: merchant-app}
-clusters: platform
-deployments: platform
-golden-paths: platform
-guardrails: security
 handbook: platform
-images: platform
 org: security
-pave: platform
-porthos: security
-porthos-results: security
+platform-agents: platform
+platform-clusters: platform
+platform-deployments: platform
+platform-golden-paths: platform
+platform-images: platform
+platform-pave: platform
+platform-workflows: platform
+security-guardrails: security
+security-porthos: security
+security-porthos-results: security
 specs: platform
 team-checkout: checkout
 team-merchants: merchants
 team-platform: platform
 team-security: security
 team-settlement: settlement
-workflows: platform

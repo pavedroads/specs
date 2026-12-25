@@ -1016,17 +1016,17 @@ paths:
                   value:
                     - record: R-1130
                       kind: version
-                      app: workflows
+                      app: platform-workflows
                       team: platform
                       person: mateo-ruiz
-                      text: Mateo Ruiz asks to bring out workflows v1.2.0
+                      text: Mateo Ruiz asks to bring out platform-workflows v1.2.0
                       version: v1.2.0
                       since: v1.1.4
                       commit: 3f9c1a7e0b52d48c6a1f7e2d9b3c5a8e4f60d172
                       changes: ['Give Maven the patience that its store asks for (#11; written by elin-berg)']
                       images: []
-                      files: [{name: workflows.tgz, digest: 'sha256:6b0c5f1f2d3e4a5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f'}]
-                      uses: [Apps and tools may build with it once Security adds it to the list in guardrails]
+                      files: [{name: platform-workflows.tgz, digest: 'sha256:6b0c5f1f2d3e4a5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f'}]
+                      uses: [Apps and tools may build with it once Security adds it to the list in security-guardrails]
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotAPerson'}
         '503': {$ref: '#/components/responses/OurTurn'}

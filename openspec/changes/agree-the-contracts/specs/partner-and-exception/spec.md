@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Two kinds of permission that end by themselves: which company may be called by which app and with what, and which rule waits for which app and why. Security agrees to both in `guardrails`. `pave`, `clusters`, `workflows` and `porthos` read them.
+Two kinds of permission that end by themselves: which company may be called by which app and with what, and which rule waits for which app and why. Security agrees to both in `security-guardrails`. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-porthos` read them.
 
 ## ADDED Requirements
 
 ### Requirement: One file for each company
 
-A partner SHALL have the file `guardrails/partners/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose` and `addresses`, a list for each environment. Where no address stands, no way opens. An address SHALL be one full host name: no star, no number, no name of ours. An app names the partner, never an address.
+A partner SHALL have the file `security-guardrails/partners/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose` and `addresses`, a list for each environment. Where no address stands, no way opens. An address SHALL be one full host name: no star, no number, no name of ours. An app names the partner, never an address.
 
 #### Scenario: A word from elsewhere
 
@@ -32,7 +32,7 @@ A partner SHALL have the file `guardrails/partners/<name>.yaml` with `apiVersion
 
 ### Requirement: An exception is one rule for one app
 
-An exception SHALL have the file `guardrails/exceptions/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `rule`, `app`, `reason`, `protects`, `ends` and `record`. `protects` says what keeps us safe until then. For SEC-10 it SHALL also name the `image` with its digest. It changes nothing for another app or another rule, and for SEC-04 nothing for another finding. Which finding it is about, the file SHALL never say, because strangers can read it (`guardrails/exceptions`).
+An exception SHALL have the file `security-guardrails/exceptions/<name>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `rule`, `app`, `reason`, `protects`, `ends` and `record`. `protects` says what keeps us safe until then. For SEC-10 it SHALL also name the `image` with its digest. It changes nothing for another app or another rule, and for SEC-04 nothing for another finding. Which finding it is, the file SHALL never say, because strangers read it (`security-guardrails/exceptions`).
 
 #### Scenario: Payouts waits for the bank
 
@@ -61,7 +61,7 @@ An exception SHALL have the file `guardrails/exceptions/<name>.yaml` with `apiVe
 
 ### Requirement: What has ended opens nothing new
 
-`ends` is the last day on which it counts. After it, the line SHALL be read as if it were not there, for everything new. What runs already goes on, and its owner is told before the end (`guardrails/partners`, `guardrails/exceptions`). An exception, or a line under `openTo`, without `ends` or `record` SHALL be refused.
+`ends` is the last day on which it counts. After it, the line SHALL be read as if it were not there, for everything new. What runs already goes on, and its owner is told before the end (`security-guardrails/partners`, `security-guardrails/exceptions`). An exception, or a line under `openTo`, without `ends` or `record` SHALL be refused.
 
 #### Scenario: One day late
 

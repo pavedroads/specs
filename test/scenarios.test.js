@@ -9,14 +9,14 @@ const text = (/** @type {string} */ path) => readFileSync(new URL(path, root), '
 
 /** What only a running program can show, and whose tests have to show it. @type {Record<string, string[]>} */
 const elsewhere = {
-  pave: ['Sofia reads five lines', 'Workers get more time', 'Back to an old form', 'v1.2.0 failed', 'Three changes in one version', 'Which one runs?', 'After the night of INC-209', 'Somebody deletes a page', 'Who still uses v1?', 'A database that is long gone'],
-  agents: ['A team that nobody wrote down', 'A newer model'],
-  workflows: ['A quick test with something from the web', 'A tool that wants to ship', 'A changed file'],
-  images: ['A nicer way to write it'],
-  guardrails: ['The wrong signer', 'A real signature of somebody else', 'Permits in two versions', 'Payouts waits for the bank'],
+  'platform-pave': ['Sofia reads five lines', 'Workers get more time', 'Back to an old form', 'v1.2.0 failed', 'Three changes in one version', 'Which one runs?', 'After the night of INC-209', 'Somebody deletes a page', 'Who still uses v1?', 'A database that is long gone'],
+  'platform-agents': ['A team that nobody wrote down', 'A newer model'],
+  'platform-workflows': ['A quick test with something from the web', 'A tool that wants to ship', 'A changed file'],
+  'platform-images': ['A nicer way to write it'],
+  'security-guardrails': ['The wrong signer', 'A real signature of somebody else', 'Permits in two versions', 'Payouts waits for the bank'],
   handbook: ['Leila sees all of it before the start', 'Leila asks what SEC-04 is', 'The auditor asks'],
-  'golden-paths': ['Version 4 asks one thing more'],
-  clusters: ['A cluster that is behind']
+  'platform-golden-paths': ['Version 4 asks one thing more'],
+  'platform-clusters': ['A cluster that is behind']
 }
 
 test('no scenario is forgotten', () => {

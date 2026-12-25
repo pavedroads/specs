@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What a golden path asks of a team and what it promises back: what you give, what you get and by when, how to undo it, how it can fail. `golden-paths` writes it, `pave` and `handbook` read it.
+What a golden path asks of a team and what it promises back: what you give, what you get and by when, how to undo it, how it can fail. `platform-golden-paths` writes it, `platform-pave` and `handbook` read it.
 
 ## ADDED Requirements
 
 ### Requirement: One file for each path
 
-Every path SHALL have the file `golden-paths/paths/<path>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `version`, `covers` (the component types), `youGive`, `wePromise`, `undo`, `fails` and `test`. `youGive` lists everything that the path asks. What is not on that list it SHALL never ask.
+Every path SHALL have the file `platform-golden-paths/paths/<path>.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `version`, `covers` (the component types), `youGive`, `wePromise`, `undo`, `fails` and `test`. `youGive` lists everything that the path asks. What is not on that list it SHALL never ask.
 
 #### Scenario: Leila sees all of it before the start
 
@@ -45,7 +45,7 @@ Every path SHALL have the file `golden-paths/paths/<path>.yaml` with `apiVersion
 
 ### Requirement: No path without a way back and a test
 
-A path without `undo` or without `test` SHALL be refused. `undo` is one command, or one line to take out, and then nothing of it runs any more. What stays, such as a closed repository, SHALL stand on the page of the path. `test` is the folder of the test that runs the path from the first command to the undo (`golden-paths/paths`).
+A path without `undo` or without `test` SHALL be refused. `undo` is one command, or one line to take out, and then nothing of it runs any more. What stays, such as a closed repository, SHALL stand on the page of the path. `test` is the folder of the test that runs the path from the first command to the undo (`platform-golden-paths/paths`).
 
 #### Scenario: Nobody thought of the way back
 

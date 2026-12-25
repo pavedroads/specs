@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/agent-card/v1/agent.schema.json",
   "title": "Agent",
-  "description": "What one agent may do, how far, for whom and until when, and which person answers for it: agents/NAME/agent.yaml.",
+  "description": "What one agent may do, how far, for whom and until when, and which person answers for it: platform-agents/NAME/agent.yaml.",
   "type": "object",
   "required": [
     "apiVersion",
@@ -80,7 +80,7 @@
         },
         "partner": {
           "$ref": "../../common/v1/common.schema.json#/$defs/name",
-          "description": "The company it comes from, as in guardrails/partners.",
+          "description": "The company it comes from, as in security-guardrails/partners.",
           "otherWords": [
             "provider",
             "vendor",

@@ -45,7 +45,7 @@ export declare class Company {
     all(kind: Kind | List): Map<string, Known>;
     /** @param {Kind | List} kind @param {string} name */
     one(kind: Kind | List, name: string): Known | undefined;
-    /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
+    /** A plain list of org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
     list(kind: List): Record<string, any> | undefined;
     /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
     ended(app: string): string | undefined;

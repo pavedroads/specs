@@ -8,7 +8,7 @@ Thirteen repositories have a specification of their own. What several of them sh
 
 **Goals:** a mistake is found on the pull request, with its line. Nobody has to know a schema. A new version breaks nobody overnight.
 
-**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`workflows/base-lock`). Plain lists, which their owners describe: `repositories` (but for the lines of apps, which stand in `app-file`), `accounts`, `strong-accounts`, `guests` and `rota` in `org`, `build-versions` and `blocked` in `guardrails`, `turned-down` in `images`.
+**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`platform-workflows/base-lock`). Plain lists, which their owners describe: `repositories` (but for the lines of apps, which stand in `app-file`), `accounts`, `strong-accounts`, `guests` and `rota` in `org`, `build-versions` and `blocked` in `security-guardrails`, `turned-down` in `platform-images`.
 
 ## Decisions
 
@@ -39,7 +39,7 @@ Thirteen repositories have a specification of their own. What several of them sh
 - [A contract gets stricter and stops everybody] → Its check first runs over all files of the company and lists whom it would refuse.
 - [One broken file stops the whole check] → It happens in the trial program, when an app file can't be read. It is the first test of the new one.
 - [An old copy on a laptop] → The check on the pull request counts, and it reads main.
-- [A change of a requirement with a wrong title] → `--strict` lets it through with a remark (tried). The check that all repositories share, in `workflows`, looks for that remark.
+- [A change of a requirement with a wrong title] → `--strict` lets it through with a remark (tried). The check that all repositories share, in `platform-workflows`, looks for that remark.
 - [A secret in the wrong line] → No answer repeats the value. It is in Git all the same, so the hint says: change it.
 
 ## Not tried yet

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What a version promises, for an app and for a tool that others install: number, size, notes, proofs, and what Draft, Pre-release and Latest mean. `workflows` writes the draft, `pave` makes the version.
+What a version promises, for an app and for a tool that others install: number, size, notes, proofs, and what Draft, Pre-release and Latest mean. `platform-workflows` writes the draft, `platform-pave` makes the version.
 
 ## ADDED Requirements
 
 ### Requirement: A number is used once and means one thing
 
-A version SHALL be a tag `v1.2.3` on the commit of `main` that was agreed to and built. Only Pave makes it (`pave/releases`), but an owner makes the first one of each tool by hand (`workflows/tool-release`). The tag is the version, and it SHALL never be written into the code. A number SHALL never be used again, also when its release failed or its page was deleted. What was published SHALL never change.
+A version SHALL be a tag `v1.2.3` on the commit of `main` that was agreed to and built. Only Pave makes it (`platform-pave/releases`), but an owner makes the first one of each tool by hand (`platform-workflows/tool-release`). The tag is the version, and it SHALL never be written into the code. A number SHALL never be used again, also when its release failed or its page was deleted. What was published SHALL never change.
 
 #### Scenario: v1.2.0 failed
 
@@ -36,7 +36,7 @@ GitHub's three words SHALL mean the same in every repository:
 | Pre-release | approved and on its way, or failed | not used |
 | Latest | production runs it, and it stayed healthy | published, use this one |
 
-Tools are `agents`, `clusters`, `golden-paths`, `guardrails`, `pave`, `porthos` and `workflows`. A draft with a run record's number in it waits for a yes: only Pave SHALL change it.
+Tools are the repositories of Platform and Security that have versions (below). A draft with a run record's number in it waits for a yes: only Pave SHALL change it.
 
 #### Scenario: Which one runs?
 
@@ -56,7 +56,7 @@ The notes SHALL list every change since the version that is Latest, or on its wa
 
 ### Requirement: It comes with its proofs
 
-A version of an app SHALL name its image by digest, with build record and parts list (`specs/evidence`). A version of a tool SHALL have every file attached and signed before it is published. Whoever installs it SHALL be able to see with one command that `workflows` signed each file.
+A version of an app SHALL name its image by digest, with build record and parts list (`specs/evidence`). A version of a tool SHALL have every file attached and signed before it is published. Whoever installs it SHALL be able to see with one command that `platform-workflows` signed each file.
 
 #### Scenario: A changed file
 
@@ -74,10 +74,10 @@ The tag, the proofs and the run record SHALL count, not the page on GitHub: anyb
 
 ### Requirement: Nobody is broken without 90 days
 
-Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `org`, `.github`, `images`, `deployments`, `specs`, `handbook`, `porthos-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
+Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `org`, `.github`, `platform-images`, `platform-deployments`, `specs`, `handbook`, `security-porthos-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
 
 #### Scenario: Who still uses v1?
 
-- **GIVEN** `workflows` v2.0.0 came out on 1 March
+- **GIVEN** `platform-workflows` v2.0.0 came out on 1 March
 - **WHEN** Tom asks on 1 May who has not moved yet
 - **THEN** Pave names payouts, and v1 still builds it

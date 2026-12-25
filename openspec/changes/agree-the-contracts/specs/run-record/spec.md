@@ -2,13 +2,13 @@
 
 ## Purpose
 
-The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `guardrails`, `handbook`, the team and an auditor read it (`pave/requests-and-records`).
+The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `security-guardrails`, `handbook`, the team and an auditor read it (`platform-pave/requests-and-records`).
 
 ## ADDED Requirements
 
 ### Requirement: Every ask gets one number, once
 
-Every ask that changes something, or asks for a yes, SHALL get a number from Pave before anything happens: `P-17` for a partner, `E-12` for an exception, `R-1077` for all others. An alarm gets one too, such as `INC-209`, once its issue is open, and keeps it when it opens again (`clusters/alarms`). A number SHALL never be given twice, also when the ask was refused or taken back. What was done while Pave was down SHALL get its number once Pave is back.
+Every ask that changes something, or asks for a yes, SHALL get a number from Pave before anything happens: `P-17` for a partner, `E-12` for an exception, `R-1077` for all others. An alarm gets one too, such as `INC-209`, once its issue is open, and keeps it when it opens again (`platform-clusters/alarms`). A number SHALL never be given twice, also when the ask was refused or taken back. What was done while Pave was down SHALL get its number once Pave is back.
 
 #### Scenario: A refused ask
 

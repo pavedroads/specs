@@ -60,7 +60,7 @@
   from: "app-api-payouts: {team: settlement, "
   to: "app-api-payouts: {team: treasury, "
   says:
-    - "line 5: There is no team treasury."
+    - "line 4: There is no team treasury."
 - what: "fine: a retired app keeps its line"
   file: org/repositories.yaml
   from: "specs: platform"
@@ -74,73 +74,83 @@
   from: "app-api-refunds: checkout"
   to: "app-api-refunds: {team: checkout, visibility: private}"
   says:
-    - "line 6: app-api-refunds: everything is public here. Only porthos-results is private."
+    - "line 5: app-api-refunds: everything is public here. Only security-porthos-results is private."
 - what: The longer form without a team
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-job-statements: {retired: 2027-03-01}"
   says:
-    - "line 19: app-job-statements: team is missing. Write the team that owns it."
+    - "line 20: app-job-statements: team is missing. Write the team that owns it."
 - what: An app in the place of another
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-api-evil: {team: merchants, was: payments}"
   says:
-    - "line 19: app-api-evil: was can only say evil, the name of the same app. Nobody gets the place of another one."
+    - "line 20: app-api-evil: was can only say evil, the name of the same app. Nobody gets the place of another one."
 - what: Another type in the name of before
   file: org/repositories.yaml
   from: "app-api-refunds: checkout"
   to: "app-api-refunds: {team: checkout, was: app-web-refunds}"
   says:
-    - "line 6: app-api-refunds: was can only say refunds, the name of the same app. Nobody gets the place of another one."
+    - "line 5: app-api-refunds: was can only say refunds, the name of the same app. Nobody gets the place of another one."
 - what: The same name with another type
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-web-payments: merchants"
   says:
-    - "line 19: app-web-payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
+    - "line 20: app-web-payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
 - what: The old line beside the new one
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\npayments: checkout"
   says:
-    - "line 19: payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
+    - "line 20: payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
 - what: A name of before at a repository of ours
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: {team: platform, was: contracts}"
   says:
-    - "line 18: specs: only the repository of an app may have had another name. Leave was out."
+    - "line 19: specs: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
+- what: "fine: what one of ours was called before its team came in front"
+  file: org/repositories.yaml
+  from: "platform-pave: platform"
+  to: "platform-pave: {team: platform, was: pave}"
+- what: Another name of before at a repository of ours
+  file: org/repositories.yaml
+  from: "platform-pave: platform"
+  to: "platform-pave: {team: platform, was: payments}"
+  says:
+    - "line 14: platform-pave: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
 - what: A name of before beside the form of before
   file: org/repositories.yaml
   from: "app-api-refunds: checkout"
   to: "refunds: {team: checkout, was: refunds}"
   says:
-    - "line 6: refunds: was stands beside the new name only. Write app-<type>-refunds, or leave was out."
+    - "line 5: refunds: was stands beside the new name only. Write app-<type>-refunds, or leave was out."
 - what: A type that we do not have
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-service-fees: settlement"
   says:
-    - "line 19: app-service-fees: write app-<type>-<app>, such as app-api-payments. The types are api, web, worker, job, custom."
+    - "line 20: app-service-fees: write app-<type>-<app>, such as app-api-payments. The types are api, web, worker, job, custom."
 - what: An app that is called like our tool
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-api-pave: merchants"
   says:
-    - "line 19: pave is taken: it is a word or a repository of ours."
+    - "line 20: pave is taken: it is a word or a repository of ours."
 - what: An app that is called like our sign-in
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-web-people: merchants"
   says:
-    - "line 19: people is taken: a program of ours is called so."
+    - "line 20: people is taken: a program of ours is called so."
 - what: An app with 21 letters
   file: org/repositories.yaml
   from: "specs: platform"
   to: "specs: platform\napp-api-practice-letters-nine: platform"
   says:
-    - "line 19: practice-letters-nine: use lower case, digits and hyphens, at most 20."
+    - "line 20: practice-letters-nine: use lower case, digits and hyphens, at most 20."
 - what: "fine: 20 letters are for the app, and not for its repository"
   file: org/repositories.yaml
   from: "specs: platform"

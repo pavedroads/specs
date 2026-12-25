@@ -1,44 +1,44 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: One person is enough
-  file: guardrails/rules/sec-03.yaml
+  file: security-guardrails/rules/sec-03.yaml
   from: "{people: 2}"
   to: "{people: 1}"
   says:
     - "line 8: people: 2 at least. Nobody changes production alone."
 - what: Three for critical apps
-  file: guardrails/rules/sec-03.yaml
+  file: security-guardrails/rules/sec-03.yaml
   from: "{people: 2}"
   to: "{people: {critical: 3, standard: 2, low: 2}}"
 - what: One person for the small apps
-  file: guardrails/rules/sec-03.yaml
+  file: security-guardrails/rules/sec-03.yaml
   from: "{people: 2}"
   to: "{people: {critical: 3, standard: 2, low: 1}}"
   says:
     - "line 8: people: 2 at least. Nobody changes production alone."
 - what: Whoever wrote it touches their key too
-  file: guardrails/rules/sec-03.yaml
+  file: security-guardrails/rules/sec-03.yaml
   from: "{people: 2}"
   to: "{people: 2, touches: 2}"
 - what: Sometimes
-  file: guardrails/rules/sec-04.yaml
+  file: security-guardrails/rules/sec-04.yaml
   from: "[staging, release, every-day]"
   to: "[sometimes]"
   says:
     - "line 9: checked: sometimes does not exist. Use pull-request, staging, release, start, while-it-runs, every-day."
 - what: A rule in a hurry
-  file: guardrails/rules/sec-04.yaml
+  file: security-guardrails/rules/sec-04.yaml
   from: "test: tests/sec-04\n"
   to: ""
   says:
     - "line 1: test is missing."
 - what: A rule without its reason
-  file: guardrails/rules/sec-04.yaml
+  file: security-guardrails/rules/sec-04.yaml
   from: "purpose: Customers' money does not run on a flaw that has had a fix for weeks\n"
   to: ""
   says:
     - "line 1: purpose is missing."
 - what: From 14 days to 10
-  file: guardrails/rules/sec-04.yaml
+  file: security-guardrails/rules/sec-04.yaml
   from: "version: 3\nlimits: {attacked: 0 days, serious: 14 days}\n"
   to: "version: 4\nlimits: {attacked: 0 days, serious: 10 days}\nblocksFrom: 2027-04-20\nbefore: {version: 3, limits: {attacked: 0 days, serious: 14 days}}\n"

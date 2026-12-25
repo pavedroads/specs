@@ -41,7 +41,7 @@ describe('today', () => {
     const files = main(), treasury = files['org/teams/settlement.yaml'].replace('name: settlement', 'name: treasury'), { [list]: old, ...rest } = files
     const answer = checkChange(files, { ...rest, 'org/teams/treasury.yaml': treasury, [list]: `${old}team-treasury: treasury\n` }, { today })
     assert.deepEqual(answer.problems.filter(problem => problem.file === list), [])
-    const without = { ...files, [list]: old.replace('porthos-results: security\n', '') }
+    const without = { ...files, [list]: old.replace('security-porthos-results: security\n', '') }
     assert.notEqual(without[list], old)
     assert.deepEqual(inOrg(without, old), none)
   })
@@ -158,7 +158,7 @@ describe('one repository in place of what main has', () => {
     }
   })
   test('and it excuses no new one in a file of another kind with the same name', () => {
-    const partner = 'guardrails/partners/bank.yaml', cut = (/** @type {string} */ text) => text.replace(/^apiVersion.*\n/, ''), files = { ...main(), [partner]: cut(company[partner]) }
+    const partner = 'security-guardrails/partners/bank.yaml', cut = (/** @type {string} */ text) => text.replace(/^apiVersion.*\n/, ''), files = { ...main(), [partner]: cut(company[partner]) }
     const team = cut(company['org/teams/merchants.yaml'].replace('name: merchants', 'name: bank'))
     assert.deepEqual(said(checkChange(files, { ...files, [partner]: company[partner], 'org/teams/bank.yaml': team }, { today })).problems, ['org/teams/bank.yaml line 1: apiVersion is missing. Write pavedroads.dev/v1.'])
   })
@@ -195,9 +195,9 @@ test('The file in app-api-payments says payments', () => {
 })
 
 test('a cell in a folder called after the repository belongs into the folder of its app', () => {
-  const { 'deployments/apps/refunds/production.yaml': cell, ...others } = company
-  const lies = (/** @type {string} */ folder) => said(checkChange(company, { ...others, [`deployments/apps/${folder}/production.yaml`]: cell }, { today })).problems
+  const { 'platform-deployments/apps/refunds/production.yaml': cell, ...others } = company
+  const lies = (/** @type {string} */ folder) => said(checkChange(company, { ...others, [`platform-deployments/apps/${folder}/production.yaml`]: cell }, { today })).problems
   assert.deepEqual(lies('refunds'), [])
-  assert.deepEqual(lies('app-api-refunds'), ['deployments/apps/app-api-refunds/production.yaml line 3: app: app-api-refunds is the repository, and a cell lies in the folder of its app. Move this file to apps/refunds.'])
-  assert.deepEqual(lies('payouts'), ['deployments/apps/payouts/production.yaml line 3: app: this file lies in the folder of payouts. Write payouts.'])
+  assert.deepEqual(lies('app-api-refunds'), ['platform-deployments/apps/app-api-refunds/production.yaml line 3: app: app-api-refunds is the repository, and a cell lies in the folder of its app. Move this file to apps/refunds.'])
+  assert.deepEqual(lies('payouts'), ['platform-deployments/apps/payouts/production.yaml line 3: app: this file lies in the folder of payouts. Write payouts.'])
 })
