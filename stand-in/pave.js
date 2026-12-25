@@ -173,7 +173,7 @@ export class StandIn {
     if (about.operationId === 'create') this.apps[values.name] = values.team
     const time = () => new Date(this.now()).toISOString(), app = values.app ?? values.name ?? 'pave', asked = { person: caller.name, at: time() }
     const { record, page, waitsFor, usually, ...more } = accepted
-    const entries = [nextEntry([], { at: asked.at, who: caller.name, what: 'asked', data: { ...more, with: 'pave' } })]
+    const entries = [nextEntry([], { at: asked.at, who: caller.name, what: 'asked', data: { ...more, ...(values.reason ? { reason: values.reason } : {}), with: 'pave' } })]
     this.records.set(record, {
       looks: 0, open: { waitsFor, since: asked.at, usually, page },
       record: { apiVersion: 'pavedroads.dev/v1', kind: 'RunRecord', record, ask: about.operationId, app, ...(this.apps[app] ? { team: this.apps[app] } : {}), asked, wrote: [], read: [], agreed: [], ...(values.reason ? { reason: values.reason } : {}), ...(more.address ? { address: more.address } : {}), entries }

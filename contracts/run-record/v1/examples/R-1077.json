@@ -60,10 +60,17 @@
         "pull-requests": [
           "refunds 57"
         ],
-        "with": "pave"
+        "with": "pave",
+        "reason": "Customers can ask for a refund for 120 days instead of 90",
+        "wrote": [
+          "leila-haddad"
+        ],
+        "read": [
+          "sofia-marques"
+        ]
       },
       "before": null,
-      "digest": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5"
+      "digest": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0"
     },
     {
       "n": 2,
@@ -134,8 +141,8 @@
           "ready": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
         }
       },
-      "before": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5",
-      "digest": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c"
+      "before": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0",
+      "digest": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f"
     },
     {
       "n": 3,
@@ -149,8 +156,8 @@
           "permit": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
         }
       },
-      "before": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c",
-      "digest": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15"
+      "before": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f",
+      "digest": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b"
     },
     {
       "n": 4,
@@ -161,8 +168,8 @@
         "says": "10 of 100 calls",
         "share": 10
       },
-      "before": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15",
-      "digest": "sha256:94c473470e5c4cc5cd0f68f06463ec2622103fc3a9b0a70f0096d0d8185e4c48"
+      "before": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b",
+      "digest": "sha256:8c3fbfb20b301be0ab6cc1cb8be2b8dbd71b51d09341c32016ba88f23f6f7a32"
     },
     {
       "n": 5,
@@ -173,8 +180,8 @@
         "says": "50 of 100 calls",
         "share": 50
       },
-      "before": "sha256:94c473470e5c4cc5cd0f68f06463ec2622103fc3a9b0a70f0096d0d8185e4c48",
-      "digest": "sha256:7cddbbd46b4df224fe8875b888e82695aed7ca12139295843fff5a6b00d61582"
+      "before": "sha256:8c3fbfb20b301be0ab6cc1cb8be2b8dbd71b51d09341c32016ba88f23f6f7a32",
+      "digest": "sha256:e17fb17a2791ccd9e904702cff558f5c9f929fa1a41ffa2054711a9eddf7ad91"
     },
     {
       "n": 6,
@@ -185,8 +192,8 @@
         "says": "every call",
         "share": 100
       },
-      "before": "sha256:7cddbbd46b4df224fe8875b888e82695aed7ca12139295843fff5a6b00d61582",
-      "digest": "sha256:27337e47f293b95a234716b5aa655603396262026ff5cbdb6382daf1fc225f88"
+      "before": "sha256:e17fb17a2791ccd9e904702cff558f5c9f929fa1a41ffa2054711a9eddf7ad91",
+      "digest": "sha256:a553006f27be93d0a5bb1842f196653bb33b0ffaa825f2086fc7101b4a19bd68"
     },
     {
       "n": 7,
@@ -197,8 +204,8 @@
         "says": "v1.1.0 is Latest",
         "version": "v1.1.0"
       },
-      "before": "sha256:27337e47f293b95a234716b5aa655603396262026ff5cbdb6382daf1fc225f88",
-      "digest": "sha256:f8f6e8abee84ebc01bf6bebf1bc7cf11416f2bff6a175754cd287e007b0d2980"
+      "before": "sha256:a553006f27be93d0a5bb1842f196653bb33b0ffaa825f2086fc7101b4a19bd68",
+      "digest": "sha256:fbf0705a90228b1ce3a0205dd4f3d065ce792cdd9f428b5b1f3322d43edfbb7f"
     }
   ]
 }

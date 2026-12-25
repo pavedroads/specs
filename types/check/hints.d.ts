@@ -1,3 +1,7 @@
+/** What an answer may repeat. Answers stand in public logs, and everything that does not look like a word may be a secret. @param {unknown} value */
+export declare const shown: (value: unknown) => string;
+/** Fills a sentence with words from a file: tell`${used} is not in this app.` @param {TemplateStringsArray} parts @param {unknown[]} values */
+export declare const tell: (parts: TemplateStringsArray, ...values: unknown[]) => string;
 /**
  * @param {string} word what somebody wrote
  * @param {Record<string, readonly string[]>} known our words, each with those of other tools

@@ -60,7 +60,7 @@ export declare const tools: readonly ['pave', 'golden-paths', 'workflows', 'clus
 export declare const plain: readonly ['.github', 'deployments', 'handbook', 'images', 'org', 'specs', 'porthos-results'];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
-/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. */
+/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
 export declare const takenWords: readonly string[];
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
@@ -148,6 +148,15 @@ export declare const signIn: {
         };
     };
 };
+/** Groups that the sign-in makes from org, besides one for each team. A person gets `me-` and their name, and one for each team and role, such as checkout-approver. */
+export declare const groups: {
+    readonly everybody: 'everyone';
+    readonly onCall: 'on-call';
+    readonly guests: 'guests';
+    readonly me: 'me-';
+};
+/** Would a team with this name give its people the rights of another group? @param {string} name */
+export declare const isTakenForTeams: (name: string) => boolean;
 /** Namespaces of ours in each cluster. Everything else counts as a cell. */
 export declare const namespaces: {
     readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'];
@@ -384,6 +393,12 @@ export declare const words: {
                 readonly minutes: 10;
             };
         };
+    };
+    groups: {
+        readonly everybody: 'everyone';
+        readonly onCall: 'on-call';
+        readonly guests: 'guests';
+        readonly me: 'me-';
     };
     namespaces: {
         readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'];

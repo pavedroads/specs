@@ -88,3 +88,10 @@
   to: "invented: true\nadmin: true\n"
   says:
     - "line 9: admin is not a key. Known: apiVersion, buddy, budget, invented, kind, lead, members, name, purpose, was."
+- what: A team with the name of everybody
+  file: org/teams/checkout.yaml
+  from: "name: checkout\n"
+  to: "name: everyone\n"
+  says:
+    - "line 3: name: this file belongs to checkout. Write checkout."
+    - "line 3: everyone is taken: it is a word of ours, or a group with rights of its own."

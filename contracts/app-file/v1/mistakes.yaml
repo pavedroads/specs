@@ -337,3 +337,13 @@
   to: "settings: {REFUND_WINDOW_DAYS: 120, CALLER_KEYS: none}"
   says:
     - "line 16: CALLER_KEYS comes from Pave, for every component that others may call. Leave it out."
+- what: A component that asks the worker beside it
+  file: refunds/app.yaml
+  from: "    uses: [db, refund-asked]\n    settings"
+  to: "    uses: [db, refund-asked, sender]\n    settings"
+  says:
+    - "line 15: sender answers nobody. Give it work through a topic."
+- what: "fine: a component that asks the api beside it"
+  file: refunds/app.yaml
+  from: "    uses: [db, refund-asked]\n    secrets"
+  to: "    uses: [db, refund-asked, api]\n    secrets"

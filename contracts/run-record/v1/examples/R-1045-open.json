@@ -37,10 +37,17 @@
         "environment": "development",
         "pull-requests": [
           "refunds 3"
+        ],
+        "reason": "Remembers every refund",
+        "wrote": [
+          "leila-haddad"
+        ],
+        "read": [
+          "sofia-marques"
         ]
       },
       "before": null,
-      "digest": "sha256:5890fbf887523571b6040081b765ba6d428a845219f0d1b9cf3dc9cd1907e072"
+      "digest": "sha256:1475916ac91fbc0725d5c8f4b981e8ebf61eb5979bfce74561ff44ac62d659dc"
     },
     {
       "n": 2,
@@ -51,8 +58,8 @@
         "says": "written down for development",
         "commit": "a3f1c09e7d52b8460c1e9f7a3b5d2c8e60f41d7b"
       },
-      "before": "sha256:5890fbf887523571b6040081b765ba6d428a845219f0d1b9cf3dc9cd1907e072",
-      "digest": "sha256:fb15d577fc50f7c3a56d0636b513d18f08e3ef8bd0b72db0f6c7d036fa7e45ac"
+      "before": "sha256:1475916ac91fbc0725d5c8f4b981e8ebf61eb5979bfce74561ff44ac62d659dc",
+      "digest": "sha256:9dd41afc19a3b6853f51347bf409aecaa26907d16fe0f67695ec1602f9aef64c"
     }
   ]
 }

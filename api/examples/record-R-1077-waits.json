@@ -56,10 +56,17 @@
         "pull-requests": [
           "refunds 57"
         ],
-        "with": "pave"
+        "with": "pave",
+        "reason": "Customers can ask for a refund for 120 days instead of 90",
+        "wrote": [
+          "leila-haddad"
+        ],
+        "read": [
+          "sofia-marques"
+        ]
       },
       "before": null,
-      "digest": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5"
+      "digest": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0"
     },
     {
       "n": 2,
@@ -130,8 +137,8 @@
           "ready": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
         }
       },
-      "before": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5",
-      "digest": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c"
+      "before": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0",
+      "digest": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f"
     }
   ]
 }

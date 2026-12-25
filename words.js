@@ -57,8 +57,8 @@ export function sharedFileOf(repository) {
   return /** @type {readonly string[]} */ (plain).includes(repository) || repository.startsWith('team-') ? 'repository.yml' : 'app.yml'
 }
 
-/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. */
-export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor'])
+/** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
+export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor', 'k3s'])
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export const takenEndings = /** @type {const} */ (['-next', '-rw', '-ro', '-r'])
 
@@ -139,6 +139,11 @@ export const signIn = /** @type {const} */ ({
   }
 })
 
+/** Groups that the sign-in makes from org, besides one for each team. A person gets `me-` and their name, and one for each team and role, such as checkout-approver. */
+export const groups = /** @type {const} */ ({ everybody: 'everyone', onCall: 'on-call', guests: 'guests', me: 'me-' })
+/** Would a team with this name give its people the rights of another group? @param {string} name */
+export const isTakenForTeams = name => [groups.everybody, groups.onCall, groups.guests, ...takenWords].includes(name) || name.startsWith(groups.me) || roles.some(role => name.endsWith(`-${role}`))
+
 /** Namespaces of ours in each cluster. Everything else counts as a cell. */
 export const namespaces = /** @type {const} */ ({
   platform: ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'],
@@ -216,7 +221,7 @@ export const title = name => name.charAt(0).toUpperCase() + name.slice(1)
 
 export const words = {
   apiVersion, organisation, kinds, environments, tiers, dataWords, componentTypes, resourceTypes, sizes, everybodyWords, longestName, roles, rolesOfOneTeam, defaults, imageUses, rulePlaces,
-  agentLevels, agentMay, noSecondPerson, tools, plain, takenWords, takenEndings, address, addresses, stores, site, handbook, noWords, alarmWords, signIn, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
+  agentLevels, agentMay, noSecondPerson, tools, plain, takenWords, takenEndings, address, addresses, stores, site, handbook, noWords, alarmWords, signIn, groups, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
   request, release, clusterLabels, recordStates, recordNotes, recordPrefixes, exitCodes, failures, statements
 }
 

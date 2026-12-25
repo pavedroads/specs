@@ -1,4 +1,5 @@
 // All files of the company that we check, sorted by kind and name. A key is a repository and a path: "refunds/app.yaml", "org/teams/checkout.yaml".
+import { tell } from './hints.js'
 import { Doc } from './read.js'
 import { apiVersion, kinds } from '../words.js'
 
@@ -9,32 +10,32 @@ import { apiVersion, kinds } from '../words.js'
 
 /** Where each kind lives. The first word is the repository. @type {[Kind | List, RegExp][]} */
 const places = [
-  ['Team', /^org\/teams\/([^/]+)\.yaml$/],
-  ['accounts', /^org\/accounts\.yaml$/],
-  ['strong-accounts', /^org\/strong-accounts\.yaml$/],
-  ['guests', /^org\/guests\.yaml$/],
-  ['rota', /^org\/rota\.yaml$/],
-  ['repositories', /^org\/repositories\.yaml$/],
-  ['Partner', /^guardrails\/partners\/([^/]+)\.yaml$/],
-  ['Exception', /^guardrails\/exceptions\/([^/]+)\.yaml$/],
-  ['Rule', /^guardrails\/rules\/([^/]+)\.yaml$/],
-  ['build-versions', /^guardrails\/build-versions\.yaml$/],
-  ['blocked', /^guardrails\/blocked\.yaml$/],
-  ['Cell', /^deployments\/apps\/([^/]+)\/([^/]+)\.yaml$/],
-  ['Path', /^golden-paths\/paths\/([^/]+)\.yaml$/],
-  ['versions', /^golden-paths\/versions\.yaml$/],
-  ['Agent', /^agents\/([^/]+)\/agent\.yaml$/],
-  ['Image', /^images\/([^/]+)\.yaml$/],
+  ['Team', /^org\/teams\/([^/]+)\.ya?ml$/],
+  ['accounts', /^org\/accounts\.ya?ml$/],
+  ['strong-accounts', /^org\/strong-accounts\.ya?ml$/],
+  ['guests', /^org\/guests\.ya?ml$/],
+  ['rota', /^org\/rota\.ya?ml$/],
+  ['repositories', /^org\/repositories\.ya?ml$/],
+  ['Partner', /^guardrails\/partners\/([^/]+)\.ya?ml$/],
+  ['Exception', /^guardrails\/exceptions\/([^/]+)\.ya?ml$/],
+  ['Rule', /^guardrails\/rules\/([^/]+)\.ya?ml$/],
+  ['build-versions', /^guardrails\/build-versions\.ya?ml$/],
+  ['blocked', /^guardrails\/blocked\.ya?ml$/],
+  ['Cell', /^deployments\/apps\/([^/]+)\/([^/]+)\.ya?ml$/],
+  ['Path', /^golden-paths\/paths\/([^/]+)\.ya?ml$/],
+  ['versions', /^golden-paths\/versions\.ya?ml$/],
+  ['Agent', /^agents\/([^/]+)\/agent\.ya?ml$/],
+  ['Image', /^images\/([^/]+)\.ya?ml$/],
   // Our practice apps have no repository of their own. They lie beside the starter code, and their cells in deployments like all others.
-  ['App', /^(?:golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.yaml$/],
+  ['App', /^(?:golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.ya?ml$/],
   ['stand-in', /^([^/]+)\/tests\/stand-ins\/([^/]+)\.json$/],
-  ['Request', /(?:^|\/)pave-request\.json$/]
+  ['Request', /^(?:[^/]+\/)?pave-request\.json$/]
 ]
 
 /** Two lists are often empty, and then they hold only a comment. @type {Record<string, any>} */
 const mayBeEmpty = { guests: {}, blocked: [] }
 
-/** What kind of file stands at a place, and the name it gives. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
+/** What kind of file stands at a place, and the name it gives. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
 export function kindOfPlace(file) {
   for (const [kind, form] of places) {
     const hit = form.exec(file)
@@ -66,7 +67,7 @@ export class Company {
       doc.kind = place?.kind ?? (typeof said === 'string' && Object.hasOwn(kinds, said) ? /** @type {Kind} */ (said) : undefined)
       doc.name = place?.name ?? String(doc.data?.name ?? '')
       this.docs.push(doc)
-      if (!place) continue
+      if (!place || doc.wrongEnding) continue
       const same = this.byKind.get(place.kind) ?? new Map()
       this.byKind.set(place.kind, same.set(place.name, doc))
     }
@@ -91,5 +92,5 @@ export class Company {
 export function checkBegin(doc, kind) {
   const { apiVersion: form, kind: said } = doc.data
   if (form !== apiVersion) doc.say(['apiVersion'], form === undefined ? `apiVersion is missing. Write ${apiVersion}.` : `apiVersion: we do not know this version of the form. Write ${apiVersion}.`)
-  if (said !== kind) doc.say(['kind'], said === undefined ? `kind is missing. Write ${kind}.` : `kind: ${typeof said === 'string' ? said : 'this'} does not belong here. Write ${kind}.`)
+  if (said !== kind) doc.say(['kind'], said === undefined ? `kind is missing. Write ${kind}.` : tell`kind: ${typeof said === 'string' ? said : 'this'} does not belong here. Write ${kind}.`)
 }

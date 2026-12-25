@@ -3,7 +3,8 @@
 // and the sentence for a wrong value (`say`).
 import { readFileSync, readdirSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { didYouMean, meant, rightTime } from './hints.js'
+import { didYouMean, meant, rightTime, shown, tell } from './hints.js'
+import { has, under } from './maps.js'
 
 /** What this needs of a file: its values, and somebody who takes the sentences. @typedef {{ data: any, say: (at: Place, message: string, more?: { about?: string }) => void }} Doc */
 /** @typedef {import('./read.js').Place} Place */
@@ -28,7 +29,7 @@ for (const contract of folders(root)) for (const version of folders(new URL(`${c
 const wordsFor = (schema, key) => {
   if (!schema || typeof schema !== 'object') return []
   if (Array.isArray(schema)) return schema.flatMap(part => wordsFor(part, key))
-  const here = schema.properties?.[key] ?? schema.$defs?.[key]
+  const here = under(schema.properties, key) ?? under(schema.$defs, key)
   return here?.otherWords ?? Object.values(schema).flatMap(part => wordsFor(part, key))
 }
 
@@ -45,7 +46,7 @@ function follow(schema, home) {
 const known = (parent, home) => Object.fromEntries(Object.entries(parent.properties ?? {}).map(([key, part]) => [key, follow(part, home)?.otherWords ?? []]))
 
 /** @param {string} text @param {Record<string, unknown>} values */
-const fill = (text, values) => text.replace(/\{(key|value|name|word)\}/g, (_, word) => String(values[word]))
+const fill = (text, values) => text.replace(/\{(key|value|name|word)\}/g, (_, word) => shown(values[word]))
 
 /** What stands here may be a secret, so no answer repeats it. @param {Place} at */
 const mayBeSecret = at => at.some(step => ['settings', 'secrets', 'sealed'].includes(String(step)))
@@ -101,36 +102,36 @@ function messageOf(error, at, doc, home) {
   }
   if (keyword === 'required') {
     const missing = params.missingProperty
-    return [[...at, missing], fill(told('ifMissing')?.[missing] ?? `${at.length ? `${key}: ` : ''}${missing} is missing.`, { key, name })]
+    return [[...at, missing], fill(under(told('ifMissing'), missing) ?? (at.length ? '{key}: {word} is missing.' : '{word} is missing.'), { key, name, word: missing })]
   }
   if (keyword === 'additionalProperties') {
     const word = params.additionalProperty, place = [...at, word]
-    if (parent.notHere?.[word]) return [place, parent.notHere[word]]
+    if (under(parent.notHere, word)) return [place, parent.notHere[word]]
     const mine = known(parent, home)
-    const elsewhere = Object.keys(parent.standsUnder ?? {}).find(other => other === word || (!(word in mine) && wordsFor(home, other).includes(plainWord(word))))
-    if (elsewhere) return [place, `${word === elsewhere ? `${word} stands` : `${word} is called ${elsewhere} here, and stands`} under ${parent.standsUnder[elsewhere]}.`]
+    const elsewhere = Object.keys(parent.standsUnder ?? {}).find(other => other === word || (!has(mine, word) && wordsFor(home, other).includes(plainWord(word))))
+    if (elsewhere) return [place, (word === elsewhere ? tell`${word} stands` : tell`${word} is called ${elsewhere} here, and stands`) + ` under ${parent.standsUnder[elsewhere]}.`]
     if (parent.sayUnknown) return [place, fill(parent.sayUnknown, { word, name })]
-    if (word.includes(' ')) return [place, `A comma inside {...} starts a new key, here '${word}'. Put the sentence on a line of its own.`]
+    if (word.includes(' ')) return [place, tell`A comma inside {...} starts a new key, here '${word}'. Put the sentence on a line of its own.`]
     const hint = didYouMean(word, mine, home.leaveOut), right = hint.includes('Did you mean') ? meant(word, mine) : undefined
     const about = right && follow(parent.properties[right], home)?.description
-    return [place, `${word} is not ${told('keyWord') ?? 'a key'}.${hint || ` Known: ${Object.keys(mine).sort().join(', ')}.`}`, about?.replace(/(?<=\.) .*$/, '')]
+    return [place, tell`${word} is not ` + `${told('keyWord') ?? 'a key'}.${hint || ` Known: ${Object.keys(mine).sort().join(', ')}.`}`, about?.replace(/(?<=\.) .*$/, '')]
   }
 
   const hidden = mayBeSecret(at)
-  const value = hidden ? 'this value' : typeof data === 'object' || data === '' ? undefined : data
-  if (parent.sayFor?.[String(data)]) return [at, parent.sayFor[String(data)]]
+  const value = hidden ? 'this value' : typeof data === 'object' || data === '' ? undefined : shown(data)
+  if (under(parent.sayFor, String(data))) return [at, parent.sayFor[String(data)]]
   if (keyword === 'enum' && !parent.say) {
     const allowed = wordsOf(parent)
-    return [at, `${key}: ${value ?? 'this'} does not exist.${didYouMean(String(data), allowed) || ` Use ${Object.keys(allowed).join(', ')}.`}`]
+    return [at, tell`${key}: ${value ?? 'this'} does not exist.` + `${didYouMean(String(data), allowed) || ` Use ${Object.keys(allowed).join(', ')}.`}`]
   }
-  if (keyword === 'const') return [at, `${key}: write ${params.allowedValue}.`]
+  if (keyword === 'const') return [at, tell`${key}: write ` + `${params.allowedValue}.`]
   if (parent.form === 'time' && typeof data === 'string') return [at, rightTime(key, data)]
   const say = told('say') ?? parent.say
-  if (say) return [at, fill(say, { key, name, value: value ?? told('sayOther') ?? '' })]
-  if (keyword === 'type') return [at, `${key} takes ${params.type === 'array' ? 'a list' : params.type === 'object' ? 'keys' : 'one value'}.`]
-  if (keyword === 'uniqueItems') return [at, `${key} names one thing twice.`]
-  if (keyword === 'minItems' || keyword === 'minProperties') return [at, `${key} is empty.`]
-  return [at, `${key}: ${error.message}.`]
+  if (say) return [at, value === undefined ? fill(say.replaceAll('{value}', told('sayOther') ?? ''), { key, name }) : fill(say, { key, name, value })]
+  if (keyword === 'type') return [at, tell`${key} takes ` + `${params.type === 'array' ? 'a list' : params.type === 'object' ? 'keys' : 'one value'}.`]
+  if (keyword === 'uniqueItems') return [at, tell`${key} names one thing twice.`]
+  if (keyword === 'minItems' || keyword === 'minProperties') return [at, tell`${key} is empty.`]
+  return [at, tell`${key}: ` + `${error.message}.`]
 }
 
 const plainWord = (/** @type {string} */ word) => word.toLowerCase().replace(/[-_]/g, '')
@@ -162,7 +163,7 @@ function schemasAt(at, home, doc) {
   for (const step of at) {
     data = data?.[step]
     here = spread(here.flatMap(part => {
-      const next = part.properties?.[step] ?? (Array.isArray(part.items) ? undefined : /^\d+$/.test(String(step)) ? part.items : undefined) ?? (typeof part.additionalProperties === 'object' ? part.additionalProperties : undefined)
+      const next = under(part.properties, String(step)) ?? (Array.isArray(part.items) ? undefined : /^\d+$/.test(String(step)) ? part.items : undefined) ?? (typeof part.additionalProperties === 'object' ? part.additionalProperties : undefined)
       return next && typeof next === 'object' ? [next] : []
     }))
   }
@@ -173,9 +174,9 @@ const fits = (condition, data) => {
   if (condition.anyOf) return condition.anyOf.some((/** @type {any} */ one) => fits(one, data))
   const isMap = typeof data === 'object' && data !== null && !Array.isArray(data)
   if (condition.type === 'object') return isMap
-  return isMap && (condition.required ?? []).every((/** @type {string} */ key) => key in data) && Object.entries(condition.properties ?? {}).every(([key, part]) => {
+  return isMap && (condition.required ?? []).every((/** @type {string} */ key) => has(data, key)) && Object.entries(condition.properties ?? {}).every(([key, part]) => {
     const { const: only, enum: some, pattern } = /** @type {any} */ (part)
-    if (!(key in data)) return false
+    if (!has(data, key)) return false
     const value = String(data[key])
     return pattern ? new RegExp(pattern).test(value) : some ? some.map(String).includes(value) : String(only) === value
   })

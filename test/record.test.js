@@ -9,6 +9,14 @@ const folder = new URL('../contracts/run-record/v1/examples/', import.meta.url)
 const text = (/** @type {string} */ name) => readFileSync(new URL(`${name}.json`, folder), 'utf8')
 const record = (/** @type {string} */ name) => JSON.parse(text(name))
 const wrong = (/** @type {any} */ changed) => checkFile('records/one.json', JSON.stringify(changed, null, 2)).problems.map(p => p.message)
+/** The same record with another first entry, and a chain that holds. @param {any} old @param {(first: any) => void} change */
+const from = (old, change) => {
+  /** @type {any[]} */
+  const entries = []
+  change(old.entries[0])
+  for (const { n, before, digest, ...said } of old.entries) entries.push(nextEntry(entries, said))
+  return { ...old, entries }
+}
 
 for (const file of readdirSync(folder)) test(`a good example: ${file}`, () => assert.deepEqual(checkFile(file, readFileSync(new URL(file, folder), 'utf8')).problems, []))
 
@@ -21,10 +29,10 @@ describe('it names people, and what each of them did', () => {
   test('An agent asked for Owen', () => {
     const release = record('R-1077')
     release.asked = { person: 'owen-price', agent: 'upkeep', at: '2027-09-06T12:40:00Z' }
-    assert.deepEqual(wrong(release), [])
+    for (const who of ['upkeep', 'owen-price']) assert.deepEqual(wrong(from(release, first => { first.who = who })), [])
   })
   test('nobody reads their own change', () => {
-    const release = record('R-1077')
+    const release = from(record('R-1077'), first => { first.data.read = ['leila-haddad'] })
     release.read = [{ person: 'leila-haddad' }]
     assert.deepEqual(wrong(release), ["leila-haddad wrote it, so they can't be the one who read it."])
     release.read[0].note = 'no second person'
@@ -55,6 +63,27 @@ describe('kept, and never edited', () => {
       changed.entries[n - 1].digest = digestOf(changed.entries[n - 1])
       assert.equal(brokenAt(changed.entries), n === 4 ? undefined : n + 1)
     }
+  })
+  test('Somebody changes only the top, where people look first', () => {
+    const release = record('R-1077'), mallory = [{ person: 'mallory' }]
+    /** @type {[Record<string, any>, string][]} */
+    const tries = [
+      [{ asked: { person: 'mallory' } }, 'asked: the first entry names leila-haddad, and this names somebody else.'],
+      [{ wrote: mallory }, 'wrote: the entries name other people.'], [{ read: mallory }, 'read: the entries name other people.'], [{ read: [] }, 'read: the entries name other people.'],
+      [{ agreed: [...release.agreed, ...mallory] }, 'agreed: mallory said yes in none of the entries.'], [{ agreed: [] }, 'agreed: sofia-marques said yes in an entry, and is missing here.'],
+      [{ reason: 'Nothing special' }, 'reason: the first entry says something else.'], [{ state: 'refused' }, 'state: the entries say done.'], [{ state: 'open' }, 'state: the entries say done.']
+    ]
+    for (const [top, says] of tries) assert.deepEqual(wrong({ ...release, ...top }), [says])
+    assert.deepEqual(wrong({ ...release, entries: release.entries.slice(0, -3) }), ['state: the entries say open.'], 'and an end that is cut off shows')
+  })
+  test('a record from before says the reason only at the top: that is a note, and no mistake', () => {
+    const old = from(record('R-1077'), first => { for (const key of ['reason', 'wrote', 'read']) delete first.data[key] })
+    const { problems, notes } = checkFile('records/one.json', JSON.stringify(old))
+    assert.deepEqual([problems, notes.map(note => note.message)], [[], ['wrote', 'read', 'reason'].map(key => `${key}: no entry says it, so nobody would see a change.`)])
+  })
+  test('odd records get a sentence, and never a crash', () => {
+    const good = record('R-1077')
+    for (const odd of [null, 5, 'x', [], {}, { ...good, entries: [] }, { ...good, entries: [null] }, { ...good, entries: 'x' }, { ...good, wrote: 'x' }, { ...good, read: [null] }, { ...good, agreed: null }, { ...good, asked: 'x' }]) assert.ok(wrong(odd).length, JSON.stringify(odd)?.slice(0, 60))
   })
   test('an entry in the middle is gone', () => {
     const changed = record('R-1042')

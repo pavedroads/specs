@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { checkChange, checkCompany } from './check.js'
+import { checkChange, checkCompany, wrongBefore } from './check.js'
 import { readCompany, readRepository } from './files.js'
 import { Unreadable, companyOnMain } from './github.js'
 
@@ -55,9 +55,11 @@ try {
       console.log(`${short(file)} line ${line}: ${message}${about ? `\n  ${about}` : ''}${page ? `\n  More: ${page}` : ''}`)
       if (inGitHub) console.log(`::error file=${safe(short(file))},line=${line}::${safe(message)}`)
     }
-    for (const { file, line, message } of answer.notes) console.log(`${short(file)} line ${line}: note: ${message}`)
+    // An old trouble in the repository of somebody else helps nobody here.
+    const notes = answer.notes.filter(({ file, message }) => !repository || file.startsWith(`${repository}/`) || !message.startsWith(wrongBefore))
+    for (const { file, line, message } of notes) console.log(`${short(file)} line ${line}: note: ${message}`)
     const some = (/** @type {number} */ n, /** @type {string} */ word) => `${n} ${word}${n === 1 ? '' : 's'}`
-    console.log(`${some(Object.keys(mine).length, 'file')}, ${some(answer.problems.length, 'problem')}, ${some(answer.notes.length, 'note')}`)
+    console.log(`${some(Object.keys(mine).length, 'file')}, ${some(answer.problems.length, 'problem')}, ${some(notes.length, 'note')}`)
   }
   process.exitCode = answer.ok ? 0 : 3
 } catch (error) {

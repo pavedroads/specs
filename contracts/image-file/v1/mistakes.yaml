@@ -36,6 +36,18 @@
   to: "sameAs: public.ecr.aws/debian/debian:trixie"
   says:
     - "line 8: sameAs: this is the same place, so it shows nothing. Name a second place that the maker fills, or use comparedBy."
+- what: Our own copy as the second place
+  file: images/debian-13.yaml
+  from: "sameAs: docker.io/library/debian:trixie-slim"
+  to: "sameAs: ghcr.io/pavedroads/images/debian-13:2027.03.01"
+  says:
+    - "line 8: sameAs: ghcr.io/pavedroads holds our own copies, so it is no second place."
+- what: A copy of our own copy
+  file: images/debian-13.yaml
+  from: "image: public.ecr.aws/debian/debian:"
+  to: "image: ghcr.io/pavedroads/images/debian-13:"
+  says:
+    - "line 7: image: ghcr.io/pavedroads holds our own copies. Name the place where its maker puts it."
 - what: Only one person compared
   file: images/barman-cloud.yaml
   from: "{elin-berg: c669259e20ed, daniel-cho: c669259e20ed}"
