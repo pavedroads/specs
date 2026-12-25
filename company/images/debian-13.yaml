@@ -1,0 +1,10 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: debian-13
+owner: platform
+purpose: For type custom, when a program needs a shell or Debian's packages
+use: base
+image: public.ecr.aws/debian/debian:trixie-slim@sha256:3910dcf0fed8eee3ac04696372a367e9ec6c8e4195e4bb6311fd7e85a6811496
+sameAs: docker.io/library/debian:trixie-slim
+build: debian-13/Dockerfile
+ends: 2028-08

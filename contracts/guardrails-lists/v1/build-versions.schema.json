@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/guardrails-lists/v1/build-versions.schema.json",
+  "title": "Build versions",
+  "description": "The versions of the shared build whose signature counts: guardrails/build-versions.yaml. Security adds one, and nobody takes one away while something it signed still runs.",
+  "type": "object",
+  "required": [
+    "app",
+    "tool",
+    "repository"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "say": "{key} takes a list of versions: [v1.0.0].",
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/version",
+        "say": "{value} is no version. Write it like v1.0.0."
+      },
+      "description": "Accepted versions of app.yml."
+    },
+    "tool": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "say": "{key} takes a list of versions: [v1.0.0].",
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/version",
+        "say": "{value} is no version. Write it like v1.0.0."
+      },
+      "description": "Accepted versions of tool.yml."
+    },
+    "repository": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "say": "{key} takes a list of versions: [v1.0.0].",
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/version",
+        "say": "{value} is no version. Write it like v1.0.0."
+      },
+      "description": "Accepted versions of repository.yml."
+    }
+  }
+}

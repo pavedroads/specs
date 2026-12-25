@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/rule-card/v1/rule.schema.json",
+  "title": "Rule",
+  "description": "One rule on one card: what must be true, why, its limits, where it is checked and with which test: guardrails/rules/sec-NN.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "says",
+    "version",
+    "checked",
+    "test"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Rule",
+      "description": "What this file is about."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^sec-[0-9]{2}$",
+      "description": "The number of the rule. It is never given to another one.",
+      "say": "name: the number of the rule, such as sec-04."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that answers for it: security."
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "Why we have it, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "reason",
+        "about"
+      ]
+    },
+    "says": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "The rule itself, in one sentence.",
+      "otherWords": [
+        "rule",
+        "text"
+      ]
+    },
+    "version": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/number",
+      "description": "One more with each change of says, limits or checked."
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    },
+    "checked": {
+      "$ref": "#/$defs/checked"
+    },
+    "helpsWith": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Outside requirements that it helps with. It never says that we comply.",
+      "say": "helpsWith takes a list: [PCI DSS 6.3.3].",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60
+      }
+    },
+    "blocksFrom": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/day",
+      "description": "The day on which a new or stricter version starts to refuse. Until then it only warns."
+    },
+    "before": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "The version that goes on refusing until blocksFrom.",
+      "say": "before takes keys: version, and says, limits or checked as they were.",
+      "properties": {
+        "version": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/number",
+          "description": "Its number."
+        },
+        "says": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+          "description": "What it said."
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "checked": {
+          "$ref": "#/$defs/checked"
+        }
+      }
+    },
+    "test": {
+      "type": "string",
+      "pattern": "^[a-z0-9._/-]+$",
+      "description": "The test that shows what it refuses, and something near to it that passes.",
+      "say": "test: the folder of the test, such as tests/sec-04."
+    }
+  },
+  "$defs": {
+    "limits": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Every number of the rule: one value for all, or one for each tier. No program has such a number itself.",
+      "say": "limits takes a name and a value: {serious: 14 days}.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/name"
+      },
+      "properties": {
+        "people": {
+          "$ref": "#/$defs/people"
+        },
+        "touches": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^[12]$",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "In sec-03: 2 makes whoever wrote a change touch their key too.",
+          "say": "touches: 1 or 2."
+        }
+      },
+      "additionalProperties": {
+        "if": {
+          "type": "object"
+        },
+        "then": {
+          "$ref": "#/$defs/valueForEachTier"
+        },
+        "else": {
+          "$ref": "#/$defs/limit"
+        }
+      }
+    },
+    "limit": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "minLength": 1,
+      "say": "{key}: write one value, or one for each tier: {critical: 3 days, standard: 7 days, low: 14 days}."
+    },
+    "valueForEachTier": {
+      "type": "object",
+      "required": [
+        "critical",
+        "standard",
+        "low"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "critical": {
+          "$ref": "#/$defs/limit"
+        },
+        "standard": {
+          "$ref": "#/$defs/limit"
+        },
+        "low": {
+          "$ref": "#/$defs/limit"
+        }
+      }
+    },
+    "people": {
+      "description": "How many people a change needs. 2 at least.",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "critical",
+          "standard",
+          "low"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "critical": {
+            "$ref": "#/$defs/two"
+          },
+          "standard": {
+            "$ref": "#/$defs/two"
+          },
+          "low": {
+            "$ref": "#/$defs/two"
+          }
+        }
+      },
+      "else": {
+        "$ref": "#/$defs/two"
+      }
+    },
+    "two": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^[2-9]$",
+      "minimum": 2,
+      "maximum": 9,
+      "say": "people: 2 at least. Nobody changes production alone."
+    },
+    "checked": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Where it is checked.",
+      "say": "checked takes a list: [release, every-day].",
+      "items": {
+        "enum": [
+          "pull-request",
+          "staging",
+          "release",
+          "start",
+          "while-it-runs",
+          "every-day"
+        ]
+      }
+    }
+  }
+}

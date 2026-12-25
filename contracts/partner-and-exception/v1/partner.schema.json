@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/partner-and-exception/v1/partner.schema.json",
+  "title": "Partner",
+  "description": "A company that our apps may call, or that may call us: guardrails/partners/NAME.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "addresses"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Partner",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name that apps write after partner/."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that answers for it: security."
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "What the company does for us, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "addresses": {
+      "type": "object",
+      "description": "The host names of the partner in each environment. Where none stands, no way opens.",
+      "otherWords": [
+        "address",
+        "hosts",
+        "urls",
+        "url",
+        "host"
+      ],
+      "keyWord": "an environment",
+      "say": "addresses takes a list for each environment: production: [api.bank.example].",
+      "additionalProperties": false,
+      "properties": {
+        "development": {
+          "$ref": "#/$defs/hosts",
+          "otherWords": [
+            "dev",
+            "develop",
+            "local"
+          ]
+        },
+        "staging": {
+          "$ref": "#/$defs/hosts",
+          "otherWords": [
+            "stage",
+            "preprod",
+            "uat",
+            "test"
+          ]
+        },
+        "production": {
+          "$ref": "#/$defs/hosts",
+          "otherWords": [
+            "prod",
+            "live",
+            "prd"
+          ]
+        }
+      }
+    },
+    "openTo": {
+      "type": "object",
+      "description": "Each app of ours, or agent/NAME, that may call the partner: with which data, until when, and the run record of the yes.",
+      "otherWords": [
+        "allow",
+        "allowed",
+        "access",
+        "apps"
+      ],
+      "say": "openTo names each app, with sends, ends and record.",
+      "propertyNames": {
+        "pattern": "^(agent/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "say": "{value} is no app and no agent. Write a name, or agent/NAME."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "sends",
+          "ends",
+          "record"
+        ],
+        "additionalProperties": false,
+        "say": "{key} takes keys: sends, ends and record.",
+        "properties": {
+          "sends": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Which data leaves us.",
+            "say": "sends takes a list of the data that leaves us: [amount, token].",
+            "items": {
+              "$ref": "../../common/v1/common.schema.json#/$defs/name"
+            }
+          },
+          "ends": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/day",
+            "description": "The last day on which this line counts.",
+            "otherWords": [
+              "until",
+              "expires",
+              "end"
+            ]
+          },
+          "record": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/record",
+            "description": "The run record with the yes, such as P-17."
+          }
+        }
+      }
+    },
+    "calls": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each app of ours that the partner may call.",
+      "say": "calls takes a list of our apps: [{value}].",
+      "sayOther": "refunds",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/name"
+      }
+    }
+  },
+  "$defs": {
+    "hosts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Full host names of the partner here: no star, no number, no name of ours.",
+      "say": "addresses takes a list: {key}: [{value}].",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$",
+        "say": "addresses: {value} is no full host name of a partner."
+      }
+    }
+  }
+}

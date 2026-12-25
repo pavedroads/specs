@@ -1,0 +1,856 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/app-file/v1/app.schema.json",
+  "title": "App",
+  "description": "What a team writes about its app: who may call it, what it calls, what it keeps. One file for every environment: app.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "tier",
+    "data",
+    "components"
+  ],
+  "additionalProperties": false,
+  "leaveOut": [
+    "port",
+    "ports",
+    "healthcheck",
+    "health",
+    "command",
+    "image",
+    "build",
+    "domain",
+    "url",
+    "host",
+    "retries",
+    "namespace",
+    "cluster"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "App",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name of the app and of its repository. It never changes."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that answers for the app. org says the same, and Pave compares the two.",
+      "otherWords": [
+        "team",
+        "group",
+        "maintainer"
+      ]
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "Why the app exists, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "tier": {
+      "enum": [
+        "critical",
+        "standard",
+        "low"
+      ],
+      "description": "How long may it be down? critical: 4 hours. standard: 1 working day. low: 3 days."
+    },
+    "data": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential"
+      ],
+      "description": "Who may look inside? public: anybody. internal: all of us. confidential: its team and who is on call."
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The parts of the app that run. Everything about one of them stands in its block.",
+      "otherWords": [
+        "services",
+        "workloads",
+        "parts",
+        "processes"
+      ],
+      "say": "components takes a name and a type for each part, such as api: {type: api}.",
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "description": "What the app keeps, and its topics.",
+      "say": "resources takes a name and a type for each thing, such as db: {type: database, purpose: ..., keep: 5 years}.",
+      "additionalProperties": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "ifMissing": {
+        "type": "{name} has no type."
+      },
+      "say": "{key} takes keys: {type: api}.",
+      "properties": {
+        "type": {
+          "enum": [
+            "api",
+            "web",
+            "worker",
+            "job",
+            "custom"
+          ],
+          "description": "Who starts the work? Another program: api. A person in a browser: web. A message: worker. The clock or one of us: job. None of them: custom.",
+          "otherValues": {
+            "api": [
+              "service",
+              "backend",
+              "server",
+              "rest",
+              "grpc",
+              "mcp"
+            ],
+            "web": [
+              "website",
+              "frontend",
+              "site",
+              "ui",
+              "spa"
+            ],
+            "worker": [
+              "background-worker",
+              "background",
+              "consumer",
+              "daemon",
+              "queue-worker"
+            ],
+            "job": [
+              "cron",
+              "cronjob",
+              "cron-job",
+              "scheduled",
+              "batch",
+              "task"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "api"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/api"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "web"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/web"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "worker"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/worker"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "job"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/job"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "custom"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/custom"
+          }
+        }
+      ]
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "notHere": {
+        "schedule": "schedule does not go with the type api."
+      },
+      "standsUnder": {
+        "copies": "environments: {production: {copies: 3}}",
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": true,
+        "openTo": {
+          "$ref": "#/$defs/openToWithActions",
+          "say": "openTo of api names who, and what each may do, such as staff: [read]."
+        },
+        "calls": {
+          "$ref": "#/$defs/calls"
+        },
+        "uses": {
+          "$ref": "#/$defs/uses"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "objectives": {
+          "$ref": "#/$defs/objectivesOfAnswers",
+          "keyWord": "an objective of the type api"
+        },
+        "environments": {
+          "$ref": "#/$defs/environmentsOfPrograms"
+        }
+      }
+    },
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "notHere": {
+        "schedule": "schedule does not go with the type web."
+      },
+      "standsUnder": {
+        "copies": "environments: {production: {copies: 3}}",
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": true,
+        "openTo": {
+          "$ref": "#/$defs/openToOfPage"
+        },
+        "calls": {
+          "$ref": "#/$defs/calls"
+        },
+        "uses": {
+          "$ref": "#/$defs/uses"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "objectives": {
+          "$ref": "#/$defs/objectivesOfAnswers",
+          "keyWord": "an objective of the type web"
+        },
+        "environments": {
+          "$ref": "#/$defs/environmentsOfPrograms"
+        }
+      }
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "notHere": {
+        "schedule": "schedule does not go with the type worker.",
+        "openTo": "openTo does not go with the type worker."
+      },
+      "standsUnder": {
+        "copies": "environments: {production: {copies: 3}}",
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": true,
+        "calls": {
+          "$ref": "#/$defs/calls"
+        },
+        "uses": {
+          "$ref": "#/$defs/uses"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "objectives": {
+          "$ref": "#/$defs/objectivesOfWork",
+          "keyWord": "an objective of the type worker"
+        },
+        "environments": {
+          "$ref": "#/$defs/environmentsOfPrograms"
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "required": [
+        "schedule"
+      ],
+      "ifMissing": {
+        "schedule": "{name} has no schedule. Write the five fields of cron, in quotes, or: by hand."
+      },
+      "additionalProperties": false,
+      "notHere": {
+        "openTo": "openTo does not go with the type job."
+      },
+      "standsUnder": {
+        "copies": "environments: {production: {copies: 3}}",
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": true,
+        "schedule": {
+          "$ref": "#/$defs/schedule"
+        },
+        "calls": {
+          "$ref": "#/$defs/calls"
+        },
+        "uses": {
+          "$ref": "#/$defs/uses"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "objectives": {
+          "$ref": "#/$defs/objectivesOfWork",
+          "keyWord": "an objective of the type job"
+        },
+        "environments": {
+          "$ref": "#/$defs/environmentsOfJobs"
+        }
+      }
+    },
+    "custom": {
+      "type": "object",
+      "additionalProperties": false,
+      "notHere": {
+        "schedule": "schedule does not go with the type custom."
+      },
+      "standsUnder": {
+        "copies": "environments: {production: {copies: 3}}",
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": true,
+        "openTo": {
+          "$ref": "#/$defs/openToWithActions",
+          "say": "openTo of custom names who, and what each may do, such as staff: [read]."
+        },
+        "calls": {
+          "$ref": "#/$defs/calls"
+        },
+        "uses": {
+          "$ref": "#/$defs/uses"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "objectives": {
+          "$ref": "#/$defs/objectivesOfAnswers",
+          "keyWord": "an objective of the type custom"
+        },
+        "environments": {
+          "$ref": "#/$defs/environmentsOfPrograms"
+        }
+      }
+    },
+    "openToWithActions": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Who may come in, and what each may do: an app, public, staff, agents, team/NAME or partner/NAME. The actions are the app's own words, from its API description.",
+      "otherWords": [
+        "allow",
+        "allowed",
+        "allowfrom",
+        "access",
+        "callers",
+        "public",
+        "openfor",
+        "ingress",
+        "expose",
+        "exposed",
+        "visibility"
+      ],
+      "propertyNames": {
+        "pattern": "^(public|staff|agents|(team/|partner/)?[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+        "say": "{value} is nobody. Write an app, public, staff, agents, team/NAME or partner/NAME."
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "say": "Say what {key} may do, as a list: {key}: [{value}].",
+        "sayOther": "read",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "say": "An action is one word, in lower case, from the app's own API description."
+        }
+      }
+    },
+    "openToOfPage": {
+      "type": "array",
+      "minItems": 1,
+      "say": "openTo of a web page is a list: [public], [staff] or [team/settlement].",
+      "description": "Who may open the page: public, staff or team/NAME.",
+      "otherWords": [
+        "allow",
+        "allowed",
+        "allowfrom",
+        "access",
+        "callers",
+        "public",
+        "openfor",
+        "ingress",
+        "expose",
+        "exposed",
+        "visibility"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^(public|staff|team/[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+        "say": "openTo: {value} does not exist. Use public, staff, or team/ and its name."
+      }
+    },
+    "calls": {
+      "type": "array",
+      "description": "Other apps, or partner/NAME, that this component calls.",
+      "otherWords": [
+        "egress",
+        "partner",
+        "partners",
+        "dependencies",
+        "upstream",
+        "talksto"
+      ],
+      "say": "calls takes a list: [{value}].",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(partner/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "say": "calls: {value} is no app and no partner. Write a name, or partner/NAME."
+      }
+    },
+    "uses": {
+      "type": "array",
+      "description": "What this component uses of its own app: databases, topics and files.",
+      "otherWords": [
+        "needs",
+        "dependson",
+        "database",
+        "databases",
+        "topic",
+        "topics",
+        "queue",
+        "listens",
+        "listensto",
+        "subscribe",
+        "subscribes",
+        "subscribesto",
+        "consumes",
+        "publishes",
+        "sends",
+        "reads",
+        "volumes",
+        "disk",
+        "storage"
+      ],
+      "say": "uses takes a list: [{value}].",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Values that the program reads when it starts. Never a secret, never an address.",
+      "otherWords": [
+        "env",
+        "environment",
+        "config",
+        "configuration",
+        "variables",
+        "vars"
+      ],
+      "say": "settings takes names and values: {MAX_ITEMS: 20}.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "say": "{value} is no name for a setting. Use letters, digits and _."
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ],
+        "say": "{key} takes one value, not a list or more keys."
+      }
+    },
+    "secrets": {
+      "type": "array",
+      "description": "Names of secrets, in capitals. The value goes to pave secret set.",
+      "otherWords": [
+        "secret",
+        "credentials",
+        "keys"
+      ],
+      "say": "secrets takes a list of names: [CARD_PROCESSOR_KEY].",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "say": "secrets takes names only, in capitals. The value never stands here."
+      }
+    },
+    "schedule": {
+      "type": "string",
+      "description": "When a job starts: the five fields of cron in quotes, in London time, or: by hand.",
+      "otherWords": [
+        "cron",
+        "crontab",
+        "every",
+        "when"
+      ],
+      "say": "schedule takes the five fields of cron, in quotes, or: by hand."
+    },
+    "objectivesOfAnswers": {
+      "type": "object",
+      "description": "What good means here: how many answers are without an error, and how fast 99 of 100 are.",
+      "otherWords": [
+        "within",
+        "availability",
+        "slo",
+        "slos",
+        "goal",
+        "goals",
+        "sla",
+        "timeout"
+      ],
+      "say": "objectives takes keys: {availability: 99.9%, within: 500 ms}.",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/share",
+          "description": "The share of calls that get an answer without an error."
+        },
+        "within": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "The time in which 99 of 100 answers are there."
+        }
+      }
+    },
+    "objectivesOfWork": {
+      "type": "object",
+      "description": "What good means here: a worker's oldest message waits no longer, a job ends in this time.",
+      "otherWords": [
+        "within",
+        "availability",
+        "slo",
+        "slos",
+        "goal",
+        "goals",
+        "sla",
+        "timeout"
+      ],
+      "say": "objectives takes keys: {within: 5 minutes}.",
+      "additionalProperties": false,
+      "properties": {
+        "within": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "How long a message may wait, or a job may take."
+        }
+      }
+    },
+    "copies": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^([0-9]|1[0-9]|20)$",
+      "minimum": 0,
+      "maximum": 20,
+      "description": "How many run beside each other, at least. 0 means: not here yet.",
+      "otherWords": [
+        "replicas",
+        "instances",
+        "scale"
+      ],
+      "say": "copies takes a number up to 20. 0 means: not here yet."
+    },
+    "size": {
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "description": "How much memory and processor one copy gets.",
+      "otherWords": [
+        "memory",
+        "cpu",
+        "resources",
+        "limits"
+      ]
+    },
+    "environmentsOfPrograms": {
+      "type": "object",
+      "description": "What differs in one environment: copies, size, or the value of a setting that exists.",
+      "say": "environments takes the name of a place, and what differs there: {production: {copies: 3}}.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/environment",
+        "say": "There is no environment {value}."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "keyWord": "something that may differ between environments",
+        "say": "{key} takes keys, such as copies: 3.",
+        "additionalProperties": false,
+        "properties": {
+          "copies": {
+            "$ref": "#/$defs/copies"
+          },
+          "settings": {
+            "$ref": "#/$defs/settings"
+          },
+          "size": {
+            "$ref": "#/$defs/size"
+          }
+        }
+      }
+    },
+    "environmentsOfJobs": {
+      "type": "object",
+      "description": "What differs in one environment: size, or the value of a setting that exists.",
+      "say": "environments takes the name of a place, and what differs there: {production: {size: large}}.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/environment",
+        "say": "There is no environment {value}."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "keyWord": "something that may differ between environments",
+        "say": "{key} takes keys, such as size: large.",
+        "additionalProperties": false,
+        "properties": {
+          "settings": {
+            "$ref": "#/$defs/settings"
+          },
+          "size": {
+            "$ref": "#/$defs/size"
+          }
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "ifMissing": {
+        "type": "{name} has no type. Use database, topic, files."
+      },
+      "say": "{key} takes keys: {type: database, purpose: ..., keep: 5 years}.",
+      "additionalProperties": false,
+      "standsUnder": {
+        "size": "environments: {production: {size: large}}"
+      },
+      "properties": {
+        "type": {
+          "enum": [
+            "database",
+            "topic",
+            "files"
+          ],
+          "description": "database: rows. topic: messages between your own components. files: files.",
+          "otherValues": {
+            "topic": [
+              "queue",
+              "stream",
+              "kafka",
+              "event",
+              "events"
+            ],
+            "files": [
+              "bucket",
+              "blob",
+              "s3",
+              "storage"
+            ]
+          }
+        },
+        "purpose": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+          "description": "Why it exists, in one sentence. A topic needs none: it is called after what happened.",
+          "otherWords": [
+            "description",
+            "why",
+            "title",
+            "about"
+          ]
+        },
+        "keep": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "How long everything in it stays, at least, also in the copies.",
+          "otherWords": [
+            "retention",
+            "retain"
+          ]
+        },
+        "environments": {
+          "type": "object",
+          "description": "The size of a database in one environment.",
+          "say": "environments takes the name of a place, and what differs there: {production: {size: large}}.",
+          "propertyNames": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/environment",
+            "say": "There is no environment {value}."
+          },
+          "additionalProperties": {
+            "type": "object",
+            "keyWord": "something that may differ between environments",
+            "say": "{key} takes keys, such as size: large.",
+            "additionalProperties": false,
+            "properties": {
+              "size": {
+                "$ref": "#/$defs/size"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "database",
+                  "files"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "purpose",
+              "keep"
+            ],
+            "ifMissing": {
+              "purpose": "{name} does not say why it exists.",
+              "keep": "{name} does not say how long to keep what is in it."
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "topic"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "keep": {
+                "not": {},
+                "say": "keep does not go with the type topic. What must stay belongs in a database."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "topic",
+                  "files"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "environments": {
+                "not": {},
+                "say": "Only a database has a size that differs between environments."
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

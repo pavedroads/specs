@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/team-file/v1/team.schema.json",
+  "title": "Team",
+  "description": "Who is in a team, as what, who leads it, who steps in and what it may spend: org/teams/TEAM.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "purpose",
+    "lead",
+    "buddy",
+    "budget",
+    "members"
+  ],
+  "ifMissing": {
+    "buddy": "buddy is missing. Name another team that reads for you, and steps in when nobody of yours is there."
+  },
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Team",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name of the team, the same as the name of this file."
+    },
+    "was": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name the team had before. It works wherever it still stands."
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "What the team is for, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "lead": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/person",
+      "description": "Who leads the team. No right hangs on it.",
+      "otherWords": [
+        "leader",
+        "manager",
+        "owner"
+      ]
+    },
+    "buddy": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team that also reads changes, and steps in when nobody of this one is there.",
+      "otherWords": [
+        "backup",
+        "deputy",
+        "partner"
+      ]
+    },
+    "budget": {
+      "type": "string",
+      "pattern": "^£[1-9][0-9]{0,2}(,?[0-9]{3})* a month$",
+      "description": "Pounds a month for all apps of the team. Above it nothing new starts.",
+      "say": "budget: write pounds a month, such as £400 a month.",
+      "otherWords": [
+        "cost",
+        "limit",
+        "money"
+      ]
+    },
+    "invented": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/yes",
+      "description": "A team of our story. Its people have no account on GitHub, and count in invented teams only.",
+      "otherWords": [
+        "fake",
+        "example",
+        "fictional"
+      ]
+    },
+    "members": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Each person by the name on GitHub, with one role: engineer, approver, product, platform or security.",
+      "otherWords": [
+        "people",
+        "users",
+        "member"
+      ],
+      "say": "members takes a name and a role on each line: leila-haddad: engineer.",
+      "propertyNames": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/person"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/member"
+      }
+    }
+  },
+  "$defs": {
+    "role": {
+      "enum": [
+        "engineer",
+        "approver",
+        "product",
+        "platform",
+        "security"
+      ],
+      "description": "What the person may do."
+    },
+    "member": {
+      "description": "A role, or role, away and playedBy. Nothing else, because strangers can read it.",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false,
+        "ifMissing": {
+          "role": "{name} has no role. Use engineer, approver, product, platform, security."
+        },
+        "sayUnknown": "{name}: a member has role, away and playedBy, but not {word}.",
+        "properties": {
+          "role": {
+            "$ref": "#/$defs/role"
+          },
+          "away": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/day",
+            "description": "The first day back. Until then nobody asks them."
+          },
+          "playedBy": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/person",
+            "description": "In an invented team: the real account that plays this person."
+          }
+        }
+      },
+      "else": {
+        "$ref": "#/$defs/role"
+      }
+    }
+  }
+}

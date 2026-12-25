@@ -1,0 +1,125 @@
+// The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
+import { contractOf } from './pages.js'
+import { checkApp, checkBothSides } from './app.js'
+import { Company, checkBegin, kindOfPlace } from './company.js'
+import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
+import { checkRecord } from './record.js'
+import { checkSchema } from './schema.js'
+import { kinds } from '../words.js'
+
+/** @typedef {import('./company.js').Files} Files */
+/** @typedef {import('./company.js').Known} Known */
+/** @typedef {{ file: string, line: number, message: string, about?: string, page?: string }} Remark  about: what the word means that we think was meant */
+/** @typedef {Remark & { follows?: string }} Said */
+/** @typedef {{ ok: boolean, files: number, problems: Remark[], notes: Remark[] }} Answer */
+/** @typedef {{ today?: string }} Options  today, like 2027-03-31. Without it: the clock of this computer. */
+
+const schemaOf = /** @type {Record<string, string>} */ ({
+  App: 'app', Cell: 'cell', Team: 'team', Partner: 'partner', Exception: 'exception', Image: 'image', Agent: 'agent', Rule: 'rule', Path: 'path', Request: 'request', RunRecord: 'record'
+})
+
+/** Checks one file by itself and, when there is a company, against all others. @param {Known} doc @param {Company | undefined} company @param {string} today */
+function checkOne(doc, company, today) {
+  const { kind } = doc
+  if (doc.broken) return
+  if (!kind) return doc.say(['kind'], `kind: ${String(doc.data?.kind)} does not exist. Use ${Object.keys(kinds).join(', ')}.`)
+  if (kind in kinds) checkBegin(doc, kind)
+  checkSchema(doc, schemaOf[kind] ?? kind)
+  if (doc.home && kind in kinds && kind !== 'Cell' && kind !== 'Request' && typeof doc.data.name === 'string' && doc.data.name !== doc.name) {
+    doc.say(['name'], `name: this file belongs to ${doc.name}. Write ${doc.name}.`)
+  }
+  if (kind === 'App') checkApp(doc, company)
+  else if (kind === 'Team') checkTeam(doc, company)
+  else if (kind === 'Partner') checkPartner(doc, company, today)
+  else if (kind === 'Exception') checkException(doc, company, today)
+  else if (kind === 'Image') checkImage(doc, company)
+  else if (kind === 'Agent') checkAgent(doc, company, today)
+  else if (kind === 'Rule') checkRule(doc, company, today)
+  else if (kind === 'Path') checkPath(doc, company)
+  else if (kind === 'Cell') checkCell(doc, company)
+  else if (kind === 'RunRecord') checkRecord(doc)
+  else if (kind !== 'Request') checkList(doc, company, today)
+}
+
+const now = () => new Date().toISOString().slice(0, 10)
+
+/** Everything that was said about the files, in the order of their lines. @param {Company} company @param {'problems' | 'notes'} which @returns {Said[]} */
+const said = (company, which) => company.docs.flatMap(doc => [...doc[which]].sort((a, b) => a.line - b.line).map(remark => ({ file: doc.file, ...remark, page: contractOf(doc.kind) })))
+
+/**
+ * One mistake, one answer: what only follows from a mistake in another file waits until that one is gone.
+ * It leaves nothing through, because the other mistake stands in the same list and refuses. @param {Said[]} list @param {Said[]} [problems]
+ */
+const causesOnly = (list, problems = list) => list.filter(({ follows }) => !follows || !problems.some(other => other.file === follows && !other.follows))
+/** @param {Said[]} list @returns {Remark[]} */
+const plain = list => list.map(({ follows, ...remark }) => remark)
+
+/** @param {Files} files @param {string} today */
+function companyOf(files, today) {
+  const company = new Company(files)
+  for (const doc of company.docs) checkOne(doc, company, today)
+  checkBothSides(company)
+  return company
+}
+
+/** @param {Company} company @returns {Answer} */
+function answerOf(company) {
+  const problems = said(company, 'problems'), causes = causesOnly(problems)
+  return { ok: causes.length === 0, files: company.docs.length, problems: plain(causes), notes: plain(causesOnly(said(company, 'notes'), problems)) }
+}
+
+/** All files of the company at once, each against all others. @param {Files} files @param {Options} [options] @returns {Answer} */
+export const checkCompany = (files, { today = now() } = {}) => answerOf(companyOf(files, today))
+
+/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
+export function checkFile(file, text, { today = now() } = {}) {
+  const company = new Company({ [file]: text })
+  for (const doc of company.docs) checkOne(doc, undefined, today)
+  if (company.docs.length) return answerOf(company)
+  return { ok: false, files: 0, problems: [{ file, line: 1, message: 'We do not know this kind of file. It begins with apiVersion and kind.' }], notes: [] }
+}
+
+/**
+ * What a change does to the company. It is refused only for a problem that it adds: an old one is a note.
+ * @param {Files} before all files as they are on main @param {Files} after the same files with the change @param {Options} [options] @returns {Answer}
+ */
+export function checkChange(before, after, { today = now() } = {}) {
+  const old = companyOf(before, today), fresh = companyOf(after, today)
+  const known = new Set(said(old, 'problems').map(same)), waiting = new Set(said(old, 'notes').map(same))
+  const all = said(fresh, 'problems'), added = all.filter(problem => !known.has(same(problem)))
+  const problems = [...plain(causesOnly(added)), ...forGood(before, after)]
+  const notes = [
+    ...causesOnly(said(fresh, 'notes').filter(note => !waiting.has(same(note))), added),
+    ...causesOnly(all.filter(problem => known.has(same(problem)))).map(problem => ({ ...problem, message: `This was wrong before, so it holds nothing up: ${problem.message}` })),
+    ...lost(before, after)
+  ]
+  return { ok: problems.length === 0, files: fresh.docs.length, problems, notes: plain(notes) }
+}
+/** The same trouble, whatever its line is now. @param {Remark} remark */
+const same = ({ file, message }) => `${file}: ${message}`
+
+/** Apps that stood in both, before and after. @param {Files} before @param {Files} after @returns {[string, Known, Known][]} */
+function appsInBoth(before, after) {
+  const pick = (/** @type {Files} */ files) => new Company(Object.fromEntries(Object.entries(files).filter(([file]) => kindOfPlace(file)?.kind === 'App')))
+  const old = pick(before), fresh = pick(after)
+  return [...old.all('App')].flatMap(([name, doc]) => {
+    const now = fresh.one('App', name)
+    return now && !now.broken && !doc.broken ? [/** @type {[string, Known, Known]} */ ([name, doc, now])] : []
+  })
+}
+
+/** A type is for good: OpenRiti gives a thing its type once. @param {Files} before @param {Files} after @returns {Remark[]} */
+function forGood(before, after) {
+  return appsInBoth(before, after).flatMap(([, old, fresh]) => ['components', 'resources'].flatMap(part => Object.entries(old.data[part] ?? {}).flatMap(([name, thing]) => {
+    const now = fresh.data[part]?.[name], was = /** @type {any} */ (thing)?.type
+    if (!now || typeof now.type !== 'string' || typeof was !== 'string' || now.type === was) return []
+    const message = `${name} was a ${was}. A type is for good. Add a new ${part === 'components' ? 'component' : 'resource'}, then take this one out.`
+    return [{ file: fresh.file, line: fresh.line([part, name, 'type']), message, page: contractOf('App') }]
+  })))
+}
+
+/** What would be gone with everything in it. Pave stops there, shows it, and an approver has to agree. @param {Files} before @param {Files} after @returns {Remark[]} */
+function lost(before, after) {
+  return appsInBoth(before, after).flatMap(([, old, fresh]) => Object.keys(old.data.resources ?? {}).filter(name => !(name in (fresh.data.resources ?? {})))
+    .map(name => ({ file: fresh.file, line: fresh.line(['resources']), message: `${name} goes, with everything in it`, page: contractOf('App') })))
+}

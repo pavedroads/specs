@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/agent-card/v1/agent.schema.json",
+  "title": "Agent",
+  "description": "What one agent may do, how far, for whom and until when, and which person answers for it: agents/NAME/agent.yaml.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "owner",
+    "purpose",
+    "lead",
+    "ends",
+    "model",
+    "may",
+    "levels",
+    "limits",
+    "handsOverTo"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "pavedroads.dev/v1",
+      "description": "The version of the form."
+    },
+    "kind": {
+      "const": "Agent",
+      "description": "What this file is about."
+    },
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name of the agent, the same as the name of its folder."
+    },
+    "owner": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team",
+      "description": "The team it belongs to.",
+      "otherWords": [
+        "team"
+      ]
+    },
+    "purpose": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+      "description": "What it is for, in one sentence.",
+      "otherWords": [
+        "description",
+        "why",
+        "title",
+        "about"
+      ]
+    },
+    "lead": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/person",
+      "description": "The person of that team who answers for what it does."
+    },
+    "ends": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/day",
+      "description": "The last day on which it may start anything.",
+      "otherWords": [
+        "until",
+        "expires",
+        "end"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "name",
+        "partner",
+        "instructions"
+      ],
+      "additionalProperties": false,
+      "description": "The one model it uses. Another model or other instructions count as another agent.",
+      "say": "model takes keys: name, partner and instructions.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The exact name of the model."
+        },
+        "partner": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/name",
+          "description": "The company it comes from, as in guardrails/partners.",
+          "otherWords": [
+            "provider",
+            "vendor",
+            "company"
+          ]
+        },
+        "instructions": {
+          "type": "string",
+          "pattern": "^v[1-9][0-9]*$",
+          "description": "The version of its instructions, such as v12.",
+          "say": "instructions: their version, such as v12.",
+          "otherWords": [
+            "prompt"
+          ]
+        }
+      }
+    },
+    "may": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "All that it may do. What is not on the card is not allowed.",
+      "otherWords": [
+        "can",
+        "tools",
+        "permissions",
+        "scopes",
+        "allowed"
+      ],
+      "say": "may takes a list: [open-pull-request, run-checks].",
+      "items": {
+        "enum": [
+          "read-code",
+          "read-records",
+          "read-logs",
+          "answer",
+          "comment",
+          "open-issue",
+          "open-pull-request",
+          "run-checks",
+          "merge",
+          "ask-for-release"
+        ],
+        "sayFor": {
+          "approve": "No. An agent is never one of the two.",
+          "agree": "No. An agent is never one of the two.",
+          "say-yes": "No. An agent is never one of the two.",
+          "yes": "No. An agent is never one of the two.",
+          "sign": "No. An agent is never one of the two.",
+          "review": "No. An agent is never one of the two."
+        }
+      }
+    },
+    "levels": {
+      "type": "object",
+      "description": "How far it may go, for each kind of work and each team. What is not written is 0.",
+      "otherWords": [
+        "trust",
+        "autonomy"
+      ],
+      "say": "levels takes a kind of work, and in it a number for each team: update-dependencies: {checkout: 3}.",
+      "propertyNames": {
+        "$ref": "#/$defs/work"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "say": "{key} takes a number for each team: {checkout: 3}.",
+        "propertyNames": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/name"
+        },
+        "additionalProperties": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "description": "0: a person does it. 1: it suggests. 2: it acts, and a person checks. 3: it acts, and a person checks some.",
+          "say": "levels: {value} does not exist. Use 0, 1, 2, 3."
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "tries",
+        "time",
+        "budget"
+      ],
+      "additionalProperties": false,
+      "description": "Three limits for one task. At the first one that is reached the task ends.",
+      "say": "limits takes keys: tries, time and budget.",
+      "properties": {
+        "tries": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/number",
+          "description": "How often it may try."
+        },
+        "time": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/time",
+          "description": "How long one task may take.",
+          "otherWords": [
+            "within",
+            "timeout"
+          ]
+        },
+        "budget": {
+          "type": "string",
+          "pattern": "^£[0-9]+(\\.[0-9]{2})? a task$",
+          "description": "What one task may cost.",
+          "say": "budget: write pounds for one task, such as £2 a task.",
+          "otherWords": [
+            "cost",
+            "money"
+          ]
+        }
+      }
+    },
+    "handsOverTo": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Who gets what is there when a task ends: app-owner, or one person.",
+      "say": "handsOverTo: app-owner, or the name of one person."
+    }
+  },
+  "$defs": {
+    "work": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 40,
+      "say": "{value}: name a kind of work in lower case, such as update-dependencies."
+    }
+  },
+  "notHere": {
+    "secrets": "secrets is not a key."
+  }
+}

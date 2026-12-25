@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/org-lists/v1/strong-accounts.schema.json",
+  "title": "Strong accounts",
+  "description": "Who holds the few accounts that can do anything: org/strong-accounts.yaml. For each door one from Platform and one from Security.",
+  "type": "object",
+  "minProperties": 1,
+  "say": "strong-accounts takes a line for each door: github: {platform: a-real-account, security: no second person}.",
+  "propertyNames": {
+    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+    "say": "{value}: name the door in lower case, such as key-services."
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "platform",
+      "security"
+    ],
+    "additionalProperties": false,
+    "say": "{key} takes two names: {platform: a-real-account, security: no second person}.",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|no second person)$",
+        "say": "{key}: write the name of an account, or: no second person.",
+        "description": "The one from Platform."
+      },
+      "security": {
+        "type": "string",
+        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|no second person)$",
+        "say": "{key}: write the name of an account, or: no second person.",
+        "description": "The one from Security."
+      }
+    }
+  }
+}

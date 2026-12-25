@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/org-lists/v1/repositories.schema.json",
+  "title": "Repositories",
+  "description": "Every repository and the team that owns it: org/repositories.yaml. The line of a retired app stays, so its name is never given again.",
+  "type": "object",
+  "minProperties": 1,
+  "say": "repositories takes a repository and its team: refunds: checkout.",
+  "propertyNames": {
+    "pattern": "^\\.?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+    "say": "{value}: use lower case, digits and hyphens."
+  },
+  "additionalProperties": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/team",
+    "description": "The team that owns it."
+  }
+}

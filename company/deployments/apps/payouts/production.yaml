@@ -1,0 +1,42 @@
+apiVersion: pavedroads.dev/v1
+kind: Cell
+app: payouts
+environment: production
+version: v2.4.0
+image: sha256:4b7e90ac1d25f8b36c07e94fa1d852b7096ec3fd4a718b25e0936dfc817a2b54
+record: R-1066
+owner: settlement
+tier: critical
+data: confidential
+components:
+  api:
+    type: api 3.1.0
+    openTo: {merchant-app: [read]}
+    uses: [db]
+    objectives: {availability: 99.9%, within: 1 s}
+    copies: 2
+    size: small
+  desk:
+    type: web 3.1.0
+    openTo: [team/settlement]
+    uses: [db]
+    objectives: {availability: 99.9%, within: 2.5 s}
+    copies: 2
+    size: small
+  payout-file:
+    type: job 1.3.0
+    schedule: "30 2 * * 1-5"
+    calls: [ledger, partner/bank]
+    uses: [db, files]
+    secrets: [BANK_KEY]
+    objectives: {within: 45 minutes}
+    size: small
+    paused: R-1101
+resources:
+  db:
+    type: database 1.6.2
+    keep: 5 years
+    size: small
+  files:
+    type: files 1.1.0
+    keep: 5 years

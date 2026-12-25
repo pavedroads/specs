@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/org-lists/v1/guests.schema.json",
+  "title": "Guests",
+  "description": "People from outside who may read for a while, such as an auditor: org/guests.yaml. 30 days at most.",
+  "type": "object",
+  "say": "guests takes a name, a reason and a last day: an-auditor: {reason: yearly audit, until: 2027-01-20}.",
+  "propertyNames": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/person"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "reason",
+      "until"
+    ],
+    "additionalProperties": false,
+    "say": "{key} takes keys: {reason: yearly audit, until: 2027-01-20}.",
+    "properties": {
+      "reason": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/sentence",
+        "description": "Why they may read.",
+        "otherWords": [
+          "why",
+          "purpose",
+          "because"
+        ]
+      },
+      "until": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/day",
+        "description": "The last day.",
+        "otherWords": [
+          "ends",
+          "expires",
+          "end"
+        ]
+      }
+    }
+  }
+}

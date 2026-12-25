@@ -1,0 +1,4 @@
+# GitHub's number of each real account. A name on GitHub can go to somebody else, a number can't.
+# The people in our example teams are invented, so they stand only in teams/.
+a-real-account: 12345678
+a-second-account: {number: 87654321, person: a-real-account}

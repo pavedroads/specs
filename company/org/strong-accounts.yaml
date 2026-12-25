@@ -1,0 +1,6 @@
+# The few accounts that can do anything: for each door one from Platform and one from Security.
+github: {platform: a-real-account, security: no second person}
+approval-machine: {platform: a-real-account, security: no second person}
+key-services: {platform: a-real-account, security: no second person}
+secret-stores: {platform: a-real-account, security: no second person}
+sign-in: {platform: a-real-account, security: no second person}

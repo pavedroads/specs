@@ -1,0 +1,2 @@
+# Which version of each type goes with which version of the shared build.
+v1.0.0: {api: 3.1.0, web: 3.1.0, worker: 2.0.4, job: 1.3.0, custom: 1.0.2, database: 1.6.2, topic: 1.2.0, files: 1.1.0}

@@ -1,0 +1,67 @@
+// The words stand in words.js, and in the schemas. Both have to say the same.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { describe, test } from 'node:test'
+import { addressOf, appAddress, contractOf, kindOfPlace, pageOf, requestPage, schemas, sharedFileOf, words } from '../index.js'
+import { company } from './company.js'
+
+const mine = (/** @type {readonly any[]} */ list) => [...list].map(String).sort()
+const theirs = (/** @type {any} */ schema) => schema.enum.map(String).sort()
+
+test('the words of the files are the words of the schemas', () => {
+  const { app, cell, team, image, agent, rule, path, request, common } = schemas
+  assert.deepEqual(theirs(app.properties.tier), mine(words.tiers))
+  assert.deepEqual(theirs(app.properties.data), mine(words.dataWords))
+  assert.deepEqual(theirs(app.$defs.component.properties.type), mine(words.componentTypes))
+  assert.deepEqual(theirs(app.$defs.resource.properties.type), mine(words.resourceTypes))
+  assert.deepEqual(theirs(app.$defs.size), mine(words.sizes))
+  assert.deepEqual(theirs(common.$defs.environment), mine(words.environments))
+  assert.deepEqual(theirs(cell.properties.environment), mine([...words.environments, 'preview']))
+  assert.deepEqual(theirs(cell.properties.tier), mine(words.tiers))
+  assert.deepEqual(theirs(team.$defs.role), mine(words.roles))
+  assert.deepEqual(theirs(image.properties.use), mine(words.imageUses))
+  assert.deepEqual(theirs(agent.properties.may.items), mine(words.agentMay))
+  assert.deepEqual(theirs(rule.$defs.checked.items), mine(words.rulePlaces))
+  assert.deepEqual(theirs(path.properties.covers.items), mine(words.componentTypes))
+  assert.deepEqual(theirs(request.properties.ask), mine(words.asks))
+  assert.deepEqual(new RegExp(common.$defs.record.pattern).source, /^(R|P|E|INC)-[1-9][0-9]*$/.source)
+})
+test('every key has one sentence that explains it, because the handbook makes its page from them', () => {
+  for (const [name, schema] of Object.entries(schemas)) {
+    assert.ok(schema.title && schema.description, `${name} has a title and a sentence`)
+    for (const [key, part] of Object.entries(schema.properties ?? {})) {
+      if (/** @type {any} */ (part) === true) continue
+      assert.ok(/** @type {any} */ (part).description || /** @type {any} */ (part).$ref, `${name}: ${key} says nothing`)
+    }
+  }
+})
+test("a kind's page is the page of its contract", () => {
+  assert.equal(contractOf('App'), 'https://pavedroads.dev/schemas/app-file/v1/')
+  assert.equal(contractOf('blocked'), 'https://pavedroads.dev/schemas/guardrails-lists/v1/')
+  for (const [kind, contract] of Object.entries(words.kinds)) assert.equal(contractOf(kind), pageOf.contract(contract))
+  assert.equal(pageOf.rule('SEC-04'), 'https://pavedroads.dev/rules/sec-04/')
+})
+
+describe('repositories', () => {
+  test('each repository of ours stands in the list of org, and calls the shared file for its kind', () => {
+    const list = Object.fromEntries(company['org/repositories.yaml'].trim().split('\n').map(line => line.split(': ')))
+    for (const name of [...words.tools, ...words.plain]) assert.ok(list[name], `${name} has a team`)
+    assert.deepEqual(['pave', 'org', 'team-checkout', 'refunds'].map(sharedFileOf), ['tool.yml', 'repository.yml', 'repository.yml', 'app.yml'])
+  })
+})
+describe('places and addresses', () => {
+  test('the place of a file says its kind', () => {
+    assert.deepEqual(['refunds/app.yaml', 'org/teams/checkout.yaml', 'agents/upkeep/agent.yaml', 'deployments/apps/refunds/production.yaml', 'guardrails/rules/sec-04.yaml', 'org/README.md'].map(file => kindOfPlace(file)?.kind),
+      ['App', 'Team', 'Agent', 'Cell', 'Rule', undefined])
+  })
+  test('every address is made from one', () => {
+    assert.equal(addressOf('portal'), 'http://portal.pavedroads.localhost:7080')
+    assert.equal(appAddress('refunds', 'staging'), 'http://refunds.staging.pavedroads.localhost:7080')
+    assert.equal(requestPage('R-1077'), 'http://approve.pavedroads.localhost:7080/requests/R-1077')
+    assert.equal(requestPage('payouts', 41), 'http://approve.pavedroads.localhost:7080/requests/payouts/41')
+  })
+})
+test('nothing here can start with a word that only a schema needs', () => {
+  const text = readFileSync(new URL('../contracts/common/v1/common.schema.json', import.meta.url), 'utf8')
+  assert.ok(!text.includes('schema.json#/'), 'the shared forms point to no other file')
+})

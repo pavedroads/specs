@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/org-lists/v1/rota.schema.json",
+  "title": "Rota",
+  "description": "Who is on call for the whole company, from that Monday on: org/rota.yaml.",
+  "type": "object",
+  "minProperties": 1,
+  "say": "rota takes a Monday and two names: 2026-12-28: {first: yuki-tanaka, second: mateo-ruiz}.",
+  "propertyNames": {
+    "$ref": "../../common/v1/common.schema.json#/$defs/day",
+    "say": "{value}: write the Monday of the week, such as 2026-12-28."
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "first",
+      "second"
+    ],
+    "additionalProperties": false,
+    "say": "{key} takes two names: {first: yuki-tanaka, second: mateo-ruiz}.",
+    "properties": {
+      "first": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/person",
+        "description": "Who is called first."
+      },
+      "second": {
+        "$ref": "../../common/v1/common.schema.json#/$defs/person",
+        "description": "Who is called when the first one does not answer."
+      }
+    }
+  }
+}
