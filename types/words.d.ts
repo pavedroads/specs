@@ -97,7 +97,7 @@ export declare const handbook = "https://pavedroads.github.io/handbook";
 /** Words for a no that is no rule: /no/<word>/. */
 export declare const noWords: readonly ['not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret', 'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes', 'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'a-key-got-out', 'our-turn', 'not-ready-yet', 'too-many-calls', 'not-looked'];
 /** Words for an alarm: /alarms/<word>/. */
-export declare const alarmWords: readonly ['calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls', 'commit-came-past-us', 'timed-run-missing', 'strong-account-used', 'blocked-image-runs', 'blocked-list-not-read', 'nobody-looks'];
+export declare const alarmWords: readonly ['calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls', 'commit-came-past-us', 'timed-run-missing', 'strong-account-used', 'blocked-image-runs', 'blocked-list-not-read', 'nobody-looks', 'copies-stopped'];
 /** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
 export declare const pageOf: {
     /** @param {string} rule */ rule: (rule: string) => string;
@@ -351,7 +351,7 @@ export declare const words: {
     site: string;
     handbook: string;
     noWords: readonly ["not-a-word", "name-is-taken", "name-does-not-fit", "not-found", "already-under-way", "door-is-closed", "still-called", "type-is-for-good", "looks-like-a-secret", "sign-in-again", "not-your-role", "nobody-else-read-it", "an-agent-never-says-yes", "over-the-budget", "not-healthy-yet", "nobody-looked-at-it", "calls-an-app-that-is-not-there", "too-old-to-go-back-to", "would-be-lost", "something-private", "base-not-ours", "action-without-commit", "a-key-got-out", "our-turn", "not-ready-yet", "too-many-calls", "not-looked"];
-    alarmWords: readonly ["calls-fail", "calls-are-slow", "no-copy-ready", "page-does-not-open", "message-waits", "job-did-not-end", "no-figures", "pave-is-silent", "start-without-permit-worked", "many-blocked-calls", "commit-came-past-us", "timed-run-missing", "strong-account-used", "blocked-image-runs", "blocked-list-not-read", "nobody-looks"];
+    alarmWords: readonly ["calls-fail", "calls-are-slow", "no-copy-ready", "page-does-not-open", "message-waits", "job-did-not-end", "no-figures", "pave-is-silent", "start-without-permit-worked", "many-blocked-calls", "commit-came-past-us", "timed-run-missing", "strong-account-used", "blocked-image-runs", "blocked-list-not-read", "nobody-looks", "copies-stopped"];
     signIn: {
         readonly realm: 'pavedroads';
         /** Every client of the sign-in, and for whom its pass is good. */
