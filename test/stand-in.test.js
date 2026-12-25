@@ -1,7 +1,9 @@
 // Pave's stand-in keeps the promises of the contract, so a program that works with it meets the same Pave later.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
+import { connect } from 'node:net'
 import { describe, test } from 'node:test'
+import { calls } from '../api/description.js'
 import { brokenAt, exitCodes, words } from '../index.js'
 import { StandIn, standIn } from '../stand-in/pave.js'
 
@@ -191,4 +193,49 @@ test('over the wire, as a program of its own', async t => {
   const at = /http:\/\/127\.0\.0\.1:\d+/.exec(said)?.[0]
   assert.equal((await fetch(`${at}/v1/me`, { headers: { authorization: 'Bearer sofia-marques' } }).then(answer => answer.json())).name, 'Sofia Marques')
   assert.throws(() => execFileSync(process.execPath, [new URL('../stand-in/pave.js', import.meta.url).pathname, String(pave.port)], { stdio: 'pipe' }), error => /** @type {any} */ (error).status === 3 && /listens at port \d+ already/.test(String(/** @type {any} */ (error).stderr)))
+})
+
+describe('an odd ask gets an answer, and the next one too', () => {
+  const headers = { authorization: 'Bearer leila-haddad', 'idempotency-key': 'one-odd-ask', 'content-type': 'application/json' }
+  test('odd addresses', async t => {
+    const pave = await standIn()
+    t.after(() => pave.close())
+    for (const path of ['/v1/apps/%ff', '/v1/records/%', '/v1/apps/constructor', '/v1/apps/__proto__', '/v1/apps/toString/logs', '/v1/teams/constructor', '//', '//:', '//v1/apps/refunds/%', '/v1/apps?environment=%ff&__proto__=1']) {
+      const { status, body } = await raw(pave.port, `GET ${path} HTTP/1.1\r\nhost: pave\r\nauthorization: Bearer leila-haddad\r\nconnection: close\r\n\r\n`)
+      assert.ok([200, 400, 404].includes(status), `${path}: ${status}`)
+      if (status !== 200) assert.ok(body.message && body.page, path)
+    }
+    assert.equal((await fetch(`${pave.address}/v1/apps/refunds`, { headers })).status, 200)
+  })
+  test('odd bodies, at every call that takes one', async t => {
+    const pave = await standIn()
+    t.after(() => pave.close())
+    const keys = ['app', 'about', 'message', 'team', 'agent', 'record', 'name', 'environment', 'reason', 'component'], odd = [5, null, true, ['refunds'], { a: 1 }, 'constructor', '__proto__', '']
+    for (const { method, path, operation } of calls.filter(call => call.operation.requestBody)) {
+      const address = pave.address + path.replace('{app}', 'refunds').replace('{record}', 'R-1077').replace('{team}', 'checkout').replace('{agent}', 'upkeep')
+      for (const body of [...keys.flatMap(key => odd.map(value => ({ [key]: value }))), 5, 'x', [], null]) for (const who of ['leila-haddad', 'letterbox-staging', 'constructor']) {
+        const answer = await fetch(address, { method, headers: { ...headers, authorization: `Bearer ${who}` }, body: JSON.stringify(body) }), said = await answer.json()
+        assert.ok(answer.status < 500, `${operation.operationId} ${who} ${JSON.stringify(body)}: ${answer.status}`)
+        if (answer.status >= 400) assert.ok(said.message && said.page)
+      }
+    }
+  })
+  test('somebody hangs up in the middle of a word', async t => {
+    const pave = await standIn()
+    t.after(() => pave.close())
+    await new Promise(done => {
+      const line = connect(pave.port, '127.0.0.1', () => line.write('POST /v1/apps HTTP/1.1\r\nhost: pave\r\ncontent-length: 500\r\n\r\n{"name":', () => { line.destroy(); done(undefined) }))
+    })
+    await new Promise(done => setTimeout(done, 50))
+    assert.equal((await fetch(`${pave.address}/v1/apps/refunds`, { headers })).status, 200)
+  })
+})
+/** Sends exactly these letters: fetch mends an odd address before it leaves. @param {number} port @param {string} text @returns {Promise<{ status: number, body: any }>} */
+const raw = (port, text) => new Promise((done, failed) => {
+  let all = ''
+  const line = connect(port, '127.0.0.1', () => line.write(text)).on('data', piece => { all += piece }).on('error', failed)
+  line.on('end', () => {
+    const [head, ...rest] = all.split('\r\n\r\n'), body = rest.join('\r\n\r\n')
+    done({ status: Number(head.split(' ')[1]), body: JSON.parse(body.slice(body.indexOf('{'), body.lastIndexOf('}') + 1)) })
+  })
 })

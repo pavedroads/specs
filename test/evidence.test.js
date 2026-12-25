@@ -86,6 +86,19 @@ describe('two short permits have an end', () => {
     assert.deepEqual(wrongWith(said, { statement: 'permit', digest, now: at('2027-09-15T15:11:59Z') }), [])
     assert.deepEqual(wrongWith(said, { statement: 'permit', digest, now: at('2027-09-22T09:00:00Z') }), ['It ended at 2027-09-15T15:12:00Z.'])
   })
+  test('a statement for later counts today for nobody', () => {
+    const now = at('2027-09-06T12:00:00Z'), later = '2027-09-07T09:00:00Z', plus = (/** @type {number} */ minutes, from = later) => new Date(Date.parse(from) + minutes * 60_000).toISOString().replace('.000', '')
+    const says = `It was signed for ${later}, and that is still to come.`
+    for (const [name, minutes] of /** @type {[string, number][]} */ ([['permit-look', 60], ['permit-secret', 10]])) {
+      const said = with_(name, { timestamp: later, end: plus(minutes) })
+      assert.deepEqual(wrongWith(said, { statement: 'permit', digest: digestOf(said), now }), [says], name)
+      assert.deepEqual(wrongWith(said, { statement: 'permit', digest: digestOf(said), now: at(plus(-0.5)) }), [], 'clocks differ a little')
+      assert.deepEqual(wrongWith(said, { statement: 'permit', digest: digestOf(said), now: at(plus(-2)) }), [says])
+    }
+    const ready = with_('ready', { looked: later, timestamp: later, until: plus(48 * 60) })
+    assert.deepEqual(wrongWith(ready, { statement: 'ready', digest: digestOf(ready), now, deciding: true }), [says])
+    assert.deepEqual(wrongWith(ready, { statement: 'ready', digest: digestOf(ready), now }), [], 'a program that starts does not read the date')
+  })
   test('a look for more than an hour', () => {
     assert.deepEqual(wrongWith(with_('permit-look', { end: '2027-09-15T15:12:01Z' }), { statement: 'permit', digest: digestOf(example('permit-look')), now: at('2027-09-15T14:20:00Z') }), ['It counts for 60 minutes at most, and this one says more.'])
   })

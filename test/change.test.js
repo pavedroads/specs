@@ -181,6 +181,8 @@ describe('a pull request is refused only for a problem that it adds', () => {
     assert.deepEqual([linesOf(second.problems), linesOf(second.notes)], [[`line 23: ${says}`], [`line 16: This was wrong before, so it holds nothing up: ${says}`]])
     const moved = checkChange(main, withChange(withChange(main, R, ', MAIL_PASSWORD: x', ''), R, secrets, `${secrets}    settings: {MAIL_PASSWORD: x}\n`), { today })
     assert.deepEqual([moved.problems, moved.notes.length], [[], 1], 'the old one at another place is still the old one')
+    const inSender = withChange(company, R, secrets, `${secrets}    settings: {MAIL_PASSWORD: x}\n`), first = checkChange(inSender, withChange(inSender, R, setting, `${setting}, MAIL_PASSWORD: y`), { today })
+    assert.deepEqual([linesOf(first.problems), linesOf(first.notes)], [[`line 16: ${says}`], [`line 23: This was wrong before, so it holds nothing up: ${says}`]], 'the new one is named, also when it stands above the old one')
     const above = checkChange(main, withChange(main, R, 'tier: critical\n', '# one more line\ntier: critical\n'), { today })
     assert.deepEqual([above.problems, linesOf(above.notes)], [[], [`line 17: This was wrong before, so it holds nothing up: ${says}`]], 'and so it is on another line')
   })
