@@ -14,8 +14,8 @@ product-api-payouts: settlement
 product-api-refunds: checkout
 product-web-merchant-app: merchants
 security-guardrails: security
-security-porthos: security
-security-porthos-results: security
+security-scanning: security
+security-scanning-results: security
 specs: platform
 team-checkout: checkout
 team-merchants: merchants

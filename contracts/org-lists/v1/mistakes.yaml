@@ -74,7 +74,7 @@
   from: "product-api-refunds: checkout"
   to: "product-api-refunds: {team: checkout, visibility: private}"
   says:
-    - "line 14: product-api-refunds: everything is public here. Only security-porthos-results is private."
+    - "line 14: product-api-refunds: everything is public here. Only security-scanning-results is private."
 - what: The longer form without a team
   file: org/repositories.yaml
   from: "specs: platform"

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-One image that we did not make, and may use: what for, who made it, how we know that, and when its maker stops mending it. Platform writes it in `platform-images`. `platform-workflows`, `security-porthos` and `platform-pave` read it.
+One image that we did not make, and may use: what for, who made it, how we know that, and when its maker stops mending it. Platform writes it in `platform-images`. `platform-workflows`, `security-scanning` and `platform-pave` read it.
 
 ## ADDED Requirements
 

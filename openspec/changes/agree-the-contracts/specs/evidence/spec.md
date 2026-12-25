@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `platform-pave`, `security-guardrails`, `platform-clusters`, `security-porthos` and `platform-workflows` check them.
+The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `platform-pave`, `security-guardrails`, `platform-clusters`, `security-scanning` and `platform-workflows` check them.
 
 ## ADDED Requirements
 
@@ -15,7 +15,7 @@ Each SHALL have one type and one signer, but for two cases below:
 | build record | `https://slsa.dev/provenance/v1` | `platform-workflows` |
 | parts list | `https://spdx.dev/Document/v2.3` | the same |
 | copy | `https://pavedroads.dev/evidence/copy/v1` | `platform-images/copies` |
-| ready | `https://pavedroads.dev/evidence/ready/v1` | `security-porthos/ready` |
+| ready | `https://pavedroads.dev/evidence/ready/v1` | `security-scanning/ready` |
 | permit | `https://pavedroads.dev/evidence/permit/v1` | `security-guardrails/approval` |
 
 #### Scenario: The wrong signer
@@ -34,7 +34,7 @@ A statement SHALL name what it is about by its digest. Whoever checks it SHALL c
 
 ### Requirement: A date is looked at only when a person decides
 
-`ready` SHALL count for 48 hours, unless a later look says no (`security-porthos/ready`). Its date SHALL be read when somebody asks for production or says yes, never when a program starts. The others count for good, except two short permits below. Nobody can take a permit back, so an image that must not start any more is blocked (`security-guardrails/rules`).
+`ready` SHALL count for 48 hours, unless a later look says no (`security-scanning/ready`). Its date SHALL be read when somebody asks for production or says yes, never when a program starts. The others count for good, except two short permits below. Nobody can take a permit back, so an image that must not start any more is blocked (`security-guardrails/rules`).
 
 #### Scenario: A machine dies on day three
 
@@ -44,7 +44,7 @@ A statement SHALL name what it is about by its digest. Whoever checks it SHALL c
 
 ### Requirement: Ready says who looked, when and by which rules
 
-A `ready` SHALL hold the image, when it was looked at, until when it counts, the versions of the rules, and the exceptions that were used. It SHALL never list an open flaw, because strangers can read it. When two people stand in for Porthos (`security-porthos/ready`), `security-guardrails/approval` signs it, and it SHALL say that nobody looked.
+A `ready` SHALL hold the image, when it was looked at, until when it counts, the versions of the rules, and the exceptions that were used. It SHALL never list an open flaw, because strangers can read it. When two people stand in for Porthos (`security-scanning/ready`), `security-guardrails/approval` signs it, and it SHALL say that nobody looked.
 
 #### Scenario: A stranger reads it
 

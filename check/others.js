@@ -202,7 +202,7 @@ export function checkList(doc, company, today) {
   if (doc.kind === 'repositories') for (const [repository, line] of Object.entries(list)) {
     const team = teamOfLine(line)
     if (typeof team === 'string' && company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], tell`There is no team ${team}.`)
-    if (mapOf(line).visibility === 'private' && repository !== 'security-porthos-results') doc.say([repository, 'visibility'], tell`${repository}: everything is public here. Only security-porthos-results is private.`)
+    if (mapOf(line).visibility === 'private' && repository !== 'security-scanning-results') doc.say([repository, 'visibility'], tell`${repository}: everything is public here. Only security-scanning-results is private.`)
     realDay(doc, repository, 'retired')
     if (repository.startsWith('team-') && repository !== `team-${team}`) doc.say([repository], tell`${repository} belongs to the team ${repository.slice(5)}.`)
     checkHome(doc, repository, mapOf(line).was, apps)
