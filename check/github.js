@@ -8,7 +8,7 @@ import { organisation, sharedFileOf } from '../words.js'
 /** @typedef {import('./company.js').Files} Files */
 
 /** Repositories that hold files for others, besides the apps themselves. */
-const shared = ['org', 'guardrails', 'images', 'agents', 'golden-paths']
+const shared = ['org', 'guardrails', 'images', 'agents', 'golden-paths', 'deployments']
 
 /** GitHub did not answer, or not in the way we know. It is not the fault of whoever asked. */
 export class Unreadable extends Error {}
