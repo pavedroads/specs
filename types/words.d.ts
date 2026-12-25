@@ -95,7 +95,7 @@ export declare const site = "https://pavedroads.dev";
 /** Where people open the handbook. Every no, every alarm and every signed statement names a page there. Write `site` here on the day the owner has set the name records of pavedroads.dev. */
 export declare const handbook = "https://pavedroads.github.io/handbook";
 /** Words for a no that is no rule: /no/<word>/. */
-export declare const noWords: readonly ['not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret', 'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes', 'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'our-turn', 'not-ready-yet'];
+export declare const noWords: readonly ['not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret', 'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes', 'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'a-key-got-out', 'our-turn', 'not-ready-yet'];
 /** Words for an alarm: /alarms/<word>/. */
 export declare const alarmWords: readonly ['calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls', 'commit-came-past-us', 'timed-run-missing', 'strong-account-used'];
 /** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
@@ -170,10 +170,12 @@ export declare const ownChecks: {
     readonly 'tool.yml': 'tool / check';
     readonly 'repository.yml': 'repository / check';
 };
+/** size: of a change. alarm: something rings. holds: a finding that stops a release. keyIsChanged: a person has seen that a key which got out is refused now. */
 export declare const labels: {
     readonly size: readonly ['patch', 'minor', 'major'];
     readonly alarm: 'alarm';
     readonly holds: 'holds';
+    readonly keyIsChanged: 'key-is-changed';
 };
 /** GitHub's own words for a release, and what they say here. */
 export declare const releaseWords: readonly ['Draft', 'Pre-release', 'Latest'];
@@ -193,6 +195,7 @@ export declare const lines: {
     readonly image: 'Image: ';
     readonly commit: 'Commit: ';
     readonly record: 'Run record: ';
+    readonly wentBack: 'Went back: ';
 };
 /** Commands that a workflow may ask Pave for, in pave-request.json. */
 export declare const asks: readonly ['image', 'preview', 'version', 'copy', 'site', 'news'];
@@ -338,7 +341,7 @@ export declare const words: {
     };
     site: string;
     handbook: string;
-    noWords: readonly ["not-a-word", "name-is-taken", "name-does-not-fit", "not-found", "already-under-way", "door-is-closed", "still-called", "type-is-for-good", "looks-like-a-secret", "sign-in-again", "not-your-role", "nobody-else-read-it", "an-agent-never-says-yes", "over-the-budget", "not-healthy-yet", "nobody-looked-at-it", "calls-an-app-that-is-not-there", "too-old-to-go-back-to", "would-be-lost", "something-private", "base-not-ours", "action-without-commit", "our-turn", "not-ready-yet"];
+    noWords: readonly ["not-a-word", "name-is-taken", "name-does-not-fit", "not-found", "already-under-way", "door-is-closed", "still-called", "type-is-for-good", "looks-like-a-secret", "sign-in-again", "not-your-role", "nobody-else-read-it", "an-agent-never-says-yes", "over-the-budget", "not-healthy-yet", "nobody-looked-at-it", "calls-an-app-that-is-not-there", "too-old-to-go-back-to", "would-be-lost", "something-private", "base-not-ours", "action-without-commit", "a-key-got-out", "our-turn", "not-ready-yet"];
     alarmWords: readonly ["calls-fail", "calls-are-slow", "no-copy-ready", "page-does-not-open", "message-waits", "job-did-not-end", "no-figures", "pave-is-silent", "start-without-permit-worked", "many-blocked-calls", "commit-came-past-us", "timed-run-missing", "strong-account-used"];
     signIn: {
         readonly realm: 'pavedroads';
@@ -404,6 +407,7 @@ export declare const words: {
         readonly size: readonly ['patch', 'minor', 'major'];
         readonly alarm: 'alarm';
         readonly holds: 'holds';
+        readonly keyIsChanged: 'key-is-changed';
     };
     releaseWords: readonly ["Draft", "Pre-release", "Latest"];
     events: {
@@ -418,6 +422,7 @@ export declare const words: {
         readonly image: 'Image: ';
         readonly commit: 'Commit: ';
         readonly record: 'Run record: ';
+        readonly wentBack: 'Went back: ';
     };
     asks: readonly ["image", "preview", "version", "copy", "site", "news"];
     request: {

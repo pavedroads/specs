@@ -111,7 +111,7 @@ export const handbook = 'https://pavedroads.github.io/handbook'
 export const noWords = /** @type {const} */ ([
   'not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret',
   'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes',
-  'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit',
+  'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'a-key-got-out',
   'our-turn', 'not-ready-yet'
 ])
 /** Words for an alarm: /alarms/<word>/. */
@@ -154,7 +154,8 @@ export const githubApps = /** @type {const} */ ({ pave: 6385407, 'pave-approval'
 export const approvalCheck = 'approval'
 /** Our own check, as GitHub shows it. */
 export const ownChecks = /** @type {const} */ ({ 'app.yml': 'app / check', 'tool.yml': 'tool / check', 'repository.yml': 'repository / check' })
-export const labels = /** @type {const} */ ({ size: ['patch', 'minor', 'major'], alarm: 'alarm', holds: 'holds' })
+/** size: of a change. alarm: something rings. holds: a finding that stops a release. keyIsChanged: a person has seen that a key which got out is refused now. */
+export const labels = /** @type {const} */ ({ size: ['patch', 'minor', 'major'], alarm: 'alarm', holds: 'holds', keyIsChanged: 'key-is-changed' })
 /** GitHub's own words for a release, and what they say here. */
 export const releaseWords = /** @type {const} */ (['Draft', 'Pre-release', 'Latest'])
 /** Pave starts a workflow of ours with one of these events, and nothing else does. */
@@ -162,7 +163,7 @@ export const events = /** @type {const} */ ({ people: 'org', settings: 'org', lo
 /** The branch of a pull request that Pave opened. @param {string} record */
 export const branchOf = record => `pave/${record}`
 /** Last lines of a text that Pave or a build writes on GitHub, read back by the others. */
-export const lines = /** @type {const} */ ({ image: 'Image: ', commit: 'Commit: ', record: 'Run record: ' })
+export const lines = /** @type {const} */ ({ image: 'Image: ', commit: 'Commit: ', record: 'Run record: ', wentBack: 'Went back: ' })
 /** Commands that a workflow may ask Pave for, in pave-request.json. */
 export const asks = /** @type {const} */ (['image', 'preview', 'version', 'copy', 'site', 'news'])
 /** Name of the artifact, and of the one file in it. */
