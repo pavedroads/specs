@@ -1,0 +1,40 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "parts": [
+    {
+      "name": "db",
+      "what": "Database, medium, in production",
+      "why": "Remembers every refund",
+      "since": "2027-03-05T10:20:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T14:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Sofia Marques",
+        "change": "pull request 3",
+        "link": "https://github.com/pavedroads/refunds/pull/3"
+      },
+      "live": {
+        "version": "v1.0.0",
+        "asked": "Leila Haddad",
+        "agreed": "Sofia Marques"
+      },
+      "rules": {
+        "passed": 8,
+        "exceptions": 0
+      },
+      "cost": 9,
+      "backup": {
+        "every": "5 min",
+        "tested": "2027-09-01"
+      },
+      "used": "41 calls a minute",
+      "records": [
+        "R-1042",
+        "R-1058"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "porthos": {
+    "ready": true,
+    "version": "v1.3.2",
+    "looked": "2027-09-14T05:00:00Z",
+    "until": "2027-09-16T05:00:00.000Z"
+  },
+  "findings": {
+    "list": [
+      {
+        "rule": "SEC-04",
+        "what": "a serious flaw has had a fix for 11 days. The limit is 14",
+        "lastDay": "2027-09-17",
+        "fix": "merge pull request 41, it is ready",
+        "ask": "pave exception request SEC-04",
+        "owner": "Security"
+      }
+    ]
+  },
+  "exceptions": [],
+  "rules": {
+    "list": [
+      {
+        "rule": "SEC-01",
+        "says": "Only images that carry our signature",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-02",
+        "says": "A list of parts for every image",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-03",
+        "says": "Two people behind every change",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-04",
+        "says": "No serious flaw past its limit",
+        "answer": "open"
+      },
+      {
+        "rule": "SEC-05",
+        "says": "Production kept apart from the rest",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-06",
+        "says": "Closed, unless a line opens it",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-07",
+        "says": "No root, no extra powers",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-08",
+        "says": "Every decision kept, and never edited",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-09",
+        "says": "Special access ends by itself",
+        "answer": "passed"
+      },
+      {
+        "rule": "SEC-10",
+        "says": "An approved base, or our own copy",
+        "answer": "passed"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "parts": [
+    {
+      "name": "payouts",
+      "what": "App, critical",
+      "why": "Pays each business on the next workday",
+      "since": "2027-03-01T15:00:00Z",
+      "asked": {
+        "by": "Marta Nowak",
+        "at": "2027-03-01T15:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Ravi Shah",
+        "change": "pull request 1",
+        "link": "https://github.com/pavedroads/payouts/pull/1"
+      },
+      "rules": {
+        "passed": 9,
+        "exceptions": 1
+      },
+      "cost": 172,
+      "used": "8 calls a minute",
+      "records": [
+        "R-1006",
+        "R-1024",
+        "R-1074"
+      ]
+    },
+    {
+      "name": "files",
+      "what": "Files",
+      "why": "Keeps each file we sent to the bank",
+      "since": "2027-03-05T09:00:00Z",
+      "asked": {
+        "by": "Chloe Dubois",
+        "at": "2027-03-02T10:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Ravi Shah",
+        "change": "pull request 4",
+        "link": "https://github.com/pavedroads/payouts/pull/4"
+      },
+      "rules": {
+        "passed": 8,
+        "exceptions": 0
+      },
+      "cost": 18,
+      "used": "one file each workday",
+      "records": [
+        "R-1015",
+        "R-1024"
+      ]
+    }
+  ]
+}

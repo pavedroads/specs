@@ -1,0 +1,87 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "bill": {
+    "total": 38,
+    "estimated": true,
+    "lines": [
+      {
+        "what": "running",
+        "pounds": 23
+      },
+      {
+        "what": "database",
+        "pounds": 9
+      },
+      {
+        "what": "shared",
+        "pounds": 6
+      }
+    ]
+  },
+  "places": [
+    {
+      "environment": "production",
+      "pounds": 27
+    },
+    {
+      "environment": "staging",
+      "pounds": 6
+    },
+    {
+      "environment": "development",
+      "pounds": 5
+    }
+  ],
+  "parts": [
+    {
+      "name": "api",
+      "what": "3 copies, small",
+      "pounds": 15
+    },
+    {
+      "name": "sender",
+      "what": "2 copies, small",
+      "pounds": 8
+    },
+    {
+      "name": "db",
+      "what": "medium, kept for 5 years",
+      "pounds": 9
+    },
+    {
+      "name": "refund-asked",
+      "what": "a small server of its own, in the shared part",
+      "pounds": 0
+    }
+  ],
+  "months": [
+    {
+      "month": "2027-08",
+      "pounds": 33
+    },
+    {
+      "month": "2027-07",
+      "pounds": 33
+    },
+    {
+      "month": "2027-06",
+      "pounds": 32
+    }
+  ],
+  "partners": [
+    {
+      "name": "partner/card-processor",
+      "pounds": 11
+    }
+  ],
+  "agents": {
+    "runs": 1,
+    "pounds": 6.4,
+    "minutes": 47
+  },
+  "budget": {
+    "team": "checkout",
+    "limit": 400,
+    "used": 126
+  }
+}

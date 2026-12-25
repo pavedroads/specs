@@ -1,0 +1,161 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "parts": [
+    {
+      "name": "refunds",
+      "what": "App, critical",
+      "why": "Gives a customer their money back",
+      "since": "2027-03-04T09:00:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T09:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Sofia Marques",
+        "change": "pull request 1",
+        "link": "https://github.com/pavedroads/refunds/pull/1"
+      },
+      "live": {
+        "version": "v1.0.0",
+        "asked": "Leila Haddad",
+        "agreed": "Sofia Marques"
+      },
+      "rules": {
+        "passed": 10,
+        "exceptions": 0
+      },
+      "cost": 38,
+      "used": "41 calls a minute",
+      "records": [
+        "R-1042",
+        "R-1058",
+        "R-1077",
+        "R-1088"
+      ]
+    },
+    {
+      "name": "api",
+      "what": "Answers calls, 3 copies",
+      "why": "merchant-app asks here for a refund and reads how far it is",
+      "since": "2027-03-05T10:20:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T09:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Sofia Marques",
+        "change": "pull request 1",
+        "link": "https://github.com/pavedroads/refunds/pull/1"
+      },
+      "live": {
+        "version": "v1.0.0",
+        "asked": "Leila Haddad",
+        "agreed": "Sofia Marques"
+      },
+      "rules": {
+        "passed": 10,
+        "exceptions": 0
+      },
+      "cost": 15,
+      "used": "41 calls a minute",
+      "records": [
+        "R-1042",
+        "R-1058",
+        "R-1077"
+      ]
+    },
+    {
+      "name": "sender",
+      "what": "Works on messages, 2 copies",
+      "why": "Tells the card processor to send the money back",
+      "since": "2027-03-05T10:20:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T13:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Yuki Tanaka",
+        "change": "pull request 2",
+        "link": "https://github.com/pavedroads/refunds/pull/2"
+      },
+      "live": {
+        "version": "v1.0.0",
+        "asked": "Leila Haddad",
+        "agreed": "Sofia Marques"
+      },
+      "rules": {
+        "passed": 10,
+        "exceptions": 0
+      },
+      "cost": 8,
+      "used": "4 messages a minute",
+      "records": [
+        "R-1045",
+        "R-1058"
+      ]
+    },
+    {
+      "name": "db",
+      "what": "Database, medium, in production",
+      "why": "Remembers every refund",
+      "since": "2027-03-05T10:20:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T14:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Sofia Marques",
+        "change": "pull request 3",
+        "link": "https://github.com/pavedroads/refunds/pull/3"
+      },
+      "live": {
+        "version": "v1.0.0",
+        "asked": "Leila Haddad",
+        "agreed": "Sofia Marques"
+      },
+      "rules": {
+        "passed": 8,
+        "exceptions": 0
+      },
+      "cost": 9,
+      "backup": {
+        "every": "5 min",
+        "tested": "2027-09-01"
+      },
+      "used": "41 calls a minute",
+      "records": [
+        "R-1042",
+        "R-1058"
+      ]
+    },
+    {
+      "name": "refund-asked",
+      "what": "Topic",
+      "why": "Holds each refund until sender has worked on it",
+      "since": "2027-03-05T10:20:00Z",
+      "asked": {
+        "by": "Leila Haddad",
+        "at": "2027-03-04T13:00:00Z",
+        "with": "pave"
+      },
+      "agreed": {
+        "by": "Yuki Tanaka",
+        "change": "pull request 2",
+        "link": "https://github.com/pavedroads/refunds/pull/2"
+      },
+      "rules": {
+        "passed": 8,
+        "exceptions": 0
+      },
+      "used": "4 messages a minute",
+      "records": [
+        "R-1045",
+        "R-1058"
+      ]
+    }
+  ]
+}

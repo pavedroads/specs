@@ -27,10 +27,20 @@
     },
     "./contracts/*": "./contracts/*",
     "./company/*": "./company/*",
+    "./api": {
+      "types": "./types/api/description.d.ts",
+      "default": "./api/description.js"
+    },
+    "./api/*": "./api/*",
+    "./stand-in": {
+      "types": "./types/stand-in/pave.d.ts",
+      "default": "./stand-in/pave.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {
-    "pavedroads-check": "check/cli.js"
+    "pavedroads-check": "check/cli.js",
+    "pavedroads-stand-in": "stand-in/pave.js"
   },
   "files": [
     "*.js",
@@ -38,10 +48,13 @@
     "evidence",
     "contracts",
     "company",
+    "api",
+    "stand-in",
     "types"
   ],
   "scripts": {
     "check": "node check/cli.js company --today 2027-03-10",
+    "stand-in": "node stand-in/pave.js",
     "test": "node --test 'test/*.test.js'",
     "types": "tsc -p tsconfig.json"
   },

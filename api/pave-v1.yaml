@@ -1,0 +1,1557 @@
+# Pave's API, in the form OpenAPI 3.1. The command, the portal, the approval machine and the letterbox speak to Pave with these calls,
+# and `stand-in/pave.js` plays Pave from the examples in here. Four words of ours beside those of OpenAPI:
+#   x-who      who may ask: everybody, person, guest, team (an engineer or an approver of the team), on-call, approver, security, agent,
+#              pave-approval, letterbox
+#   x-command  the command that makes this call
+#   x-again    in production Pave wants the second factor once more, after the ask
+#   x-when     beside an example: with which app, record, reason or person it is the answer. Examples for the same call follow each
+#              other, and the last one stays.
+openapi: 3.1.1
+info:
+  title: Pave
+  version: v1
+  summary: What people, programs and agents can ask of Paved Roads, and what they hear.
+  license: {name: MIT, identifier: MIT}
+  description: |
+    The command, the portal and an agent get the same answer to the same ask, because all of them speak to these addresses.
+
+    **Who asks.** Each call but two carries a pass in the header `Authorization`: of a person from the sign-in, of a program from its cluster, of the approval machine from its own key. Pave looks up on `main` of `org` what this person may do. Only the approval machine says that somebody agreed.
+
+    **Ask once.** Each ask of a person carries an `Idempotency-Key` that the caller makes up. The same ask with the same key is done once, also when the answer got lost. With `?plan=yes` Pave says what would happen, and does nothing.
+
+    **Accepted is not ready.** 202 says: it is written down, under this number, and goes on by itself. The record then says what it waits for.
+
+    **A no** says what is wrong and what to do now, and names a page that explains it. With 503 it is our turn, and not yours.
+
+    | Answer | Means | The command ends with |
+    |---|---|---|
+    | 200 | done, or only looked | 0 |
+    | 202 | written down, not ready yet | 10 |
+    | 400, 404, 409 | something in the ask does not fit | 3 |
+    | 401 | sign in, or show the second factor again | 4 |
+    | 403 | not with your role | 5 |
+    | 422 | a rule or a limit says no | 6 |
+    | 503 | we failed | 9 |
+
+    **New versions.** A field may be added at any time, so ignore what you do not know. A field never goes, and none becomes a must: that is `/v2`, and `/v1` stays beside it until nobody uses it, for 90 days at least. From then on each answer of `/v1` says its last day in the header `Sunset`.
+servers:
+  - {url: 'http://api.pavedroads.localhost:7080', description: The demo}
+security: [{pass: []}]
+tags:
+  - {name: look, description: Only looks. Nothing changes.}
+  - {name: apps, description: 'Start an app, put it live, stop it, take it back, and end it.'}
+  - {name: company, description: 'Partners, exceptions, teams, people and secrets.'}
+  - {name: records, description: 'What was asked, who agreed, and what came out.'}
+  - {name: programs, description: 'Only for the approval machine and the letterboxes.'}
+paths:
+  /health:
+    get:
+      operationId: health
+      tags: [look]
+      summary: Is Pave there?
+      x-who: [everybody]
+      security: []
+      responses:
+        '200': {description: It is there, content: {application/json: {schema: {type: object, required: [ok], properties: {ok: {const: true}}}, examples: {here: {value: {ok: true}}}}}}
+  /v1/heartbeat:
+    get:
+      operationId: heartbeat
+      tags: [look]
+      summary: When did each part of Pave last do its work? The approval machine looks once a minute, and rings when one is late.
+      x-who: [everybody]
+      security: []
+      responses:
+        '200':
+          description: The last good moment of each part. `null` means not since the start.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Heartbeat'}
+              examples: {healthy: {value: {api: '2027-09-14T08:00:00Z', steps: '2027-09-14T07:59:59Z', github: '2027-09-14T07:59:21Z', releases: '2027-09-14T07:59:57Z', clock: '2027-09-14T07:59:14Z', database: '2027-09-14T08:00:00Z'}}}
+  /v1/me:
+    get:
+      operationId: me
+      tags: [look]
+      summary: Who am I here, and what may I do?
+      x-command: pave whoami
+      x-who: [person, guest]
+      responses:
+        '200':
+          description: The person, as `org` on `main` knows them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+              examples:
+                leila-haddad: {x-when: {who: leila-haddad}, value: {account: leila-haddad, name: Leila Haddad, teams: [{team: checkout, role: engineer}], onCall: false, invented: true}}
+                sofia-marques: {x-when: {who: sofia-marques}, value: {account: sofia-marques, name: Sofia Marques, teams: [{team: checkout, role: approver}], onCall: false, invented: true}}
+                yuki-tanaka: {x-when: {who: yuki-tanaka}, value: {account: yuki-tanaka, name: Yuki Tanaka, teams: [{team: checkout, role: approver}], onCall: false, invented: true}}
+                owen-price: {x-when: {who: owen-price}, value: {account: owen-price, name: Owen Price, teams: [{team: checkout, role: engineer}], onCall: false, invented: true}}
+                ben-whitfield: {x-when: {who: ben-whitfield}, value: {account: ben-whitfield, name: Ben Whitfield, teams: [{team: checkout, role: product}], onCall: false, invented: true}}
+                marta-nowak: {x-when: {who: marta-nowak}, value: {account: marta-nowak, name: Marta Nowak, teams: [{team: settlement, role: approver}], onCall: false, invented: true}}
+                ravi-shah: {x-when: {who: ravi-shah}, value: {account: ravi-shah, name: Ravi Shah, teams: [{team: settlement, role: approver}], onCall: false, invented: true}}
+                chloe-dubois: {x-when: {who: chloe-dubois}, value: {account: chloe-dubois, name: Chloe Dubois, teams: [{team: settlement, role: engineer}], onCall: true, invented: true}}
+                ines-carvalho: {x-when: {who: ines-carvalho}, value: {account: ines-carvalho, name: Ines Carvalho, teams: [{team: merchants, role: approver}], onCall: false, invented: true}}
+                tom-okafor: {x-when: {who: tom-okafor}, value: {account: tom-okafor, name: Tom Okafor, teams: [{team: platform, role: platform}], onCall: false, invented: true}}
+                elin-berg: {x-when: {who: elin-berg}, value: {account: elin-berg, name: Elin Berg, teams: [{team: platform, role: platform}], onCall: false, invented: true}}
+                mateo-ruiz: {x-when: {who: mateo-ruiz}, value: {account: mateo-ruiz, name: Mateo Ruiz, teams: [{team: platform, role: platform}], onCall: false, invented: true}}
+                priya-nair: {x-when: {who: priya-nair}, value: {account: priya-nair, name: Priya Nair, teams: [{team: platform, role: product}], onCall: false, invented: true}}
+                amara-mensah: {x-when: {who: amara-mensah}, value: {account: amara-mensah, name: Amara Mensah, teams: [{team: security, role: security}], onCall: false, invented: true}}
+                daniel-cho: {x-when: {who: daniel-cho}, value: {account: daniel-cho, name: Daniel Cho, teams: [{team: security, role: security}], onCall: false, invented: true}}
+                an-auditor: {x-when: {who: an-auditor}, value: {account: an-auditor, name: An Auditor, teams: [], onCall: false, guest: '2027-04-02'}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/waiting:
+    get:
+      operationId: waiting
+      tags: [look]
+      summary: What waits for a yes from me?
+      x-command: pave todo
+      x-who: [person]
+      responses:
+        '200':
+          description: Asks of others that this person can agree to. An empty list means nothing waits.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Waiting'}
+              examples:
+                sofia-marques: {x-when: {who: sofia-marques}, value: {waits: [{record: R-1077, what: 'Leila Haddad asks to give refunds v1.1.0 to every customer', app: refunds, since: '2027-09-06T12:40:00Z', page: 'http://approve.pavedroads.localhost:7080/requests/R-1077'}]}}
+                marta-nowak: {x-when: {who: marta-nowak}, value: {waits: [{record: R-1090, what: 'Chloe Dubois asks to give payouts v1.4.0 to every customer', app: payouts, since: '2027-09-13T15:20:00Z', page: 'http://approve.pavedroads.localhost:7080/requests/R-1090'}]}}
+                nothing: {value: {waits: []}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps:
+    get:
+      operationId: apps
+      tags: [look]
+      summary: All apps, the partners, the teams, and who calls whom.
+      x-command: pave app list
+      x-who: [person]
+      responses:
+        '200': {description: The map, content: {application/json: {schema: {$ref: '#/components/schemas/Apps'}, examples: {all: {externalValue: examples/apps.json}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+    post:
+      operationId: create
+      tags: [apps]
+      summary: Start a new app, with its repository, its pipeline and its place in development.
+      x-command: pave app create refunds --type api
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewApp'}
+            examples:
+              refunds: {value: {name: refunds, team: checkout, type: api, language: node, purpose: Gives a customer their money back, tier: critical, data: confidential, reason: Customers wait for their money}}
+      responses:
+        '200':
+          description: What would happen, with `?plan=yes`. Nothing was made.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Would'}
+              examples:
+                refunds: {value: {would: ['repository pavedroads/refunds', 'owner checkout (approvers: Sofia, Yuki)', 'pipeline build, tests, scans, signature', 'environments development, staging, production', 'cost about £14 a month']}}
+        '202':
+          description: Written down. The repository and the first version follow by themselves.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Accepted'}
+              examples:
+                refunds: {value: {record: R-1042, page: 'http://portal.pavedroads.localhost:7080/records/R-1042', waitsFor: the repository, usually: 10 minutes, address: 'http://refunds.development.pavedroads.localhost:7080'}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409':
+          description: The name is taken, or the same key came with another ask
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                name-is-taken: {x-when: {name: payments}, value: {message: 'payments belongs to Checkout. A name is never given twice.', page: 'https://pavedroads.dev/no/name-is-taken/', owner: checkout}}
+                a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.dev/no/already-under-way/'}}
+        '422':
+          description: A limit says no
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                over-the-budget: {x-when: {team: settlement, tier: critical}, value: {message: 'Settlement uses £392 of its £400 a month, and this app costs about £14.', page: 'https://pavedroads.dev/no/over-the-budget/', limit: £400 a month, fix: stop what nobody uses, ask: Marta, owner: settlement}}
+        '503':
+          description: We failed. What is done stays done.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                half-way: {x-when: {name: fees}, value: {message: 'We could not reach the image registry. It is not you.', page: 'https://pavedroads.dev/no/our-turn/', incident: INC-212, done: 'repository, owner, pipeline', notYet: the first version, record: R-1043}}
+                our-turn: {value: {message: 'We can not write anything down right now. It is not you. Nothing was made.', page: 'https://pavedroads.dev/no/our-turn/', incident: INC-212}}
+  /v1/apps/{app}:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: app
+      tags: [look]
+      summary: How is this app? What runs where, whether it keeps its promise, what it costs, and what waits.
+      x-command: pave app status refunds
+      x-who: [person]
+      responses:
+        '200':
+          description: The app. A figure that is not there yet says what it waits for.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/App'}
+              examples:
+                refunds: {x-when: {app: refunds}, externalValue: examples/app-refunds.json}
+                payments: {x-when: {app: payments}, externalValue: examples/app-payments.json}
+                ledger: {x-when: {app: ledger}, externalValue: examples/app-ledger.json}
+                payouts: {x-when: {app: payouts}, externalValue: examples/app-payouts.json}
+                merchant-app: {x-when: {app: merchant-app}, externalValue: examples/app-merchant-app.json}
+                in-its-first-minutes: {externalValue: examples/app-refunds-first-minutes.json}
+                waits-for-a-database: {x-when: never, externalValue: examples/app-refunds-waits-for-a-database.json}
+                after-the-night: {x-when: never, externalValue: examples/app-refunds-after-the-night.json}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/releases:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: releases
+      tags: [look]
+      summary: Every version, the newest first, and the one that comes next.
+      x-command: pave release list refunds
+      x-who: [person]
+      responses:
+        '200':
+          description: The versions, each with who wrote, read, asked and agreed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Releases'}
+              examples:
+                refunds: {x-when: {app: refunds}, externalValue: examples/releases-refunds.json}
+                payouts: {x-when: {app: payouts}, externalValue: examples/releases-payouts.json}
+                after-the-night: {x-when: never, externalValue: examples/releases-refunds-after-the-night.json}
+                a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', versions: [], next: {version: v1.0.0, label: minor, changes: [{what: The first version, wrote: Leila Haddad, read: Sofia Marques}], says: Runs in staging}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/cost:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: cost
+      tags: [look]
+      summary: What this app costs a month, in which place, for what.
+      x-who: [person]
+      responses:
+        '200':
+          description: The bill, with the budget of the team
+          content: {application/json: {schema: {$ref: '#/components/schemas/Cost'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/cost-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/cost-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', bill: {waitsFor: the first version}, places: [], parts: [], months: [], partners: [], budget: {team: checkout, used: 98, limit: 400}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/objectives:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: objectives
+      tags: [look]
+      summary: What each component promises, whether it keeps that, and when somebody is called.
+      x-who: [person]
+      responses:
+        '200':
+          description: Goals and alarms of the last 30 days
+          content: {application/json: {schema: {$ref: '#/components/schemas/Objectives'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/objectives-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/objectives-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', days: 30, parts: [], onCall: {waitsFor: a name in org/rota.yaml}, alarms: []}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/security:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: security
+      tags: [look]
+      summary: Is this app ready to go live, what is open in it, and which rules wait.
+      x-who: [person]
+      responses:
+        '200':
+          description: What Porthos saw. What is open is shown to the team, Security and whoever is on call.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Security'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/security-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/security-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', porthos: {waitsFor: the first version in staging}, findings: {waitsFor: the first look of Porthos}, exceptions: [], rules: {waitsFor: the first look of Porthos}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/why:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: whyApp
+      tags: [look]
+      summary: Why is each part of this app here? The same answer as `/v1/records?about=refunds`.
+      x-who: [person]
+      responses:
+        '200': {description: One reason for each part, content: {application/json: {schema: {$ref: '#/components/schemas/Why'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/why-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/why-payouts.json}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/logs:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    get:
+      operationId: logs
+      tags: [look]
+      summary: The last lines that this app wrote, 1,000 at most. What looks private is hidden.
+      x-command: pave app logs refunds --env staging --since 15m --text error
+      x-who: [team, on-call]
+      parameters:
+        - {name: environment, in: query, schema: {$ref: '#/components/schemas/Environment'}, description: 'Where. Without it: production.'}
+        - {name: component, in: query, schema: {type: string}, description: Only this component.}
+        - {name: since, in: query, schema: {type: string}, description: 'A time, or how long ago, such as 15m.'}
+        - {name: text, in: query, schema: {type: string, maxLength: 200}, description: Only lines that hold this text.}
+      responses:
+        '200':
+          description: The lines, the oldest first
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Logs'}
+              examples:
+                refunds: {x-when: {app: refunds}, value: {lines: [{at: '2027-03-04T14:12:09Z', component: api, environment: development, text: 'calls ledger: refused, the file does not say so'}, {at: '2027-03-04T14:12:41Z', component: sender, environment: development, text: 'refund re_71 sent, 1 try'}], hidden: names and accounts are hidden}}
+                nothing: {value: {lines: [], hidden: names and accounts are hidden}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/pause:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: pause
+      tags: [apps]
+      summary: Stop a component, or the whole app. Its data stays, and it stays stopped until somebody lets it go on.
+      description: Security may stop every app. What Security stopped, only Security lets go on.
+      x-command: pave app pause payouts/payout-file --reason "The bank asks us to wait"
+      x-who: [team, on-call, security]
+      x-again: true
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Stop'}, examples: {payouts: {value: {component: payout-file, reason: The bank asks us to wait}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {payouts: {value: {would: ['payouts/payout-file stops in production, and its data stays', 'it stays stopped, also in a new version']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {payouts: {value: {record: R-1101, page: 'http://portal.pavedroads.localhost:7080/records/R-1101', waitsFor: production, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignInAgain'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/stop:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: stop
+      tags: [apps]
+      summary: The same as pause, under the word that people look for at night.
+      x-who: [team, on-call, security]
+      x-again: true
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Stop'}, examples: {payouts: {value: {component: payout-file, reason: The bank asks us to wait}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {payouts: {value: {would: ['payouts/payout-file stops in production, and its data stays', 'it stays stopped, also in a new version']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {payouts: {value: {record: R-1101, page: 'http://portal.pavedroads.localhost:7080/records/R-1101', waitsFor: production, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignInAgain'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/resume:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: resume
+      tags: [apps]
+      summary: Let it go on.
+      x-command: pave app resume payouts/payout-file
+      x-who: [team, on-call, security]
+      x-again: true
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}, examples: {payouts: {value: {component: payout-file}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {payouts: {value: {would: [payouts/payout-file goes on in production]}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {payouts: {value: {record: R-1102, page: 'http://portal.pavedroads.localhost:7080/records/R-1102', waitsFor: production, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignInAgain'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/start:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: start
+      tags: [apps]
+      summary: Run a job now. An extra run in production waits for a yes, a run that was missed does not.
+      x-command: pave app start payouts/payout-file --reason "The bank asked for it again"
+      x-who: [team, on-call]
+      x-again: true
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Run'}, examples: {payouts: {value: {component: payout-file, reason: The bank asked for it again}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {payouts: {value: {would: [one run of payouts/payout-file in production, needs a yes from Marta or Ravi]}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {payouts: {value: {record: R-1103, page: 'http://approve.pavedroads.localhost:7080/requests/R-1103', waitsFor: a yes from Marta or Ravi, usually: as long as the yes takes, asked: [Marta, Ravi]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignInAgain'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/rollback:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: rollback
+      tags: [apps]
+      summary: Send every call back to a version that ran healthy before. One person is enough.
+      x-command: pave release rollback refunds --reason INC-209
+      x-who: [team, on-call]
+      x-again: true
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Rollback'}, examples: {refunds: {value: {reason: INC-209}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {refunds: {value: {would: [every call of refunds goes from v1.2.0 back to v1.1.0, the database stays as it is]}}}}}}
+        '202': {description: On its way, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {refunds: {value: {record: R-1093, page: 'http://portal.pavedroads.localhost:7080/records/R-1093', waitsFor: production, usually: under 5 minutes, from: v1.2.0, to: v1.1.0}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignInAgain'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422':
+          description: There is nothing to go back to
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {too-old: {x-when: {version: v1.0.0}, value: {message: 'Only the last two healthy versions wait to come back, and v1.0.0 is older. A release brings it back, with a yes.', page: 'https://pavedroads.dev/no/too-old-to-go-back-to/', limit: the last two healthy versions, fix: pave release rollback refunds}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/go-on:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: goOn
+      tags: [apps]
+      summary: Let a new version go on although too few calls came to judge it. A second person agrees.
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}, examples: {refunds: {value: {reason: A quiet Sunday}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {refunds: {value: {would: [v1.1.0 goes on with few calls, needs a yes from Sofia or Yuki]}}}}}}
+        '202': {description: Waits for the yes, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {refunds: {value: {record: R-1078, page: 'http://approve.pavedroads.localhost:7080/requests/R-1078', waitsFor: a yes from Sofia or Yuki, usually: as long as the yes takes, asked: [Sofia, Yuki]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/move:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: move
+      tags: [apps]
+      summary: Give the app to another team. Somebody from each team agrees.
+      x-command: pave app move reports --team checkout --reason "They work on it already"
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Move'}, examples: {refunds: {value: {team: settlement, reason: They work on it already}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {refunds: {value: {would: [refunds goes from Checkout to Settlement, 'rights, alarms and costs follow', a yes from both teams]}}}}}}
+        '202': {description: Waits for two yeses, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {refunds: {value: {record: R-1105, page: 'http://approve.pavedroads.localhost:7080/requests/R-1105', waitsFor: a yes from an approver of Checkout and one of Settlement, usually: as long as the two yeses take, asked: [Sofia, Yuki, Marta, Ravi]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/apps/{app}/retire:
+    parameters: [{$ref: '#/components/parameters/App'}]
+    post:
+      operationId: retire
+      tags: [apps]
+      summary: End an app. Its records stay, and its name is never given again.
+      x-command: pave app retire fees
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}, examples: {merchant-app: {value: {reason: A new page takes its place}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {merchant-app: {value: {would: ['every door of the app closes', 'the data in db goes after 30 days, its copies after 5 years', 'needs a yes from Sofia or Yuki']}}}}}}
+        '202': {description: Waits for the yes, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {merchant-app: {value: {record: R-1106, page: 'http://approve.pavedroads.localhost:7080/requests/R-1106', waitsFor: a yes from a second person, usually: 10 minutes after the yes, lost: ['the data in db goes after 30 days, its copies after 5 years']}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422':
+          description: Somebody still needs it
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-called: {x-when: {app: ledger}, value: {message: 'Not yet: refunds and payouts still call it. Remove that line, then ask again.', page: 'https://pavedroads.dev/no/still-called/', ask: refunds and payouts}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/releases:
+    post:
+      operationId: release
+      tags: [apps]
+      summary: Ask that the version in staging goes to every customer. Somebody else agrees.
+      x-command: pave release promote refunds
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewRelease'}, examples: {refunds: {value: {app: refunds, reason: Customers can ask for a refund for 120 days instead of 90}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {refunds: {value: {would: [v1.1.0 goes to every customer, copies 2 to 3, REFUND_WINDOW_DAYS 90 to 120, needs a yes from Sofia or Yuki]}}}}}}
+        '202': {description: Waits for the yes, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {refunds: {value: {record: R-1077, page: 'http://approve.pavedroads.localhost:7080/requests/R-1077', waitsFor: a yes from Sofia or Yuki, usually: 53 minutes after the yes, version: v1.1.0, changes: [copies 2 to 3, REFUND_WINDOW_DAYS 90 to 120, read by Sofia, error budget 82% left], asked: [Sofia, Yuki]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422':
+          description: A rule says no, or the version is not ready
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                a-serious-flaw: {x-when: {app: payouts}, value: {message: 'SEC-04: a serious flaw in a library has had a fix for 16 days. The limit is 14 days.', page: 'https://pavedroads.dev/rules/sec-04/', rule: SEC-04, limit: 14 days, fix: 'merge pull request 41, or ask for time: pave exception request SEC-04', ask: Security, owner: security}}
+                not-in-staging-yet: {x-when: {app: merchant-app}, value: {message: 'v2.4.0 has run in staging for 12 minutes. It needs 30.', page: 'https://pavedroads.dev/no/not-healthy-yet/', limit: 30 minutes in staging, fix: ask again in 18 minutes}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/partners:
+    post:
+      operationId: partner
+      tags: [company]
+      summary: Ask that an app may call a partner, and say which data leaves us. Security and the team agree.
+      x-command: pave partner request identity-check --app merchant-app --reason "Check a business is real" --sends "name, address, company-number"
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewPartner'}, examples: {identity-check: {value: {partner: identity-check, app: merchant-app, reason: Check a business is real, sends: [name, address, company-number]}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {identity-check: {value: {would: [merchant-app may call identity-check until 2028-02-29, 'name, address and company-number leave us', needs a yes from Security and from Sofia or Yuki]}}}}}}
+        '202': {description: Sent to Security, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {identity-check: {value: {record: P-17, page: 'http://approve.pavedroads.localhost:7080/requests/P-17', waitsFor: Security, usually: 1 working day, asked: [Amara, Daniel]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/exceptions:
+    post:
+      operationId: exception
+      tags: [company]
+      summary: Ask that one rule waits for one app, for 30 days at most. Security agrees.
+      x-command: pave exception request SEC-04 --app payouts --reason "The new library breaks our file" --protects "Nobody can call the job" --until 2027-04-03
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewException'}, examples: {payouts: {value: {rule: SEC-04, app: payouts, reason: The new library breaks our file, protects: Nobody can call the job, ends: '2027-04-03'}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {payouts: {value: {would: [SEC-04 waits for payouts until 2027-04-03, needs a yes from Security]}}}}}}
+        '202': {description: Sent to Security, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {payouts: {value: {record: E-12, page: 'http://approve.pavedroads.localhost:7080/requests/E-12', waitsFor: Security, usually: 1 working day, asked: [Amara, Daniel]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422':
+          description: This rule has no exception
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {the-second-person: {x-when: {rule: SEC-03}, value: {message: 'There is no exception for SEC-03. Nobody leaves out a signature or the second person.', page: 'https://pavedroads.dev/rules/sec-03/', rule: SEC-03, owner: security}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/access:
+    post:
+      operationId: access
+      tags: [company]
+      summary: Ask to look inside a running app for an hour at most. Somebody else agrees, and every line that is typed goes into the record.
+      x-command: pave access request refunds --reason "INC-209, stuck refunds"
+      x-who: [team, on-call]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewAccess'}, examples: {refunds: {value: {app: refunds, environment: production, minutes: 60, reason: 'INC-209, stuck refunds'}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {refunds: {value: {would: [a tool beside refunds in production for 60 minutes, every line goes into the record, needs a yes from Sofia]}}}}}}
+        '202': {description: Waits for the yes, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {refunds: {value: {record: R-1094, page: 'http://approve.pavedroads.localhost:7080/requests/R-1094', waitsFor: a yes from Sofia, usually: as long as the yes takes, asked: [Sofia]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/secrets:
+    get:
+      operationId: secrets
+      tags: [look]
+      summary: Which secrets an app has, and where each one is set. Never a value.
+      x-command: pave secret list refunds
+      x-who: [team]
+      parameters: [{name: app, in: query, required: true, schema: {$ref: '#/components/schemas/Name'}, description: The app.}]
+      responses:
+        '200':
+          description: Every name that `app.yaml` on `main` lists, also those without a value
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Secrets'}
+              examples:
+                refunds: {x-when: {app: refunds}, value: {secrets: [{component: sender, name: CARD_PROCESSOR_KEY, places: {development: '2027-03-04T15:02:00Z', staging: '2027-03-04T15:04:00Z', production: '2027-03-05T09:41:00Z'}}]}}
+                payments: {x-when: {app: payments}, value: {secrets: [{component: api, name: CARD_PROCESSOR_KEY, places: {development: '2027-01-18T10:00:00Z', staging: '2027-01-18T10:02:00Z', production: '2027-01-20T11:30:00Z'}}]}}
+                none: {value: {secrets: []}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+    post:
+      operationId: setSecret
+      tags: [company]
+      summary: Set a secret. The command seals the value on the laptop, so nobody on the way can read it. In production somebody else agrees to exactly this value.
+      x-command: pave secret set refunds/CARD_PROCESSOR_KEY --env staging
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewSecret'}
+            examples:
+              staging: {value: {app: refunds, component: sender, name: CARD_PROCESSOR_KEY, environment: staging, sealed: c2VhbGVkLWluLXRoZS1leGFtcGxlLWFuZC1mb3Itbm9ib2R5LXNlYWxlZC1pbi10aGUtZXhhbXBsZS1hbmQtZm9yLW5vYm9keS1zZWFsZWQ}}
+      responses:
+        '200':
+          description: What would happen
+          content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {production: {x-when: {environment: production}, value: {would: [sender/CARD_PROCESSOR_KEY gets a new value in production, the number of the seal is 8c1f03a97be24d56, needs a yes from Sofia or Yuki]}}, elsewhere: {value: {would: [sender/CARD_PROCESSOR_KEY gets a new value in staging, the number of the seal is 8c1f03a97be24d56]}}}}}
+        '202':
+          description: Written down. Both people compare the 16 letters of the seal.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Accepted'}
+              examples:
+                production: {x-when: {environment: production}, value: {record: R-1107, page: 'http://approve.pavedroads.localhost:7080/requests/R-1107', waitsFor: a yes from Sofia or Yuki, usually: as long as the yes takes, asked: [Sofia, Yuki], seal: 8c1f03a97be24d56}}
+                elsewhere: {value: {record: R-1046, page: 'http://portal.pavedroads.localhost:7080/records/R-1046', waitsFor: the letterbox, usually: 1 minute, seal: 8c1f03a97be24d56}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/teams:
+    post:
+      operationId: newTeam
+      tags: [company]
+      summary: Start a team, with its wiki and its board. Security agrees.
+      x-command: pave team create merchants --buddy checkout
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewTeam'}, examples: {loans: {value: {name: loans, buddy: checkout, purpose: Lends money to small businesses, budget: 400}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {loans: {value: {would: ['the team loans, with Leila Haddad', a wiki at team-loans, a budget of £400 a month, needs a yes from Security]}}}}}}
+        '202': {description: Sent to Security, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {loans: {value: {record: R-1110, page: 'http://approve.pavedroads.localhost:7080/requests/R-1110', waitsFor: a yes from Security, usually: 1 working day, asked: [Amara, Daniel]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/teams/{team}:
+    parameters: [{$ref: '#/components/parameters/Team'}]
+    get:
+      operationId: team
+      tags: [look]
+      summary: Who is in this team, what it owns and spends, what waits, and its morning list.
+      x-command: pave team status checkout
+      x-who: [person]
+      responses:
+        '200':
+          description: The team
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Team'}
+              examples:
+                checkout: {x-when: {team: checkout}, externalValue: examples/team-checkout.json}
+                settlement: {x-when: {team: settlement}, externalValue: examples/team-settlement.json}
+                merchants: {x-when: {team: merchants}, externalValue: examples/team-merchants.json}
+                platform: {x-when: {team: platform}, externalValue: examples/team-platform.json}
+                security: {x-when: {team: security}, externalValue: examples/team-security.json}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/teams/{team}/people:
+    parameters: [{$ref: '#/components/parameters/Team'}]
+    post:
+      operationId: people
+      tags: [company]
+      summary: Somebody joins, gets another role, moves, is away or leaves. The rights follow by themselves.
+      x-command: pave team add owen-price --role engineer
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Member'}
+            examples:
+              joins: {value: {person: owen-price, role: engineer}}
+              moves: {value: {person: owen-price, to: settlement}}
+              is-away: {value: {person: leila-haddad, away: '2027-04-05'}}
+              leaves: {value: {person: owen-price, leaves: true}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {joins: {value: {would: [Owen Price becomes engineer in Checkout, needs a yes from Sofia or Yuki]}}}}}}
+        '202': {description: Waits for the yes, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {joins: {value: {record: R-1111, page: 'http://approve.pavedroads.localhost:7080/requests/R-1111', waitsFor: a yes from Sofia or Yuki, usually: as long as the yes takes, asked: [Sofia, Yuki]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/teams/{team}/retire:
+    parameters: [{$ref: '#/components/parameters/Team'}]
+    post:
+      operationId: retireTeam
+      tags: [company]
+      summary: End a team that owns nothing any more.
+      x-command: pave team retire merchants
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {loans: {value: {reason: Its work goes to Checkout}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {loans: {value: {would: ['the team ends, and its wiki can only be read', needs a yes from Security]}}}}}}
+        '202': {description: Sent to Security, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {loans: {value: {record: R-1112, page: 'http://approve.pavedroads.localhost:7080/requests/R-1112', waitsFor: a yes from Security, usually: 1 working day, asked: [Amara, Daniel]}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '422':
+          description: It still owns something
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-owns: {value: {message: 'Not yet: Merchants still owns merchant-app. Give it to another team first.', page: 'https://pavedroads.dev/no/still-called/', fix: pave app move merchant-app --team checkout}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/images:
+    get:
+      operationId: images
+      tags: [look]
+      summary: Images of others that we may use, who stands on each, and those that we turned down.
+      x-who: [person]
+      responses:
+        '200': {description: Our list, content: {application/json: {schema: {$ref: '#/components/schemas/Images'}, examples: {all: {externalValue: examples/images.json}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/records:
+    get:
+      operationId: why
+      tags: [records]
+      summary: Why is this here? Who asked, who agreed, what it costs, and its records.
+      x-command: pave why refunds/db
+      x-who: [person, guest]
+      parameters:
+        - {name: about, in: query, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$'}, description: 'An app, or one of its parts: refunds, refunds/db.'}
+        - {name: environment, in: query, schema: {$ref: '#/components/schemas/Environment'}, description: 'Where. Without it: production.'}
+      responses:
+        '200':
+          description: One reason for each part, two sentences each
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Why'}
+              examples:
+                refunds: {x-when: {about: refunds}, externalValue: examples/why-refunds.json}
+                refunds-db: {x-when: {about: refunds/db}, externalValue: examples/why-refunds-db.json}
+                payouts: {x-when: {about: payouts}, externalValue: examples/why-payouts.json}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/records/{record}:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    get:
+      operationId: record
+      tags: [records]
+      summary: One run record. While it is open, it also says what it waits for, since when, and how long that usually takes.
+      x-command: pave why R-1077
+      x-who: [person, guest]
+      responses:
+        '200':
+          description: The record, as it is right now
+          content:
+            application/json:
+              schema: {$ref: ../contracts/run-record/v1/record.schema.json}
+              examples:
+                R-1042-asked: {x-when: {record: R-1042}, externalValue: examples/record-R-1042-asked.json}
+                R-1042-half-way: {x-when: {record: R-1042}, externalValue: examples/record-R-1042-half-way.json}
+                R-1042: {x-when: {record: R-1042}, externalValue: ../contracts/run-record/v1/examples/R-1042.json}
+                R-1045: {x-when: {record: R-1045}, externalValue: ../contracts/run-record/v1/examples/R-1045-open.json}
+                R-1077-waits: {x-when: {record: R-1077}, externalValue: examples/record-R-1077-waits.json}
+                R-1077-agreed: {x-when: {record: R-1077}, externalValue: examples/record-R-1077-agreed.json}
+                R-1077: {x-when: {record: R-1077}, externalValue: ../contracts/run-record/v1/examples/R-1077.json}
+                R-1080: {x-when: {record: R-1080}, externalValue: ../contracts/run-record/v1/examples/R-1080.json}
+                R-1093: {x-when: {record: R-1093}, externalValue: ../contracts/run-record/v1/examples/R-1093.json}
+                INC-209: {x-when: {record: INC-209}, externalValue: ../contracts/run-record/v1/examples/INC-209.json}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/records/{record}/yes:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: sayYes
+      tags: [records]
+      summary: Where do I say yes? Pave never takes a yes itself. It names the page of the approval machine.
+      x-command: pave approve R-1077
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      responses:
+        '200':
+          description: The page. The approval machine asks there for a passkey, for exactly this ask.
+          content: {application/json: {schema: {$ref: '#/components/schemas/PageOfYes'}, examples: {R-1077: {x-when: {record: R-1077}, value: {page: 'http://approve.pavedroads.localhost:7080/requests/R-1077'}}, R-1090: {x-when: {record: R-1090}, value: {page: 'http://approve.pavedroads.localhost:7080/requests/R-1090'}}, R-1094: {x-when: {record: R-1094}, value: {page: 'http://approve.pavedroads.localhost:7080/requests/R-1094'}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403':
+          description: Not you
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Refusal'}
+              examples:
+                an-agent: {x-when: {who: agent}, value: {message: 'No. An agent is never one of the two.', page: 'https://pavedroads.dev/no/an-agent-never-says-yes/', rule: SEC-03}}
+                your-own-ask: {x-when: {who: leila-haddad, record: R-1077}, value: {message: 'You asked for this. Somebody else has to agree.', page: 'https://pavedroads.dev/no/not-your-role/', rule: SEC-03, ask: Sofia or Yuki}}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409':
+          description: It is over
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. Nothing waits for a yes.', page: 'https://pavedroads.dev/no/already-under-way/'}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/records/{record}/not-me:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: notMe
+      tags: [records]
+      summary: My name stands in this record, and it was not me. What waits is refused, what is live goes back, and Security is called.
+      x-command: pave refuse R-1077 --not-me
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {R-1077: {value: {would: [the ask is refused, Security hears]}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {R-1077: {value: {record: R-1077, page: 'http://portal.pavedroads.localhost:7080/records/R-1077', waitsFor: Security, usually: at once, asked: [Amara, Daniel]}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/messages/{message}/again:
+    parameters: [{$ref: '#/components/parameters/Message'}]
+    post:
+      operationId: sendAgain
+      tags: [apps]
+      summary: A message failed five times and was put aside. Send it again.
+      x-who: [team, on-call]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {ledger-41: {value: {reason: The ledger answers again}}}}}}
+      responses:
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {ledger-41: {value: {record: R-1091, page: 'http://portal.pavedroads.localhost:7080/records/R-1091', waitsFor: production, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/messages/{message}/drop:
+    parameters: [{$ref: '#/components/parameters/Message'}]
+    post:
+      operationId: drop
+      tags: [apps]
+      summary: Take a message that was put aside away for good, and say why.
+      x-who: [team, on-call]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {ledger-41: {value: {reason: 'A test order, by hand'}}}}}}
+      responses:
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {ledger-41: {value: {record: R-1092, page: 'http://portal.pavedroads.localhost:7080/records/R-1092', waitsFor: production, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/agents:
+    get:
+      operationId: agents
+      tags: [look]
+      summary: Our agents, who answers for each, and how much it may do alone.
+      x-command: pave agent list
+      x-who: [person]
+      responses:
+        '200': {description: The agents, content: {application/json: {schema: {$ref: '#/components/schemas/Agents'}, examples: {all: {value: {agents: [{name: upkeep, team: platform, lead: Elin Berg, purpose: Keeps dependencies and images current, level: 3}]}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/agents/{agent}/pause:
+    parameters: [{$ref: '#/components/parameters/Agent'}]
+    post:
+      operationId: pauseAgent
+      tags: [company]
+      summary: Stop an agent now. Anybody may.
+      x-command: pave agent pause upkeep --reason "Too many pull requests"
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {upkeep: {value: {reason: Too many pull requests}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['upkeep starts nothing new, and stops what it does']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1120, page: 'http://portal.pavedroads.localhost:7080/records/R-1120', waitsFor: the end of its task, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/agents/{agent}/resume:
+    parameters: [{$ref: '#/components/parameters/Agent'}]
+    post:
+      operationId: resumeAgent
+      tags: [company]
+      summary: Let an agent work again. Only the team that answers for it.
+      x-command: pave agent resume upkeep
+      x-who: [team]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      requestBody: {required: false, content: {application/json: {schema: {$ref: '#/components/schemas/MaybeReason'}, examples: {upkeep: {value: {reason: Its limit is lower now}}}}}}
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: [upkeep works again]}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1121, page: 'http://portal.pavedroads.localhost:7080/records/R-1121', waitsFor: its next task, usually: 1 minute}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotYourRole'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/approval/asks:
+    get:
+      operationId: asks
+      tags: [programs]
+      summary: Open asks that are no pull request, so the approval machine can show them.
+      x-who: [pave-approval]
+      responses:
+        '200':
+          description: The asks, the oldest first
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Asks'}
+              examples:
+                three:
+                  value:
+                    - {record: R-1094, kind: look, app: refunds, team: checkout, person: yuki-tanaka, text: 'Yuki Tanaka asks to look into refunds in production for 60 minutes: INC-209, stuck refunds', environment: production, minutes: 60}
+                    - {record: R-1103, kind: run, app: payouts, team: settlement, person: chloe-dubois, text: 'Chloe Dubois asks for one more run of payouts/payout-file: The bank asked for it again', environment: production}
+                    - {record: R-1107, kind: secret, app: refunds, team: checkout, person: leila-haddad, text: 'Leila Haddad sets CARD_PROCESSOR_KEY of refunds/sender in production', environment: production, secret: sender/CARD_PROCESSOR_KEY, sealed: 'sha256:8c1f03a97be24d5600aa11bb22cc33dd44ee55ff66007711882299aa33bb44cc'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/approval/records:
+    get:
+      operationId: recordsSince
+      tags: [programs]
+      summary: Records that began or ended since then. The approval machine compares them with its permits every hour.
+      x-who: [pave-approval]
+      parameters: [{name: since, in: query, required: true, schema: {$ref: '#/components/schemas/Time'}, description: From this moment on.}]
+      responses:
+        '200':
+          description: The records without their entries, each with the digest of its last entry. 500 at most.
+          content: {application/json: {schema: {$ref: '#/components/schemas/RecordsSince'}, examples: {one: {externalValue: examples/records-since.json}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/approval/answers:
+    post:
+      operationId: answer
+      tags: [programs]
+      summary: Somebody said yes or no at the approval machine. Nobody else can say that, not even Pave.
+      x-who: [pave-approval]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Yes'}
+            examples:
+              'yes': {value: {record: R-1077, answer: 'yes', by: [sofia-marques], note: rehearsal}}
+              'no': {value: {record: R-1080, answer: 'no', by: [sofia-marques], reason: Not on the day before the audit. Ask again on Friday}}
+      responses:
+        '200':
+          description: It stands in the record. The same answer twice does no harm.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Stored'}, examples: {'no': {x-when: {answer: 'no'}, value: {record: R-1080, state: refused}}, 'yes': {value: {record: R-1077, state: open}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/approval/orders:
+    post:
+      operationId: order
+      tags: [programs]
+      summary: A signed paper of the approval machine for the program that holds the sign-in, such as "this person is out". Pave carries it and can't write one.
+      x-who: [pave-approval]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Paper'}, examples: {out: {value: {paper: header.what-was-signed.signature}}}}}}
+      responses:
+        '202': {description: It is on its way, content: {application/json: {schema: {$ref: '#/components/schemas/PaperTaken'}, examples: {taken: {value: {paper: 5f0c2a9be1d44c7c8f1d2b3a4c5d6e7f}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/letters:
+    get:
+      operationId: letters
+      tags: [programs]
+      summary: Sealed secrets for one environment. Only the letterbox of that environment gets them, and only from its own cluster.
+      x-who: [letterbox]
+      responses:
+        '200':
+          description: The letters. In production each one carries its permit.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Letters'}
+              examples:
+                staging: {x-when: {who: letterbox-staging}, value: [{record: R-1046, app: refunds, component: sender, name: CARD_PROCESSOR_KEY, sealed: c2VhbGVkLWluLXRoZS1leGFtcGxlLWFuZC1mb3Itbm9ib2R5LXNlYWxlZC1pbi10aGUtZXhhbXBsZS1hbmQtZm9yLW5vYm9keS1zZWFsZWQ}]}
+                none: {value: []}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/letters/{record}:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: answerLetter
+      tags: [programs]
+      summary: The letterbox put the value on its shelf, or refused the letter. In both cases Pave forgets the sealed text.
+      x-who: [letterbox]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LetterAnswer'}, examples: {done: {value: {done: true}}, refused: {value: {refused: 'Nobody agreed to this value for production. Set it once more: pave secret set refunds/CARD_PROCESSOR_KEY --env production'}}}}}}
+      responses:
+        '200': {description: It stands in the record, content: {application/json: {schema: {$ref: '#/components/schemas/Stored'}, examples: {taken: {value: {record: R-1046}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+
+components:
+  securitySchemes:
+    pass:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Of a person from `login.`, for the audience `pave`. Of a program the token of its service account. Of the approval machine a paper for this one call, signed with its own key.
+
+  parameters:
+    App: {name: app, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the app, such as refunds.'}
+    Team: {name: team, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the team, such as checkout.'}
+    Agent: {name: agent, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the agent, such as upkeep.'}
+    Record: {name: record, in: path, required: true, schema: {$ref: '#/components/schemas/Record'}, description: 'The number of a run record, such as R-1077.'}
+    Message: {name: message, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]*-[0-9]+$'}, description: 'A message that was put aside: the app and a number, such as ledger-41.'}
+    Key: {name: Idempotency-Key, in: header, required: true, schema: {type: string, pattern: '^[A-Za-z0-9_.:-]{8,100}$'}, description: 'Made up by the caller, one for each ask. The same key and the same ask get the same answer, and nothing is done twice. Not needed with `?plan=yes`.'}
+    Plan: {name: plan, in: query, schema: {enum: ['yes']}, description: Say what would happen and do nothing.}
+
+  responses:
+    DoesNotFit:
+      description: Something in the ask does not fit. Nothing was changed.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            a-wrong-word: {value: {message: 'tier: high does not exist. Use critical, standard, low.', page: 'https://pavedroads.dev/no/not-a-word/'}}
+            looks-private: {value: {message: 'This looks like a card number, and a run record is kept for years. Nothing was written. Name the incident instead, such as INC-209.', page: 'https://pavedroads.dev/no/something-private/'}}
+            a-line-of-a-file: {value: {message: 'openFor is not a key. Did you mean openTo?', page: 'https://pavedroads.dev/schemas/app-file/v1/', file: app.yaml, line: 11, hint: openTo}}
+    SignIn:
+      description: No pass, or an old one
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.dev/no/sign-in-again/'}}}}}
+    SignInAgain:
+      description: No pass, or the second factor is wanted once more, because this changes production
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.dev/no/sign-in-again/'}}
+            again: {value: {message: 'This changes production. Show your second factor once more, then it happens.', page: 'https://pavedroads.dev/no/sign-in-again/', again: true}}
+    NotYourRole:
+      description: This person can't ask for this
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            not-your-role: {value: {message: 'refunds belongs to Checkout. An engineer or an approver of that team can do it.', page: 'https://pavedroads.dev/no/not-your-role/', owner: checkout, ask: Sofia or Yuki}}
+            a-guest: {x-when: {who: an-auditor}, value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security}}
+    NotAPerson:
+      description: This address is for one of our programs
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {for-a-program: {value: {message: 'This address is for one of our programs. A person says yes at approve., and nowhere else.', page: 'https://pavedroads.dev/no/not-your-role/'}}}}}
+    NotThere:
+      description: There is no such thing
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-there: {value: {message: 'There is nothing called nowhere here.', page: 'https://pavedroads.dev/no/not-found/'}}}}}
+    UnderWay:
+      description: Something else is under way, or the same key came with another ask
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Refusal'}
+          examples:
+            a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.dev/no/already-under-way/'}}
+            under-way: {value: {message: 'R-1077 is on its way already. The next one waits for it.', page: 'https://pavedroads.dev/no/already-under-way/', owner: leila-haddad}}
+    ALimit:
+      description: A rule or a limit says no
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {security-stopped-it: {value: {message: 'Security stopped payouts, so only Security lets it go on.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security, owner: security}}}}}
+    OurTurn:
+      description: We failed. It is not the person's turn, and what is done stays done.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {our-turn: {value: {message: 'OpenRiti does not answer. It is not you.', page: 'https://pavedroads.dev/no/our-turn/', incident: INC-212, done: 'your sign-in, your role', notYet: the figures of your apps}}}}}
+
+  schemas:
+    # ---------------------------------------------------------------- words
+    Name: {type: string, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', maxLength: 39, say: '{key}: use lower case, digits and hyphens.', description: 'A name with lower case, digits and hyphens.'}
+    NameOrPartner: {type: string, pattern: '^(partner/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$', description: 'An app, or partner/bank.'}
+    Person: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 39, say: '{key}: write the name on GitHub, in lower case.', description: 'A person, by the name on GitHub.'}
+    Record: {type: string, pattern: '^(R|P|E|INC)-[1-9][0-9]*$', say: '{key}: write the number of a run record, such as R-1077.', description: 'R- every other ask, P- a partner, E- an exception, INC- an alarm or a failure of ours.'}
+    Time: {type: string, pattern: '^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z$', say: '{key} is a time, such as 2027-03-10T08:00:00Z.', description: 'Always UTC. Pages and the command show the time in London.'}
+    Day: {type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$', say: '{key}: write a day like this: 2027-03-31.', description: A day.}
+    Digest: {type: string, pattern: '^sha256:[0-9a-f]{64}$', say: '{key} is sha256: and 64 characters.', description: 'SHA-256 over the bytes.'}
+    Sentence: {type: string, minLength: 3, maxLength: 200, pattern: '^[^\n\r]*$', say: '{key}: one sentence, on one line, 200 letters at most.', description: One sentence for people.}
+    Page: {type: string, pattern: '^https?://', description: An address that a person can open.}
+    Pounds: {type: number, description: 'Pounds a month, if nothing else is said.'}
+    Version: {type: string, pattern: '^(v\d+\.\d+\.\d+|pr-[1-9]\d*)$', say: '{key}: write a version such as v1.4.0.', description: 'A version, or pr-41 in a preview.'}
+    Environment: {enum: [development, staging, production], otherValues: {development: [dev], staging: [stage, test, qa, uat], production: [prod, live]}, description: Where.}
+    Role: {enum: [engineer, approver, product, platform, security], description: What somebody may do in a team.}
+
+    # ---------------------------------------------------------------- what somebody asks
+    NewApp:
+      type: object
+      additionalProperties: false
+      required: [name, type, team, purpose, tier, data]
+      ifMissing:
+        name: name is missing. How is the app called?
+        type: 'type is missing. Use api, web, worker, job or custom.'
+        team: team is missing. Which team owns it?
+        purpose: purpose is missing. Say in one sentence why the app exists.
+        tier: 'tier is missing. Use critical, standard or low.'
+        data: 'data is missing. Use public, internal or confidential.'
+      properties:
+        name: {type: string, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', maxLength: 20, say: 'name: use lower case, digits and hyphens, at most 20.', description: The name of the app. It is for good.}
+        type: {enum: [api, web, worker, job, custom], otherValues: {api: [service, server], web: [frontend, page, site], worker: [consumer], job: [cron, cronjob]}, description: What its first component does.}
+        language: {enum: [node, java], description: 'The starter code. Without it: node.'}
+        team: {$ref: '#/components/schemas/Name', description: The team that owns it.}
+        purpose: {$ref: '#/components/schemas/Sentence', description: 'Why it exists, in one sentence.'}
+        tier: {enum: [critical, standard, low], otherValues: {critical: [high, '1', gold], standard: [medium, normal], low: [small]}, description: How bad it is when it stops.}
+        data: {enum: [public, internal, confidential], otherValues: {confidential: [secret, private, personal, pii]}, description: The most private data in it.}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why now. It goes into the record.}
+    Reason: {type: object, additionalProperties: false, required: [reason], ifMissing: {reason: 'reason is missing. Say why, in one sentence.'}, properties: {reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}}}
+    MaybeReason: {type: object, additionalProperties: false, properties: {reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}}}
+    Order:
+      type: object
+      additionalProperties: false
+      properties:
+        component: {$ref: '#/components/schemas/Name', description: 'Only this component. Without it: the whole app.'}
+        environment: {$ref: '#/components/schemas/Environment', description: 'Where. Without it: production.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    Stop:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      ifMissing: {reason: 'reason is missing. Say why, in one sentence.'}
+      properties:
+        component: {$ref: '#/components/schemas/Name', description: 'Only this component. Without it: the whole app.'}
+        environment: {$ref: '#/components/schemas/Environment', description: 'Where. Without it: production.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    Run:
+      type: object
+      additionalProperties: false
+      required: [component]
+      ifMissing: {component: component is missing. Which job should run?}
+      properties:
+        component: {$ref: '#/components/schemas/Name', description: The job.}
+        environment: {$ref: '#/components/schemas/Environment', description: 'Where. Without it: production.'}
+        missed: {type: boolean, description: A run that should have been and was not. It needs no yes.}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    Rollback:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      ifMissing: {reason: 'reason is missing. Say why, such as INC-209.'}
+      properties:
+        version: {$ref: '#/components/schemas/Version', description: 'Back to this one. Without it: the version before.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: 'Why, such as INC-209.'}
+    Move: {type: object, additionalProperties: false, required: [team], ifMissing: {team: team is missing. Which team takes it over?}, properties: {team: {$ref: '#/components/schemas/Name', description: The team that takes it over.}, reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}}}
+    NewRelease: {type: object, additionalProperties: false, required: [app], ifMissing: {app: app is missing. What should go live?}, properties: {app: {$ref: '#/components/schemas/Name', description: 'The app, or a tool of ours.'}, reason: {$ref: '#/components/schemas/Sentence', description: What is better for whom.}}}
+    NewPartner:
+      type: object
+      additionalProperties: false
+      required: [partner, app, reason, sends]
+      ifMissing: {partner: partner is missing. Which company?, app: app is missing. Which app calls them?, reason: 'reason is missing. Say why, in one sentence.', sends: 'sends is missing. Which data leaves us, such as [amount, token]?'}
+      properties:
+        partner: {$ref: '#/components/schemas/Name', description: The partner.}
+        app: {$ref: '#/components/schemas/Name', description: The app that wants to call them.}
+        reason: {$ref: '#/components/schemas/Sentence', description: What for.}
+        sends: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/components/schemas/Name'}, say: 'sends takes a list of the data that leaves us, such as [amount, token].', description: 'The data that leaves us, one word for each kind.'}
+        ends: {$ref: '#/components/schemas/Day', description: 'The last day, 364 days from now at most.'}
+        purpose: {$ref: '#/components/schemas/Sentence', description: 'Only for a new partner: what they do for us.'}
+        addresses: {type: object, description: 'Only for a new partner: its hosts in each environment.', additionalProperties: {type: array, minItems: 1, items: {type: string}}}
+    NewException:
+      type: object
+      additionalProperties: false
+      required: [rule, app, reason, protects]
+      ifMissing: {rule: 'rule is missing, such as SEC-04.', app: app is missing., reason: 'reason is missing. Say why, in one sentence.', protects: protects is missing. What keeps us safe until then?}
+      properties:
+        rule: {type: string, pattern: '^SEC-[0-9][0-9]$', say: 'rule: name it like this: SEC-04.', description: The rule that should wait.}
+        app: {$ref: '#/components/schemas/Name', description: For this app only.}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why.}
+        protects: {$ref: '#/components/schemas/Sentence', description: What keeps us safe until then.}
+        ends: {$ref: '#/components/schemas/Day', description: 'The last day, 30 days from now at most.'}
+        image: {$ref: '#/components/schemas/Digest', description: 'Only with SEC-10: the one image.'}
+    NewAccess:
+      type: object
+      additionalProperties: false
+      required: [app, reason]
+      ifMissing: {app: app is missing., reason: 'reason is missing. Say why, such as INC-209.'}
+      properties:
+        app: {$ref: '#/components/schemas/Name', description: The app.}
+        environment: {$ref: '#/components/schemas/Environment', description: 'Where. Without it: production.'}
+        minutes: {type: integer, minimum: 5, maximum: 60, say: 'minutes: 60 at most.', description: 'How long. Without it: 60.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: 'Why, such as INC-209.'}
+    NewSecret:
+      type: object
+      additionalProperties: false
+      notHere: {value: 'Never send the value. The command seals it on your laptop: pave secret set.'}
+      required: [app, component, name, environment, sealed]
+      properties:
+        app: {$ref: '#/components/schemas/Name', description: The app.}
+        component: {$ref: '#/components/schemas/Name', description: The component that reads it.}
+        name: {type: string, pattern: '^[A-Z][A-Z0-9_]*$', maxLength: 64, say: 'name: write it as in app.yaml, such as CARD_PROCESSOR_KEY.', description: 'Its name in app.yaml.'}
+        environment: {$ref: '#/components/schemas/Environment', description: Where.}
+        sealed: {type: string, pattern: '^[A-Za-z0-9_-]{82,90000}$', say: 'sealed: this is no sealed value. Update the command, then try again: pave secret set.', description: 'Fresh public key (32 bytes), beginning (12), text, tag (16), as base64url. X25519, HKDF-SHA-256, AES-256-GCM, bound to `<environment>/<app>/<component>/<NAME>`.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    NewTeam:
+      type: object
+      additionalProperties: false
+      required: [name, buddy, purpose]
+      ifMissing: {name: name is missing. How is the team called?, buddy: buddy is missing. Which team helps when nobody of yours is there?, purpose: purpose is missing. What is the team for?}
+      properties:
+        name: {type: string, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', maxLength: 15, say: 'name: use lower case, digits and hyphens, at most 15.', description: The name of the team.}
+        buddy: {$ref: '#/components/schemas/Name', description: The team that helps when nobody of this one is there.}
+        purpose: {$ref: '#/components/schemas/Sentence', description: What the team is for.}
+        budget: {type: number, minimum: 1, say: 'budget: write pounds a month, such as 400.', description: Pounds a month.}
+        lead: {$ref: '#/components/schemas/Person', description: 'Who answers for it. Without it: whoever asks.'}
+        members: {type: object, additionalProperties: {$ref: '#/components/schemas/Role'}, description: 'People and their roles, such as owen-price: engineer.'}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    Member:
+      type: object
+      additionalProperties: false
+      required: [person]
+      ifMissing: {person: person is missing. Who?}
+      say: 'Say one thing about them: role, to, away or leaves.'
+      oneOf: [{required: [role]}, {required: [to]}, {required: [away]}, {required: [leaves]}]
+      properties:
+        person: {$ref: '#/components/schemas/Person', description: Who.}
+        role: {$ref: '#/components/schemas/Role', description: 'They join, or get this role.'}
+        to: {$ref: '#/components/schemas/Name', description: They move to this team.}
+        away: {type: [string, boolean], pattern: '^\d{4}-\d\d-\d\d$', say: 'away: the first day back, such as 2027-04-05, or false.', description: 'The first day back, or false when they are back already. Until then no yes is asked of them.'}
+        leaves: {const: true, description: They leave the company.}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. It goes into the record.}
+    'Yes':
+      type: object
+      additionalProperties: false
+      required: [record, answer, by]
+      properties:
+        record: {$ref: '#/components/schemas/Record', description: The ask.}
+        answer: {enum: ['yes', 'no'], description: What they said.}
+        by: {type: array, minItems: 1, maxItems: 2, items: {$ref: '#/components/schemas/Person'}, say: 'by takes a list of one or two people.', description: Who said it.}
+        note: {enum: [rehearsal, no second person], description: What is to be said about this yes.}
+        reason: {$ref: '#/components/schemas/Sentence', description: Why. A no always has one.}
+        commit: {type: string, pattern: '^[0-9a-f]{40}$', description: The commit that they saw.}
+        permit: {type: object, description: 'The signed permit, as a whole Sigstore bundle.'}
+      if: {properties: {answer: {const: 'no'}}, required: [answer]}
+      then: {required: [reason], ifMissing: {reason: 'reason is missing. A no says why, so the other person knows what to do.'}}
+    Paper: {type: object, additionalProperties: false, required: [paper], properties: {paper: {type: string, pattern: '^[\w-]+\.[\w-]+\.[\w-]+$', say: 'paper is one signed line.', description: 'The signed order, as a JWT.'}}}
+    LetterAnswer:
+      type: object
+      additionalProperties: false
+      say: 'Write done: true, or refused with the reason.'
+      oneOf: [{required: [done]}, {required: [refused]}]
+      properties:
+        done: {const: true, description: The value lies on its shelf.}
+        refused: {type: string, minLength: 3, maxLength: 300, description: 'Why it was refused, for the person who sent it.'}
+
+    # ---------------------------------------------------------------- what Pave answers
+    Refusal:
+      type: object
+      required: [message, page]
+      description: 'A no. `message` is a whole sentence for people, the rest when it helps.'
+      properties:
+        message: {type: string, minLength: 5, description: 'What happened, and what to do now.'}
+        page: {$ref: '#/components/schemas/Page', description: 'The page that explains it.'}
+        file: {type: string, description: The file with the mistake.}
+        line: {type: integer, minimum: 1, description: Its line.}
+        hint: {type: string, description: What we think was meant.}
+        rule: {type: string, pattern: '^SEC-\d\d$', description: The rule that says no.}
+        limit: {type: string, description: The limit that was reached.}
+        fix: {type: string, description: What helps.}
+        ask: {type: string, description: Who can help.}
+        owner: {type: string, description: Whose turn it is.}
+        again: {const: true, description: 'Sign in with the second factor, then send the same ask with the same key.'}
+        incident: {$ref: '#/components/schemas/Record', description: Our failure has this number.}
+        done: {type: string, description: What is done already.}
+        notYet: {type: string, description: What is not.}
+        record: {$ref: '#/components/schemas/Record', description: The ask that got stuck. It goes on by itself.}
+    Would: {type: object, required: [would], properties: {would: {type: array, minItems: 1, items: {type: string, pattern: '^[^+]', description: 'One line, without a plus in front.'}, description: What would happen.}}}
+    Accepted:
+      type: object
+      required: [record, page, waitsFor, usually]
+      description: Written down. It goes on by itself.
+      properties:
+        record: {$ref: '#/components/schemas/Record', description: Its number.}
+        page: {$ref: '#/components/schemas/Page', description: 'Where a yes is given, when it waits for one. Else the page of the record.'}
+        waitsFor: {type: string, description: 'What it waits for right now, as the end of "Waiting for: ...".'}
+        usually: {type: string, description: How long that usually takes.}
+        message: {type: string, description: 'Said when the same ask came again: it goes on by itself.'}
+        address: {$ref: '#/components/schemas/Page', description: Where the app will answer.}
+        version: {$ref: '#/components/schemas/Version', description: The version that goes live.}
+        changes: {type: array, items: {type: string}, description: 'What is new, and what people should know before they agree.'}
+        asked: {type: array, items: {type: string}, description: The people who can agree.}
+        from: {$ref: '#/components/schemas/Version', description: The version before.}
+        to: {$ref: '#/components/schemas/Version', description: The version after.}
+        lost: {type: array, items: {type: string}, description: What goes for good.}
+        seal: {type: string, pattern: '^[0-9a-f]{16}$', description: The first 16 letters of the digest of the sealed value. Both people compare them.}
+        back: {$ref: '#/components/schemas/Record', description: The way back that was started.}
+        block: {$ref: '#/components/schemas/Record', description: The image that was stopped.}
+    PageOfYes: {type: object, required: [page], properties: {page: {$ref: '#/components/schemas/Page', description: The page of the approval machine.}}}
+    Stored: {type: object, required: [record], properties: {record: {$ref: '#/components/schemas/Record', description: The record.}, state: {enum: [open, done, refused, taken-back, failed, gone-back], description: How it stands now.}}}
+    PaperTaken: {type: object, required: [paper], properties: {paper: {type: string, description: 'The first 32 letters of the digest of the paper.'}}}
+    Heartbeat:
+      type: object
+      required: [api, steps, github, releases, clock, database]
+      properties:
+        api: {$ref: '#/components/schemas/TimeOrNever', description: This answer.}
+        steps: {$ref: '#/components/schemas/TimeOrNever', description: The next step of every open ask. Every 2 seconds.}
+        github: {$ref: '#/components/schemas/TimeOrNever', description: News from GitHub. Every minute.}
+        releases: {$ref: '#/components/schemas/TimeOrNever', description: How releases go. Every 5 seconds.}
+        clock: {$ref: '#/components/schemas/TimeOrNever', description: What starts at a time. Every minute.}
+        database: {$ref: '#/components/schemas/TimeOrNever', description: The records can be read.}
+    TimeOrNever: {type: [string, 'null'], pattern: '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$', description: 'A time in UTC, or null.'}
+    Me:
+      type: object
+      required: [account, name, teams, onCall]
+      properties:
+        account: {$ref: '#/components/schemas/Person', description: The name on GitHub.}
+        name: {type: string, description: The name for people.}
+        teams: {type: array, items: {type: object, required: [team, role], properties: {team: {$ref: '#/components/schemas/Name', description: The team.}, role: {$ref: '#/components/schemas/Role', description: The role there.}}}, description: Their teams.}
+        onCall: {type: boolean, description: On call for the whole company right now.}
+        guest: {$ref: '#/components/schemas/Day', description: 'Only for a guest: the last day.'}
+        invented: {const: true, description: 'An invented person of the demo. Their yes counts for apps of invented teams only.'}
+    Waiting:
+      type: object
+      required: [waits]
+      properties:
+        waits:
+          type: array
+          description: The oldest first.
+          items:
+            type: object
+            required: [record, what, since, page]
+            properties:
+              record: {$ref: '#/components/schemas/Record', description: The ask.}
+              what: {type: string, description: 'One sentence: who asks for what.'}
+              app: {$ref: '#/components/schemas/Name', description: The app.}
+              since: {$ref: '#/components/schemas/Time', description: Since when it waits.}
+              page: {$ref: '#/components/schemas/Page', description: Where the yes is given.}
+    Card: {type: object, description: 'A figure that is not there. `waitsFor` ends the sentence "Waits for ...", and `no` is a whole sentence for somebody who may not see it.', anyOf: [{required: [waitsFor]}, {required: ['no']}], properties: {waitsFor: {type: string, description: What it waits for.}, 'no': {type: string, description: Why this person does not see it.}}}
+    Silent: {type: object, required: [turn], description: 'Nothing newer comes: whose turn it is.', properties: {turn: {type: string, description: Whose turn it is.}, incident: {$ref: '#/components/schemas/Record', description: The number of the trouble.}}}
+    Apps:
+      type: object
+      required: [asOf, apps, partners, teams, ways]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        apps: {type: array, description: Every app., items: {type: object, required: [name, team, purpose], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, team: {$ref: '#/components/schemas/Name', description: The team that owns it.}, purpose: {type: string, description: Why it exists.}}}}
+        partners: {type: array, description: Every partner., items: {type: object, required: [name, purpose], properties: {name: {$ref: '#/components/schemas/NameOrPartner', description: 'partner/bank.'}, purpose: {type: string, description: What they do for us.}}}}
+        teams: {type: array, description: Every team., items: {type: object, required: [name, purpose], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, purpose: {type: string, description: What it is for.}, lead: {type: string, description: Who answers for it.}}}}
+        ways: {type: array, description: 'One for each opening that both sides agreed to.', items: {type: object, required: [from, to], properties: {from: {$ref: '#/components/schemas/NameOrPartner', description: Who calls.}, to: {$ref: '#/components/schemas/NameOrPartner', description: Who is called.}, for: {type: array, items: {type: string}, description: What the caller may do.}}}}
+    Goal:
+      type: object
+      required: [what, goal]
+      description: '`answered` in percent, `slowest` (1 in 100), `oldest` (message) and `finished` (job) in milliseconds.'
+      properties:
+        what: {enum: [answered, slowest, oldest, finished], description: What is promised.}
+        goal: {type: number, description: The promise.}
+        is: {type: number, description: How it is.}
+        allowed: {type: number, description: Failures that the promise allows in these days.}
+        used: {type: number, description: How many of them happened.}
+    Bill: {type: object, required: [total, lines], properties: {total: {$ref: '#/components/schemas/Pounds', description: All together.}, estimated: {type: boolean, description: 'Made from our prices, not from a bill.'}, lines: {type: array, items: {type: object, required: [what, pounds], properties: {what: {type: string, description: What for.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}}}, description: What for.}}}
+    Back: {type: object, required: [at, by, record], description: It went back., properties: {at: {$ref: '#/components/schemas/Time', description: When.}, by: {type: string, description: 'Who, or Pave.'}, incident: {$ref: '#/components/schemas/Record', description: The incident.}, record: {$ref: '#/components/schemas/Record', description: The record.}}}
+    App:
+      type: object
+      required: [asOf, name, team, tier, purpose, runs, promise, calls, parts, cost, lastChange, porthos, partners, links]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        name: {$ref: '#/components/schemas/Name', description: Its name.}
+        team: {$ref: '#/components/schemas/Name', description: The team that owns it.}
+        tier: {type: string, description: How bad it is when it stops.}
+        purpose: {type: string, description: Why it exists.}
+        runs:
+          description: Which version runs where. While two versions share the calls there are two lines for one environment.
+          anyOf:
+            - {type: object, required: [places], properties: {places: {type: array, description: The newest environment first., items: {type: object, required: [environment], properties: {environment: {type: string, description: Where.}, version: {$ref: '#/components/schemas/Version', description: Which version.}, healthy: {type: boolean, description: Does it work?}, waitsFor: {type: string, description: What it waits for.}, share: {type: number, description: How many of 100 calls it gets.}}}}, at: {$ref: '#/components/schemas/Time', description: Since then nothing newer came.}, silent: {$ref: '#/components/schemas/Silent'}}}
+            - {$ref: '#/components/schemas/Card'}
+        promise:
+          description: What the app promises, and how it is.
+          anyOf:
+            - {type: object, required: [days, goals], properties: {days: {type: number, description: Over how many days.}, goals: {type: array, items: {$ref: '#/components/schemas/Goal'}, description: The promises.}, at: {$ref: '#/components/schemas/Time', description: Since then nothing newer came.}, silent: {$ref: '#/components/schemas/Silent'}}}
+            - {$ref: '#/components/schemas/Card'}
+        calls:
+          description: The last 24 hours.
+          anyOf:
+            - {type: object, required: [perMinute, answered, failed, points], properties: {perMinute: {type: number, description: Calls a minute right now.}, answered: {type: number, description: Answered in 24 hours.}, failed: {type: number, description: Failed in 24 hours.}, points: {type: array, description: One for each half hour., items: {type: object, required: [at, perMinute, failed], properties: {at: {$ref: '#/components/schemas/Time', description: When.}, perMinute: {type: number, description: Calls a minute.}, failed: {type: number, description: Failed until the next point.}}}}, at: {$ref: '#/components/schemas/Time', description: Since then nothing newer came.}, silent: {$ref: '#/components/schemas/Silent'}}}
+            - {$ref: '#/components/schemas/Card'}
+        parts: {type: array, description: Components and what the app keeps., items: {type: object, required: [name, type], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, type: {type: string, description: Its type.}, healthy: {type: boolean, description: Does it work?}, copies: {type: number, description: How many run.}, size: {type: string, description: How big each is.}, cost: {$ref: '#/components/schemas/Pounds', description: What it costs.}, goals: {type: array, items: {$ref: '#/components/schemas/Goal'}, description: What it promises.}, paused: {$ref: '#/components/schemas/Record', description: Stopped with this record.}}}}
+        cost: {description: What it costs a month., anyOf: [{$ref: '#/components/schemas/Bill'}, {$ref: '#/components/schemas/Card'}]}
+        lastChange:
+          description: What changed last.
+          anyOf:
+            - {type: object, required: [at, record, asked], properties: {version: {$ref: '#/components/schemas/Version', description: Which version.}, at: {$ref: '#/components/schemas/Time', description: When.}, record: {$ref: '#/components/schemas/Record', description: Its record.}, asked: {type: string, description: Who asked.}, agreed: {type: string, description: Who agreed.}, note: {type: string, description: rehearsal or no second person.}, back: {$ref: '#/components/schemas/Back'}}}
+            - {$ref: '#/components/schemas/Card'}
+        porthos:
+          description: Has Porthos looked at the version in staging?
+          anyOf:
+            - {type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}, open: {type: number, description: How many things are open.}}}
+            - {$ref: '#/components/schemas/Card'}
+        partners: {type: array, description: Partners that it calls., items: {type: object, required: [name], properties: {name: {$ref: '#/components/schemas/NameOrPartner', description: 'partner/bank.'}, calls: {type: number, description: Calls this month.}, failed: {type: number, description: Failed this month.}, cost: {$ref: '#/components/schemas/Pounds', description: What they cost.}}}}
+        links: {type: object, description: Where the rest is., properties: {board: {$ref: '#/components/schemas/Page', description: The board of the team.}, wiki: {$ref: '#/components/schemas/Page', description: The wiki of the team.}, runbook: {$ref: '#/components/schemas/Page', description: What to do at night.}, code: {$ref: '#/components/schemas/Page', description: The repository.}}}
+        logs: {type: object, required: ['no'], description: Only when this person may not read the logs., properties: {'no': {type: string, description: Why not.}}}
+        open: {type: array, description: Asks for this app that are not ready., items: {type: object, required: [record, waitsFor, since, usually, page], properties: {record: {$ref: '#/components/schemas/Record', description: Its number.}, ask: {type: string, description: What was asked.}, waitsFor: {type: string, description: What it waits for.}, since: {$ref: '#/components/schemas/Time', description: Since when.}, usually: {type: string, description: How long that usually takes.}, page: {$ref: '#/components/schemas/Page', description: Its page.}}}}
+    Cost:
+      type: object
+      required: [asOf, bill, places, parts, months, partners, budget]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        bill: {description: A month., anyOf: [{$ref: '#/components/schemas/Bill'}, {$ref: '#/components/schemas/Card'}]}
+        places: {type: array, description: For each environment., items: {type: object, required: [environment, pounds], properties: {environment: {type: string, description: Where.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}}}}
+        parts: {type: array, description: For each part., items: {type: object, required: [name, what, pounds], properties: {name: {type: string, description: Which.}, what: {type: string, description: What it is.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}}}}
+        months: {type: array, description: The months before., items: {type: object, required: [month, pounds], properties: {month: {type: string, description: Which.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}}}}
+        partners: {type: array, description: For each partner., items: {type: object, required: [name, pounds], properties: {name: {$ref: '#/components/schemas/NameOrPartner', description: Which.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}}}}
+        agents: {type: object, description: What agents did for this app this month., properties: {runs: {type: number, description: How often.}, pounds: {$ref: '#/components/schemas/Pounds', description: How much.}, minutes: {type: number, description: How long.}}}
+        budget: {description: Of the team., anyOf: [{type: object, required: [team, used, limit], properties: {team: {type: string, description: The team.}, used: {$ref: '#/components/schemas/Pounds', description: Spent by all its apps.}, limit: {$ref: '#/components/schemas/Pounds', description: The limit.}}}, {$ref: '#/components/schemas/Card'}]}
+        checked: {type: object, description: Our figure for a past month against the real bill., properties: {month: {type: string, description: Which month.}, billHigherBy: {type: number, description: In percent.}}}
+    Objectives:
+      type: object
+      required: [asOf, days, parts, onCall, alarms]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        days: {type: number, description: Over how many days.}
+        parts: {type: array, description: Each component., items: {type: object, required: [name, type, goals, calledWhen], properties: {name: {type: string, description: Which.}, type: {type: string, description: Its type.}, goals: {description: What it promises., anyOf: [{type: object, required: [goals], properties: {goals: {type: array, items: {$ref: '#/components/schemas/Goal'}, description: The promises.}}}, {$ref: '#/components/schemas/Card'}]}, calledWhen: {type: string, description: When somebody is called.}}}}
+        onCall: {description: Who is called., anyOf: [{type: object, required: [name], properties: {name: {type: string, description: Who.}, until: {$ref: '#/components/schemas/Time', description: Until when.}}}, {$ref: '#/components/schemas/Card'}]}
+        alarms: {type: array, description: The newest first., items: {type: object, required: [at, what, incident], properties: {at: {$ref: '#/components/schemas/Time', description: When it rang.}, what: {type: string, description: Why.}, incident: {$ref: '#/components/schemas/Record', description: Its number.}, over: {$ref: '#/components/schemas/Time', description: When it was over.}}}}
+    Releases:
+      type: object
+      required: [asOf, versions]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        next:
+          type: object
+          required: [version, label, changes, says]
+          description: What is on main and not out yet.
+          properties:
+            version: {$ref: '#/components/schemas/Version', description: Its number.}
+            label: {type: string, description: 'patch, minor or major.'}
+            changes: {type: array, description: What is new., items: {type: object, required: [what], properties: {what: {type: string, description: 'In one sentence, for a customer.'}, wrote: {type: string, description: Who wrote it.}, read: {type: string, description: Who read it.}, change: {$ref: '#/components/schemas/Page', description: The pull request.}}}}
+            says: {type: string, description: 'One sentence: where it is, and what it waits for.'}
+            record: {$ref: '#/components/schemas/Record', description: The ask.}
+            'yes': {$ref: '#/components/schemas/Page', description: Where the yes is given.}
+            team: {type: string, description: The team.}
+        versions:
+          type: array
+          description: The newest first.
+          items:
+            type: object
+            required: [version, word, label, what, wrote, asked, live, share, record]
+            properties:
+              version: {$ref: '#/components/schemas/Version', description: Its number.}
+              word: {enum: [Latest, Pre-release, Older], description: Which one runs? Latest is with every customer.}
+              label: {type: string, description: 'patch, minor or major.'}
+              what: {type: string, description: What was new.}
+              wrote: {type: string, description: Who wrote it.}
+              read: {type: string, description: Who read it.}
+              asked: {type: string, description: Who asked.}
+              agreed: {type: string, description: Who agreed.}
+              note: {type: string, description: rehearsal or no second person.}
+              live: {$ref: '#/components/schemas/Time', description: Since when every customer had it.}
+              share: {type: number, description: How many of 100 calls it gets.}
+              record: {$ref: '#/components/schemas/Record', description: Its record.}
+              page: {$ref: '#/components/schemas/Page', description: Its notes.}
+              back: {$ref: '#/components/schemas/Back'}
+    Security:
+      type: object
+      required: [asOf, porthos, findings, exceptions, rules]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        porthos: {description: What Porthos says about the version in staging., anyOf: [{type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, version: {type: string, description: Which version.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}}}, {$ref: '#/components/schemas/Card'}]}
+        findings: {description: What is open. Only for the team and Security., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: The most urgent first., items: {type: object, required: [rule, what, lastDay, owner], properties: {rule: {type: string, description: The rule.}, what: {type: string, description: What is wrong.}, lastDay: {type: string, description: The last day to mend it.}, fix: {type: string, description: What helps.}, ask: {type: string, description: Who can help.}, owner: {type: string, description: Whose turn it is.}}}}}}, {$ref: '#/components/schemas/Card'}]}
+        exceptions: {type: array, description: Rules that wait for this app., items: {type: object, required: [rule, record, reason, protects, ends], properties: {rule: {type: string, description: The rule.}, record: {$ref: '#/components/schemas/Record', description: Its record.}, reason: {type: string, description: Why.}, protects: {type: string, description: What keeps us safe until then.}, ends: {type: string, description: The last day.}}}}
+        rules: {description: What each rule said., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: Every rule., items: {type: object, required: [rule, says, answer], properties: {rule: {type: string, description: The rule.}, says: {type: string, description: What it says.}, answer: {enum: [passed, exception, open], description: How it went.}}}}}}, {$ref: '#/components/schemas/Card'}]}
+    Why:
+      type: object
+      required: [asOf, parts]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        parts:
+          type: array
+          description: One for the app, and one for each of its parts.
+          items:
+            type: object
+            required: [name, what, why, asked, records]
+            properties:
+              name: {type: string, description: Which part.}
+              what: {type: string, description: What it is.}
+              why: {type: string, description: Why it is here.}
+              since: {$ref: '#/components/schemas/Time', description: Since when.}
+              asked: {type: object, required: [by, at], description: Who asked for it., properties: {by: {type: string, description: Who.}, at: {$ref: '#/components/schemas/Time', description: When.}, with: {type: string, description: With what.}}}
+              agreed: {type: object, required: [by], description: Who agreed., properties: {by: {type: string, description: Who.}, change: {type: string, description: Where.}, link: {$ref: '#/components/schemas/Page', description: The pull request.}}}
+              live: {type: object, required: [version, asked], description: The release that brought it to customers., properties: {version: {$ref: '#/components/schemas/Version', description: Which.}, asked: {type: string, description: Who asked.}, agreed: {type: string, description: Who agreed.}, note: {type: string, description: rehearsal or no second person.}}}
+              rules: {type: object, description: The rules on that day., properties: {passed: {type: number, description: How many passed.}, exceptions: {type: number, description: How many waited.}}}
+              cost: {$ref: '#/components/schemas/Pounds', description: What it costs.}
+              team: {type: string, description: The team that owns it.}
+              backup: {type: object, description: Its copies., properties: {every: {type: string, description: How often.}, tested: {type: string, description: When one was brought back.}}}
+              used: {type: string, description: How much it is used.}
+              records: {type: array, items: {$ref: '#/components/schemas/Record'}, description: Its records.}
+    Team:
+      type: object
+      required: [asOf, name, purpose, people, budget, apps, waits, morning, links]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        name: {$ref: '#/components/schemas/Name', description: Its name.}
+        purpose: {type: string, description: What it is for.}
+        buddy: {type: string, description: The team that helps.}
+        people: {type: array, description: Who is in it., items: {type: object, required: [name, role], properties: {name: {type: string, description: The name for people.}, account: {$ref: '#/components/schemas/Person', description: The name on GitHub.}, role: {$ref: '#/components/schemas/Role', description: The role.}, lead: {type: boolean, description: Answers for the team.}, onCall: {type: boolean, description: On call right now.}, away: {$ref: '#/components/schemas/Day', description: The first day back.}, accepted: {type: boolean, description: 'false: GitHub still waits for them to accept the invitation.'}}}}
+        budget: {description: Pounds a month., anyOf: [{type: object, required: [used, limit], properties: {used: {$ref: '#/components/schemas/Pounds', description: Spent.}, limit: {$ref: '#/components/schemas/Pounds', description: The limit.}}}, {$ref: '#/components/schemas/Card'}]}
+        apps: {type: array, description: What it owns., items: {type: object, required: [name], properties: {name: {$ref: '#/components/schemas/Name', description: Which.}, version: {$ref: '#/components/schemas/Version', description: The version in production.}, healthy: {type: boolean, description: Does it work?}, keepsPromise: {type: boolean, description: Does it keep its promise?}, cost: {$ref: '#/components/schemas/Pounds', description: What it costs.}, waitsFor: {type: string, description: What it waits for.}}}}
+        waits: {description: What waits for its yes., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: The oldest first., items: {type: object, required: [what, since, who, record, 'yes'], properties: {what: {type: string, description: What.}, since: {$ref: '#/components/schemas/Time', description: Since when.}, who: {type: array, items: {type: string}, description: Who can agree.}, record: {$ref: '#/components/schemas/Record', description: The ask.}, 'yes': {$ref: '#/components/schemas/Page', description: Where.}}}}}}, {$ref: '#/components/schemas/Card'}]}
+        morning: {description: Its list for this morning., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: The most urgent first., items: {type: object, required: [kind, what], properties: {kind: {enum: [alarm, put-aside, update, finding, merged], description: What kind.}, what: {type: string, description: What.}, app: {$ref: '#/components/schemas/Name', description: The app.}, link: {$ref: '#/components/schemas/Page', description: Where.}, message: {type: string, description: 'Only for put-aside: the message that can be sent again or dropped.'}}}}}}, {$ref: '#/components/schemas/Card'}]}
+        links: {type: object, description: Where the rest is., properties: {board: {$ref: '#/components/schemas/Page', description: The board.}, wiki: {$ref: '#/components/schemas/Page', description: The wiki.}}}
+    Images:
+      type: object
+      required: [asOf, images, turnedDown]
+      properties:
+        asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
+        images: {type: array, description: Those we may use., items: {type: object, required: [name, purpose, use, ends, 'on'], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, purpose: {type: string, description: What it is for.}, use: {enum: [base, tool, as-is], description: 'base: apps stand on it. tool: it helps while building or looking. as-is: it runs unchanged.'}, ends: {type: string, pattern: '^\d{4}-\d\d$', description: The month in which its maker stops mending it.}, guess: {type: boolean, description: The maker has named no month yet.}, next: {$ref: '#/components/schemas/Name', description: The image that follows.}, 'on': {type: array, description: Who stands on it., items: {type: object, required: [app, team], properties: {app: {$ref: '#/components/schemas/Name', description: The app.}, team: {$ref: '#/components/schemas/Name', description: Its team.}}}}}}}
+        turnedDown: {type: array, description: Those we do not use., items: {type: object, required: [name, why, instead], properties: {name: {type: string, description: Which.}, why: {type: string, description: Why not.}, instead: {type: string, description: What to use.}, lookAgain: {type: string, description: When we look again.}}}}
+        wish: {$ref: '#/components/schemas/Page', description: Where to wish for another one.}
+    Logs: {type: object, required: [lines], properties: {lines: {type: array, maxItems: 1000, description: The oldest first., items: {type: object, required: [at, component, environment, text], properties: {at: {$ref: '#/components/schemas/Time', description: When.}, component: {type: string, description: Who wrote it.}, environment: {type: string, description: Where.}, text: {type: string, description: What.}}}}, hidden: {type: string, description: What was taken out.}}}
+    Secrets: {type: object, required: [secrets], properties: {secrets: {type: array, description: Each name in app.yaml., items: {type: object, required: [component, name, places], properties: {component: {$ref: '#/components/schemas/Name', description: The component that reads it.}, name: {type: string, description: Its name.}, places: {type: object, additionalProperties: {$ref: '#/components/schemas/Time'}, description: 'Where it is set, and since when.'}}}}}}
+    Agents: {type: object, required: [agents], properties: {agents: {type: array, description: Every agent., items: {type: object, required: [name, team, purpose, level], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, team: {$ref: '#/components/schemas/Name', description: The team that answers for it.}, lead: {type: string, description: The person who answers for it.}, purpose: {type: string, description: What it does.}, level: {type: integer, minimum: 0, maximum: 3, description: 'What it may do alone: 0 nothing, 1 propose, 2 propose and test, 3 also merge what is safe.'}, paused: {$ref: '#/components/schemas/Record', description: Stopped with this record.}}}}}}
+    Asks:
+      type: array
+      items:
+        type: object
+        required: [record, kind, app, person, text]
+        properties:
+          record: {$ref: '#/components/schemas/Record', description: The ask.}
+          kind: {enum: [look, secret, run, go-on, retire, move], description: What is asked.}
+          app: {$ref: '#/components/schemas/Name', description: The app.}
+          team: {$ref: '#/components/schemas/Name', description: Its team.}
+          person: {$ref: '#/components/schemas/Person', description: 'Who asks, and so never the one who agrees.'}
+          text: {type: string, description: What stands on the page.}
+          environment: {$ref: '#/components/schemas/Environment', description: Where.}
+          minutes: {type: integer, description: 'Only with look: how long.'}
+          secret: {type: string, pattern: '^[a-z][a-z0-9-]*/[A-Z][A-Z0-9_]*$', description: 'Only with secret: component and name.'}
+          sealed: {$ref: '#/components/schemas/Digest', description: 'Only with secret: the digest of the sealed value.'}
+    RecordsSince: {type: array, maxItems: 500, items: {type: object, required: [record, ask, state, last], properties: {record: {$ref: '#/components/schemas/Record', description: Its number.}, last: {$ref: '#/components/schemas/Digest', description: The digest of its last entry.}}, description: A run record without its entries.}}
+    Letters:
+      type: array
+      items:
+        type: object
+        required: [record, app, component, name, sealed]
+        properties:
+          record: {$ref: '#/components/schemas/Record', description: The ask.}
+          app: {$ref: '#/components/schemas/Name', description: The app.}
+          component: {$ref: '#/components/schemas/Name', description: The component that reads it.}
+          name: {type: string, description: Its name.}
+          sealed: {type: string, description: The sealed value.}
+          permit: {type: object, description: 'In production: the signed permit, as a whole Sigstore bundle.'}

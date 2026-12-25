@@ -1,0 +1,72 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "checkout",
+  "purpose": "Takes payments, gives money back",
+  "buddy": "settlement",
+  "people": [
+    {
+      "name": "Sofia Marques",
+      "role": "approver",
+      "lead": true
+    },
+    {
+      "name": "Yuki Tanaka",
+      "role": "approver"
+    },
+    {
+      "name": "Leila Haddad",
+      "role": "engineer"
+    },
+    {
+      "name": "Owen Price",
+      "role": "engineer"
+    },
+    {
+      "name": "Ben Whitfield",
+      "role": "product"
+    }
+  ],
+  "budget": {
+    "used": 126,
+    "limit": 400
+  },
+  "apps": [
+    {
+      "name": "refunds",
+      "version": "v1.2.0",
+      "healthy": true,
+      "cost": 38,
+      "keepsPromise": true
+    },
+    {
+      "name": "payments",
+      "version": "v2.3.1",
+      "healthy": true,
+      "cost": 88,
+      "keepsPromise": true
+    }
+  ],
+  "waits": {
+    "list": []
+  },
+  "morning": {
+    "list": [
+      {
+        "kind": "put-aside",
+        "app": "refunds",
+        "what": "a message in refund-asked failed five times",
+        "message": "refunds-refund-asked-12"
+      },
+      {
+        "kind": "merged",
+        "app": "payments",
+        "what": "3 small updates",
+        "link": "https://github.com/pavedroads/payments/pull/88"
+      }
+    ]
+  },
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects",
+    "wiki": "https://github.com/pavedroads/checkout/wiki"
+  }
+}

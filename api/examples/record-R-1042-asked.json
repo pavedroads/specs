@@ -1,0 +1,42 @@
+{
+  "apiVersion": "pavedroads.dev/v1",
+  "kind": "RunRecord",
+  "record": "R-1042",
+  "ask": "create",
+  "app": "refunds",
+  "team": "checkout",
+  "state": "open",
+  "asked": {
+    "person": "leila-haddad",
+    "at": "2027-03-04T09:00:00Z"
+  },
+  "wrote": [],
+  "read": [],
+  "agreed": [],
+  "address": "http://refunds.development.pavedroads.localhost:7080",
+  "page": "http://portal.pavedroads.localhost:7080/records/R-1042",
+  "waitsFor": "the repository",
+  "since": "2027-03-04T09:00:00Z",
+  "usually": "10 minutes",
+  "entries": [
+    {
+      "n": 1,
+      "at": "2027-03-04T09:00:00Z",
+      "who": "leila-haddad",
+      "what": "asked",
+      "data": {
+        "name": "refunds",
+        "team": "checkout",
+        "type": "api",
+        "language": "node",
+        "purpose": "Gives a customer their money back",
+        "tier": "critical",
+        "data": "confidential",
+        "path": "start-an-app 3",
+        "with": "pave"
+      },
+      "before": null,
+      "digest": "sha256:51433dae58bf28f5bb413169014bac935aa8e43b99399be53f409d09d84237e5"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "images": [
+    {
+      "name": "java-25",
+      "purpose": "Runs a program written in Java 25",
+      "use": "base",
+      "ends": "2027-09",
+      "guess": true,
+      "next": "java-25-debian-14",
+      "on": [
+        {
+          "app": "ledger",
+          "team": "settlement"
+        },
+        {
+          "app": "payouts",
+          "team": "settlement"
+        }
+      ]
+    },
+    {
+      "name": "java-25-debian-14",
+      "purpose": "The same Java on the next Debian",
+      "use": "base",
+      "ends": "2029-09",
+      "guess": true,
+      "on": [
+        {
+          "app": "payments",
+          "team": "checkout"
+        }
+      ]
+    },
+    {
+      "name": "node-26",
+      "purpose": "Runs a program written for Node 26",
+      "use": "base",
+      "ends": "2029-04",
+      "on": [
+        {
+          "app": "refunds",
+          "team": "checkout"
+        },
+        {
+          "app": "merchant-app",
+          "team": "merchants"
+        }
+      ]
+    },
+    {
+      "name": "debian-13",
+      "purpose": "For type custom, when a program needs a shell or Debian's packages",
+      "use": "base",
+      "ends": "2028-08",
+      "on": []
+    },
+    {
+      "name": "postgres-18",
+      "purpose": "The database behind the word database",
+      "use": "as-is",
+      "ends": "2030-11",
+      "on": []
+    },
+    {
+      "name": "nats",
+      "purpose": "The server behind the word topic",
+      "use": "as-is",
+      "ends": "2028-06",
+      "guess": true,
+      "on": []
+    },
+    {
+      "name": "syft",
+      "purpose": "Lists the parts of an image",
+      "use": "tool",
+      "ends": "2028-06",
+      "guess": true,
+      "on": []
+    }
+  ],
+  "turnedDown": [
+    {
+      "name": "Python",
+      "why": "One had old open flaws, and our scanner can't read the other",
+      "instead": "type custom on debian-13",
+      "lookAgain": "in January 2028"
+    },
+    {
+      "name": "Go",
+      "why": "Ten other images of the same maker stand on the same layers, and would pass for it",
+      "instead": "type custom on debian-13",
+      "lookAgain": "in January 2028"
+    }
+  ],
+  "wish": "https://github.com/pavedroads/images/issues/new/choose"
+}

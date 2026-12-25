@@ -34,6 +34,8 @@ refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
 | [`words.js`](words.js) | words that programs share: addresses, repositories, roles, environments, labels, states |
 | [`check/`](check) | the program. It reads one repository or all of them, and says for each mistake the line, what is wrong and what to write instead |
 | [`evidence/`](evidence) | the statements that we sign (copy, ready and the four kinds of permit), and the reasons why one does not count |
+| [`api/`](api) | [what people and programs can ask of Pave](api/pave-v1.yaml), in the form [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), with an example for each answer and each no |
+| [`stand-in/`](stand-in) | a program that plays Pave from these examples |
 | [`company/`](company) | a complete example company, one folder for each repository |
 | [`types/`](types) | types for editors, made from the code with `npm run types` |
 
@@ -55,6 +57,22 @@ checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that t
 Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. No answer repeats a value that may be a secret.
 
 `npx pavedroads-check . --main github` compares one repository with all others as they are on `main`.
+
+## Try something against Pave, without Pave
+
+```
+npm run stand-in
+curl -H 'Authorization: Bearer leila-haddad' http://127.0.0.1:7091/v1/apps/refunds
+```
+
+The stand-in answers from the examples of the description and nothing else. Your pass is a name from the example company, or a token that nobody checks here. It knows roles, asks for the second factor once more, does one key once, and lets a new app become ready while you look. `Prefer: code=422` or `Prefer: example=still-called` asks for one answer. In a test:
+
+```js
+import { standIn } from '@pavedroads/specs/stand-in'
+
+const pave = await standIn()                  // pave.address, pave.asked, pave.close()
+pave.prefer = { release: 'a-serious-flaw' }   // this call, this answer, until you take it away
+```
 
 ## Change something here
 

@@ -1,0 +1,36 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "merchants",
+  "purpose": "Looks after the businesses we serve",
+  "buddy": "checkout",
+  "people": [
+    {
+      "name": "Ines Carvalho",
+      "role": "approver",
+      "lead": true
+    }
+  ],
+  "budget": {
+    "used": 76,
+    "limit": 200
+  },
+  "apps": [
+    {
+      "name": "merchant-app",
+      "version": "v3.1.0",
+      "healthy": true,
+      "cost": 76,
+      "keepsPromise": false
+    }
+  ],
+  "waits": {
+    "no": "Only Merchants sees what waits for its yes"
+  },
+  "morning": {
+    "no": "Only Merchants sees its morning list"
+  },
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects",
+    "wiki": "https://github.com/pavedroads/merchants/wiki"
+  }
+}

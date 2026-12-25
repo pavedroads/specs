@@ -1,0 +1,40 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "platform",
+  "purpose": "Builds the paths, and keeps them open",
+  "buddy": "security",
+  "people": [
+    {
+      "name": "Tom Okafor",
+      "role": "platform",
+      "lead": true
+    },
+    {
+      "name": "Elin Berg",
+      "role": "platform"
+    },
+    {
+      "name": "Mateo Ruiz",
+      "role": "platform"
+    },
+    {
+      "name": "Priya Nair",
+      "role": "product"
+    }
+  ],
+  "budget": {
+    "used": 1180,
+    "limit": 1500
+  },
+  "apps": [],
+  "waits": {
+    "list": []
+  },
+  "morning": {
+    "list": []
+  },
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects",
+    "wiki": "https://github.com/pavedroads/platform/wiki"
+  }
+}

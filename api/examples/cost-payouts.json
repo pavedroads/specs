@@ -1,0 +1,91 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "bill": {
+    "total": 172,
+    "estimated": true,
+    "lines": [
+      {
+        "what": "running",
+        "pounds": 120
+      },
+      {
+        "what": "database",
+        "pounds": 28
+      },
+      {
+        "what": "files",
+        "pounds": 18
+      },
+      {
+        "what": "shared",
+        "pounds": 6
+      }
+    ]
+  },
+  "places": [
+    {
+      "environment": "production",
+      "pounds": 131
+    },
+    {
+      "environment": "staging",
+      "pounds": 22
+    },
+    {
+      "environment": "development",
+      "pounds": 19
+    }
+  ],
+  "parts": [
+    {
+      "name": "api",
+      "what": "2 copies, small",
+      "pounds": 46
+    },
+    {
+      "name": "desk",
+      "what": "2 copies, small, only for Settlement",
+      "pounds": 46
+    },
+    {
+      "name": "payout-file",
+      "what": "Monday to Friday at 02:30",
+      "pounds": 28
+    },
+    {
+      "name": "db",
+      "what": "small, kept for 5 years",
+      "pounds": 28
+    },
+    {
+      "name": "files",
+      "what": "kept for 5 years",
+      "pounds": 18
+    }
+  ],
+  "months": [
+    {
+      "month": "2027-08",
+      "pounds": 170
+    },
+    {
+      "month": "2027-07",
+      "pounds": 166
+    },
+    {
+      "month": "2027-06",
+      "pounds": 166
+    }
+  ],
+  "partners": [
+    {
+      "name": "partner/bank",
+      "pounds": 40
+    }
+  ],
+  "budget": {
+    "team": "settlement",
+    "limit": 400,
+    "used": 392
+  }
+}

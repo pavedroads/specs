@@ -1,0 +1,375 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "ledger",
+  "team": "settlement",
+  "tier": "critical",
+  "purpose": "Knows whose money is whose",
+  "runs": {
+    "places": [
+      {
+        "environment": "production",
+        "version": "v1.6.0",
+        "healthy": true
+      },
+      {
+        "environment": "staging",
+        "version": "v1.6.0",
+        "healthy": true
+      },
+      {
+        "environment": "development",
+        "version": "v1.6.0",
+        "healthy": true
+      }
+    ]
+  },
+  "promise": {
+    "days": 30,
+    "goals": [
+      {
+        "what": "answered",
+        "goal": 99.9,
+        "is": 99.998,
+        "used": 96,
+        "allowed": 4752
+      },
+      {
+        "what": "slowest",
+        "goal": 250,
+        "is": 118
+      }
+    ]
+  },
+  "calls": {
+    "perMinute": 110,
+    "answered": 158400,
+    "failed": 3,
+    "points": [
+      {
+        "at": "2027-09-13T08:30:00.000Z",
+        "perMinute": 122,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T09:00:00.000Z",
+        "perMinute": 143,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T09:30:00.000Z",
+        "perMinute": 145,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T10:00:00.000Z",
+        "perMinute": 178,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T10:30:00.000Z",
+        "perMinute": 186,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T11:00:00.000Z",
+        "perMinute": 197,
+        "failed": 1
+      },
+      {
+        "at": "2027-09-13T11:30:00.000Z",
+        "perMinute": 222,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T12:00:00.000Z",
+        "perMinute": 213,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T12:30:00.000Z",
+        "perMinute": 226,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T13:00:00.000Z",
+        "perMinute": 224,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T13:30:00.000Z",
+        "perMinute": 205,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T14:00:00.000Z",
+        "perMinute": 211,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T14:30:00.000Z",
+        "perMinute": 183,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T15:00:00.000Z",
+        "perMinute": 169,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T15:30:00.000Z",
+        "perMinute": 161,
+        "failed": 1
+      },
+      {
+        "at": "2027-09-13T16:00:00.000Z",
+        "perMinute": 128,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T16:30:00.000Z",
+        "perMinute": 127,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T17:00:00.000Z",
+        "perMinute": 108,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T17:30:00.000Z",
+        "perMinute": 90,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T18:00:00.000Z",
+        "perMinute": 96,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T18:30:00.000Z",
+        "perMinute": 73,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T19:00:00.000Z",
+        "perMinute": 75,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T19:30:00.000Z",
+        "perMinute": 75,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T20:00:00.000Z",
+        "perMinute": 59,
+        "failed": 1
+      },
+      {
+        "at": "2027-09-13T20:30:00.000Z",
+        "perMinute": 73,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T21:00:00.000Z",
+        "perMinute": 62,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T21:30:00.000Z",
+        "perMinute": 60,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T22:00:00.000Z",
+        "perMinute": 71,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T22:30:00.000Z",
+        "perMinute": 54,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T23:00:00.000Z",
+        "perMinute": 67,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T23:30:00.000Z",
+        "perMinute": 65,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T00:00:00.000Z",
+        "perMinute": 55,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T00:30:00.000Z",
+        "perMinute": 71,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T01:00:00.000Z",
+        "perMinute": 57,
+        "failed": 1
+      },
+      {
+        "at": "2027-09-14T01:30:00.000Z",
+        "perMinute": 62,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T02:00:00.000Z",
+        "perMinute": 69,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T02:30:00.000Z",
+        "perMinute": 54,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T03:00:00.000Z",
+        "perMinute": 70,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T03:30:00.000Z",
+        "perMinute": 63,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T04:00:00.000Z",
+        "perMinute": 59,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T04:30:00.000Z",
+        "perMinute": 74,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T05:00:00.000Z",
+        "perMinute": 60,
+        "failed": 1
+      },
+      {
+        "at": "2027-09-14T05:30:00.000Z",
+        "perMinute": 72,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T06:00:00.000Z",
+        "perMinute": 78,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T06:30:00.000Z",
+        "perMinute": 71,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T07:00:00.000Z",
+        "perMinute": 95,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T07:30:00.000Z",
+        "perMinute": 92,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T08:00:00.000Z",
+        "perMinute": 110,
+        "failed": 0
+      }
+    ]
+  },
+  "parts": [
+    {
+      "name": "api",
+      "type": "api",
+      "copies": 3,
+      "size": "large",
+      "healthy": true,
+      "cost": 162,
+      "goals": [
+        {
+          "what": "answered",
+          "goal": 99.9,
+          "is": 99.998,
+          "used": 96,
+          "allowed": 4752
+        },
+        {
+          "what": "slowest",
+          "goal": 250,
+          "is": 118
+        }
+      ]
+    },
+    {
+      "name": "daily-check",
+      "type": "job",
+      "size": "small",
+      "healthy": true,
+      "cost": 3,
+      "goals": [
+        {
+          "what": "finished",
+          "goal": 1800000,
+          "is": 660000
+        }
+      ]
+    },
+    {
+      "name": "db",
+      "type": "database",
+      "size": "medium",
+      "healthy": true,
+      "cost": 49
+    }
+  ],
+  "cost": {
+    "total": 220,
+    "estimated": true,
+    "lines": [
+      {
+        "what": "running",
+        "pounds": 165
+      },
+      {
+        "what": "database",
+        "pounds": 49
+      },
+      {
+        "what": "shared",
+        "pounds": 6
+      }
+    ]
+  },
+  "lastChange": {
+    "version": "v1.6.0",
+    "at": "2027-08-24T09:30:00Z",
+    "record": "R-1069",
+    "asked": "Ravi Shah",
+    "agreed": "Marta Nowak"
+  },
+  "porthos": {
+    "ready": true,
+    "looked": "2027-09-14T05:00:00Z",
+    "open": 0
+  },
+  "partners": [],
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects?query=settlement",
+    "wiki": "https://github.com/pavedroads/settlement/wiki",
+    "runbook": "https://github.com/pavedroads/ledger/blob/main/docs/runbook.md",
+    "code": "https://github.com/pavedroads/ledger"
+  },
+  "logs": {
+    "no": "Logs of ledger are for Settlement and who is on call"
+  }
+}
