@@ -1,0 +1,15 @@
+export type Files = Record<string, any>;
+/** @typedef {Record<string, any>} Files  each schema and each description by its path, such as contracts/app-file/v1/app.schema.json */
+/** Every schema and the API below a folder. @param {string} root @returns {Files} */
+export declare function contractsIn(root: string): Files;
+/** What the change takes away, in sentences. Nothing: it is a small change. @param {Files} before @param {Files} after @returns {string[]} */
+export declare function takenAway(before: Files, after: Files): string[];
+export type Whole = {
+    doc: any;
+    all: Files;
+    file: string;
+};
+export type Part = Whole & {
+    node: any;
+};
+export type Say = (place: string, what: string) => void;
