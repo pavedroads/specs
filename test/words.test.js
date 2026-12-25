@@ -74,7 +74,7 @@ describe('repositories', () => {
   })
   test('no app is called like something of ours, with or without the team in front: pave and clusters are images in our store too', () => {
     assert.deepEqual(words.ourThings.filter(name => /^(platform|security)-/.test(name)), [])
-    for (const name of ['pave', 'platform-pave', 'clusters', 'porthos', 'security-scanning-results', 'images', 'org']) assert.equal(isTakenForApps(name), true, name)
+    for (const name of ['pave', 'platform-pave', 'clusters', 'porthos', 'scanning', 'security-scanning-results', 'images', 'org']) assert.equal(isTakenForApps(name), true, name)
   })
   test('who signed: the shared build, under the name that its repository had when that version came out', () => {
     assert.deepEqual(['v1.0.0', 'v1.0.1', 'v1.1.0', 'v1.1.12', 'v1.2.0', 'v1.10.0', 'v2.0.0'].map(buildHome), ['workflows', 'workflows', 'workflows', 'workflows', 'platform-workflows', 'platform-workflows', 'platform-workflows'])

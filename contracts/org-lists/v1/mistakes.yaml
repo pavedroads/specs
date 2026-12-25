@@ -67,8 +67,8 @@
   to: "specs: platform\nproduct-job-statements: {team: settlement, retired: 2027-03-01}"
 - what: "fine: what strangers must not read"
   file: org/repositories.yaml
-  from: "porthos-results: security"
-  to: "porthos-results: {team: security, visibility: private}"
+  from: "scanning-results: security"
+  to: "scanning-results: {team: security, visibility: private}"
 - what: A private app
   file: org/repositories.yaml
   from: "product-api-refunds: checkout"
