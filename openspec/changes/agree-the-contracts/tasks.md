@@ -1,5 +1,7 @@
 # Tasks
 
+A task gets its tick when its whole test has passed. Each open one says what is missing, and often what was seen already.
+
 ## 1. First what nobody has tried, and what the others wait for
 
 - [ ] 1.1 Let two readers who wrote none of it play the scenarios of all twelve contracts. See that each of their findings is repaired here, or answered with a reason.
