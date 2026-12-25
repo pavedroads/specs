@@ -873,7 +873,7 @@ paths:
       x-command: pave agent list
       x-who: [person]
       responses:
-        '200': {description: The agents, content: {application/json: {schema: {$ref: '#/components/schemas/Agents'}, examples: {all: {value: {agents: [{name: upkeep, team: platform, lead: Elin Berg, purpose: Keeps dependencies and images current, level: 3}]}}}}}}
+        '200': {description: The agents, content: {application/json: {schema: {$ref: '#/components/schemas/Agents'}, examples: {all: {value: {agents: [{name: upkeep, team: platform, lead: Elin Berg, purpose: Keeps dependencies and images current, level: 3, levels: {update-dependencies: {merchants: 2, checkout: 3, settlement: 2, platform: 3, security: 2}}, counts: true}]}}}}}}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
         '503': {$ref: '#/components/responses/OurTurn'}
@@ -882,14 +882,14 @@ paths:
     post:
       operationId: pauseAgent
       tags: [company]
-      summary: Stop an agent now. Anybody may.
+      summary: 'Stop one agent, or `all`, at its next step. One person is enough: from its team, from Security, or on call.'
       x-command: pave agent pause upkeep --reason "Too many pull requests"
-      x-who: [person]
+      x-who: [team, security, on-call]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {upkeep: {value: {reason: Too many pull requests}}}}}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Reason'}, examples: {upkeep: {value: {reason: Too many pull requests}}, all: {value: {reason: INC-231}}}}}}
       responses:
-        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['upkeep starts nothing new, and stops what it does']}}}}}}
-        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1120, page: 'http://portal.pavedroads.localhost:7080/records/R-1120', waitsFor: the end of its task, usually: 1 minute}}}}}}
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['upkeep takes no other step']}}, all: {x-when: {agent: all}, value: {would: ['no agent takes another step', 'apps, releases and Dependabot go on']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1120, page: 'http://portal.pavedroads.localhost:7080/records/R-1120', waitsFor: the end of its step, usually: 1 minute}}, all: {x-when: {agent: all}, value: {record: R-1122, page: 'http://portal.pavedroads.localhost:7080/records/R-1122', waitsFor: the end of their steps, usually: 1 minute}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
@@ -901,14 +901,14 @@ paths:
     post:
       operationId: resumeAgent
       tags: [company]
-      summary: Let an agent work again. Only the team that answers for it.
+      summary: 'Let one agent, or `all`, work again. Whoever may stop it can ask, and a second person agrees.'
       x-command: pave agent resume upkeep
-      x-who: [team]
+      x-who: [team, security, on-call]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
       requestBody: {required: false, content: {application/json: {schema: {$ref: '#/components/schemas/MaybeReason'}, examples: {upkeep: {value: {reason: Its limit is lower now}}}}}}
       responses:
-        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: [upkeep works again]}}}}}}
-        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1121, page: 'http://portal.pavedroads.localhost:7080/records/R-1121', waitsFor: its next task, usually: 1 minute}}}}}}
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {upkeep: {value: {would: ['a second person is asked', 'upkeep takes its next task after that yes']}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {upkeep: {value: {record: R-1121, page: 'http://approve.pavedroads.localhost:7080/requests/R-1121', waitsFor: a yes from a second person, usually: as long as the yes takes}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
@@ -1032,7 +1032,7 @@ components:
   parameters:
     App: {name: app, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the app, such as refunds.'}
     Team: {name: team, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the team, such as checkout.'}
-    Agent: {name: agent, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the agent, such as upkeep.'}
+    Agent: {name: agent, in: path, required: true, schema: {$ref: '#/components/schemas/Name'}, description: 'The name of the agent, such as upkeep, or all.'}
     Record: {name: record, in: path, required: true, schema: {$ref: '#/components/schemas/Record'}, description: 'The number of a run record, such as R-1077.'}
     Message: {name: message, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]*-[0-9]+$'}, description: 'A message that was put aside: the app and a number, such as ledger-41.'}
     Key: {name: Idempotency-Key, in: header, required: true, schema: {type: string, pattern: '^[A-Za-z0-9_.:-]{8,100}$'}, description: 'Made up by the caller, one for each ask. The same key and the same ask get the same answer, and nothing is done twice. Not needed with `?plan=yes`.'}
@@ -1524,7 +1524,29 @@ components:
         wish: {$ref: '#/components/schemas/Page', description: Where to wish for another one.}
     Logs: {type: object, required: [lines], properties: {lines: {type: array, maxItems: 1000, description: The oldest first., items: {type: object, required: [at, component, environment, text], properties: {at: {$ref: '#/components/schemas/Time', description: When.}, component: {type: string, description: Who wrote it.}, environment: {type: string, description: Where.}, text: {type: string, description: What.}}}}, hidden: {type: string, description: What was taken out.}}}
     Secrets: {type: object, required: [secrets], properties: {secrets: {type: array, description: Each name in app.yaml., items: {type: object, required: [component, name, places], properties: {component: {$ref: '#/components/schemas/Name', description: The component that reads it.}, name: {type: string, description: Its name.}, places: {type: object, additionalProperties: {$ref: '#/components/schemas/Time'}, description: 'Where it is set, and since when.'}}}}}}
-    Agents: {type: object, required: [agents], properties: {agents: {type: array, description: Every agent., items: {type: object, required: [name, team, purpose, level], properties: {name: {$ref: '#/components/schemas/Name', description: Its name.}, team: {$ref: '#/components/schemas/Name', description: The team that answers for it.}, lead: {type: string, description: The person who answers for it.}, purpose: {type: string, description: What it does.}, level: {type: integer, minimum: 0, maximum: 3, description: 'What it may do alone: 0 nothing, 1 propose, 2 propose and test, 3 also merge what is safe.'}, paused: {$ref: '#/components/schemas/Record', description: Stopped with this record.}}}}}}
+    Agents:
+      type: object
+      required: [agents]
+      properties:
+        agents:
+          type: array
+          description: Every agent.
+          items:
+            type: object
+            required: [name, team, purpose]
+            properties:
+              name: {$ref: '#/components/schemas/Name', description: Its name.}
+              team: {$ref: '#/components/schemas/Name', description: The team that answers for it.}
+              lead: {type: string, description: The person who answers for it.}
+              purpose: {type: string, description: What it does.}
+              level: {type: integer, minimum: 0, maximum: 3, description: 'The highest level it has, for any work in any team. `levels` says it exactly.'}
+              levels:
+                type: object
+                description: 'For each kind of work and each team, as on its card: what it may do alone.'
+                additionalProperties: {type: object, additionalProperties: {type: integer, minimum: 0, maximum: 3}}
+              counts: {type: boolean, description: 'false: its levels do not count yet, and `why` says why not.'}
+              why: {type: string, description: 'Only with `counts: false`: one sentence.'}
+              paused: {$ref: '#/components/schemas/Record', description: Stopped with this record.}
     Asks:
       type: array
       items:
