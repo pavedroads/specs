@@ -1076,7 +1076,9 @@ paths:
       x-who: [pave-approval]
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Paper'}, examples: {out: {value: {paper: header.what-was-signed.signature}}}}}}
       responses:
-        '202': {description: It is on its way, content: {application/json: {schema: {$ref: '#/components/schemas/PaperTaken'}, examples: {taken: {value: {paper: 5f0c2a9be1d44c7c8f1d2b3a4c5d6e7f}}}}}}
+        '202':
+          description: Pave has it. `state` says how far the sign-in is with it. The same paper once more is no second order, it only asks this again.
+          content: {application/json: {schema: {$ref: '#/components/schemas/PaperTaken'}, examples: {done: {value: {paper: 5f0c2a9be1d44c7c8f1d2b3a4c5d6e7f, state: done, at: '2026-12-25T05:41:07.000Z'}}, waits: {value: {paper: 5f0c2a9be1d44c7c8f1d2b3a4c5d6e7f, state: waits}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotAPerson'}
@@ -1718,7 +1720,15 @@ components:
         block: {$ref: '#/components/schemas/Record', description: The image that was stopped.}
     PageOfYes: {type: object, required: [page], properties: {page: {$ref: '#/components/schemas/Page', description: The page of the approval machine.}}}
     Stored: {type: object, required: [record], properties: {record: {$ref: '#/components/schemas/Record', description: The record.}, state: {enum: [open, done, refused, taken-back, failed, gone-back], description: How it stands now.}}}
-    PaperTaken: {type: object, required: [paper], properties: {paper: {type: string, description: 'The first 32 letters of the digest of the paper.'}}}
+    PaperTaken:
+      type: object
+      required: [paper]
+      properties:
+        paper: {type: string, description: 'The first 32 letters of the digest of the paper. For an order that Pave does itself, its own name for it.'}
+        state: {enum: [waits, done, nobody, refused], description: 'How far the sign-in is. `waits`: it is on its way, and Pave tries again until the time of the paper is over. `nobody`: the sign-in has no account with this name. `refused`: the paper is too old, or its signature is wrong.'}
+        at: {$ref: '#/components/schemas/Time', description: 'When it was done, or refused.'}
+        record: {$ref: '#/components/schemas/Record', description: 'The run record of an order that Pave does itself, such as a blocked image.'}
+        back: {$ref: '#/components/schemas/Record', description: 'After "that was not me": the run record of the way back to the version before.'}
     Heartbeat:
       type: object
       required: [api, steps, github, releases, clock, database]
