@@ -1,4 +1,15 @@
-// The word we think was meant: by its meaning first, then by its spelling. No guess is better than a wrong one.
+// The words that an answer may repeat, and the word we think was meant: by its meaning first, then by its spelling. No guess is better than a wrong one.
+import { privateIn } from './private.js'
+
+/** A word as a person writes one: Refund Service, 45 minutes or *.bank.example:443, CARD_PROCESSOR_KEY or SEC-04. */
+const looksLikeWords = /^(?:[A-Za-z]{1,20}(?:[ _-][A-Za-z]{1,20})*|(?:\*\.)?[a-z0-9]{1,20}(?:[ ._/-][a-z0-9]{1,20})*(?:%|:\d{1,5})?|[A-Z][A-Z0-9_-]*)$/
+/** What an answer may repeat. Answers stand in public logs, and everything that does not look like a word may be a secret. @param {unknown} value */
+export const shown = value => {
+  const word = ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : ''
+  return word.length <= 41 && looksLikeWords.test(word) && !privateIn(word) ? word : 'this value'
+}
+/** Fills a sentence with words from a file: tell`${used} is not in this app.` @param {TemplateStringsArray} parts @param {unknown[]} values */
+export const tell = (parts, ...values) => parts.map((part, i) => part + (i < values.length ? shown(values[i]) : '')).join('')
 
 /** @param {string} word */
 const plain = word => word.toLowerCase().replace(/[-_ ]/g, '')

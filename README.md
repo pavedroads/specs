@@ -41,7 +41,7 @@ refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
 
 ## Use it in a program
 
-There are no versions here: `main` is the truth, and you name the commit.
+There are no versions here: `main` is the truth, and you name a commit of `main`. A commit of a pull request, or of somebody's copy of this repository, installs just as well, and nobody has read it.
 
 ```
 npm install --save-exact "github:pavedroads/specs#<commit>"
@@ -54,7 +54,7 @@ checkFile('refunds/app.yaml', text)         // one file by itself
 checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that the change adds
 ```
 
-Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. No answer repeats a value that may be a secret.
+Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret.
 
 `./node_modules/.bin/pavedroads-check . --main github` compares one repository with all others as they are on `main`. Type the whole path, and not `npx`: in a folder without our package, `npx` fetches and runs whatever somebody has published on npm under that name.
 

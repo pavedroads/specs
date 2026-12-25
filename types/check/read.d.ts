@@ -5,15 +5,20 @@ export type Place = (string | number)[];
 export type Remark = {
     line: number;
     message: string;
+    place?: string;
     about?: string;
     follows?: string;
 };
+/** Stands in place of the text when somebody put a link where a file belongs. */
+export declare const link = "\0link";
 /** One file: its values as text, the line of each, and what was wrong with the reading itself. */
 export declare class Doc {
     #private;
     file: string;
     text: string;
     whenEmpty: Data | undefined;
+    /** Everybody looks for .yaml only. */
+    wrongEnding: boolean;
     /** @type {any} */
     data: any;
     /** @type {Remark[]} */

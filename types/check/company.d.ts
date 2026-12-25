@@ -9,7 +9,7 @@ export type Known = Doc & {
     home: boolean;
     broken: boolean;
 };
-/** What kind of file stands at a place, and the name it gives. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
+/** What kind of file stands at a place, and the name it gives. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
 export declare function kindOfPlace(file: string): {
     kind: Kind | List;
     name: string;

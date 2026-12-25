@@ -25,10 +25,11 @@
       "data": {
         "says": "4 in 100 calls failed since 02:36",
         "alarm": "calls-fail",
-        "version": "v1.2.0"
+        "version": "v1.2.0",
+        "reason": "4 in 100 calls failed since 02:36"
       },
       "before": null,
-      "digest": "sha256:070da2327c43e7e1bac78569c77e84fdcd7263952050c529dc38bfd1e9b065da"
+      "digest": "sha256:cf796884baa56ac8549b69600cc734d3a66cb6177ecc353ebe86868b0eaee46b"
     },
     {
       "n": 2,
@@ -39,8 +40,8 @@
         "says": "Chloe Dubois, on call",
         "person": "chloe-dubois"
       },
-      "before": "sha256:070da2327c43e7e1bac78569c77e84fdcd7263952050c529dc38bfd1e9b065da",
-      "digest": "sha256:e003e362071a516c61cfa6499f9efb0a4bde7df01b08e15a3aac53ad8fec91db"
+      "before": "sha256:cf796884baa56ac8549b69600cc734d3a66cb6177ecc353ebe86868b0eaee46b",
+      "digest": "sha256:25be643b3a8497e5e8c44d5c4452b5196e515cae58bc2ac4fa4ba5e8ffa3061a"
     },
     {
       "n": 3,
@@ -51,8 +52,8 @@
         "says": "refunds from v1.2.0 back to v1.1.0",
         "record": "R-1093"
       },
-      "before": "sha256:e003e362071a516c61cfa6499f9efb0a4bde7df01b08e15a3aac53ad8fec91db",
-      "digest": "sha256:b5dcc96c06731f53c77d59e81e7097431604822f639b7cd375757a0b5caf024e"
+      "before": "sha256:25be643b3a8497e5e8c44d5c4452b5196e515cae58bc2ac4fa4ba5e8ffa3061a",
+      "digest": "sha256:d7dcf037eba9798e3493e062727437c8c9b1eb5b3b27221d5c26719eaef1cffc"
     },
     {
       "n": 4,
@@ -62,8 +63,8 @@
       "data": {
         "says": "no call failed for 18 minutes"
       },
-      "before": "sha256:b5dcc96c06731f53c77d59e81e7097431604822f639b7cd375757a0b5caf024e",
-      "digest": "sha256:52c1feb846d2d1cd84c170a2811fbe130aa995cae7483641e29b2c473fb04c1f"
+      "before": "sha256:d7dcf037eba9798e3493e062727437c8c9b1eb5b3b27221d5c26719eaef1cffc",
+      "digest": "sha256:560842742bf7bd76da4b6463cf854bf007aabe554eea7aee52e20d1d2b19a6f0"
     }
   ]
 }

@@ -498,7 +498,7 @@
     },
     "uses": {
       "type": "array",
-      "description": "What this component uses of its own app: databases, topics and files.",
+      "description": "What this component uses of its own app: databases, topics, files, and other components that answer.",
       "otherWords": [
         "needs",
         "dependson",

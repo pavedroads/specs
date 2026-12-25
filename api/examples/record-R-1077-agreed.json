@@ -62,10 +62,17 @@
         "pull-requests": [
           "refunds 57"
         ],
-        "with": "pave"
+        "with": "pave",
+        "reason": "Customers can ask for a refund for 120 days instead of 90",
+        "wrote": [
+          "leila-haddad"
+        ],
+        "read": [
+          "sofia-marques"
+        ]
       },
       "before": null,
-      "digest": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5"
+      "digest": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0"
     },
     {
       "n": 2,
@@ -136,8 +143,8 @@
           "ready": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
         }
       },
-      "before": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5",
-      "digest": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c"
+      "before": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0",
+      "digest": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f"
     },
     {
       "n": 3,
@@ -151,8 +158,8 @@
           "permit": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
         }
       },
-      "before": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c",
-      "digest": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15"
+      "before": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f",
+      "digest": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b"
     },
     {
       "n": 4,
@@ -163,8 +170,8 @@
         "says": "10 of 100 calls",
         "share": 10
       },
-      "before": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15",
-      "digest": "sha256:94c473470e5c4cc5cd0f68f06463ec2622103fc3a9b0a70f0096d0d8185e4c48"
+      "before": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b",
+      "digest": "sha256:8c3fbfb20b301be0ab6cc1cb8be2b8dbd71b51d09341c32016ba88f23f6f7a32"
     }
   ]
 }

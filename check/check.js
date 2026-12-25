@@ -1,7 +1,9 @@
 // The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
 import { contractOf } from './pages.js'
-import { checkApp, checkBothSides, checkStandIn, has, mapOf, under } from './app.js'
+import { checkApp, checkBothSides, checkStandIn } from './app.js'
 import { Company, checkBegin, kindOfPlace, kindsIn } from './company.js'
+import { tell } from './hints.js'
+import { has, mapOf, under } from './maps.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
 import { checkSchema } from './schema.js'
@@ -10,7 +12,7 @@ import { kinds } from '../words.js'
 /** @typedef {import('./company.js').Files} Files */
 /** @typedef {import('./company.js').Known} Known */
 /** @typedef {{ file: string, line: number, message: string, about?: string, page?: string }} Remark  about: what the word means that we think was meant */
-/** @typedef {Remark & { follows?: string }} Said */
+/** @typedef {Remark & { follows?: string, place?: string }} Said */
 /** @typedef {{ ok: boolean, files: number, problems: Remark[], notes: Remark[] }} Answer */
 /** @typedef {{ today?: string }} Options  today, like 2027-03-31. Without it: the clock of this computer. */
 
@@ -22,11 +24,11 @@ const schemaOf = /** @type {Record<string, string>} */ ({
 function checkOne(doc, company, today) {
   const { kind } = doc
   if (doc.broken) return
-  if (!kind) return doc.say(['kind'], `kind: ${String(doc.data?.kind)} does not exist. Use ${Object.keys(kinds).join(', ')}.`)
-  if (kind in kinds) checkBegin(doc, kind)
+  if (!kind) return doc.say(['kind'], tell`kind: ${doc.data?.kind} does not exist.` + ` Use ${Object.keys(kinds).join(', ')}.`)
+  if (Object.hasOwn(kinds, kind)) checkBegin(doc, kind)
   checkSchema(doc, schemaOf[kind] ?? kind)
-  if (doc.home && kind in kinds && kind !== 'Cell' && kind !== 'Request' && typeof doc.data.name === 'string' && doc.data.name !== doc.name) {
-    doc.say(['name'], `name: this file belongs to ${doc.name}. Write ${doc.name}.`)
+  if (doc.home && Object.hasOwn(kinds, kind) && kind !== 'Cell' && kind !== 'Request' && typeof doc.data.name === 'string' && doc.data.name !== doc.name) {
+    doc.say(['name'], tell`name: this file belongs to ${doc.name}. Write ${doc.name}.`)
   }
   if (kind === 'App') checkApp(doc, company)
   else if (kind === 'Team') checkTeam(doc, company)
@@ -42,6 +44,8 @@ function checkOne(doc, company, today) {
   else if (kind !== 'Request') checkList(doc, company, today)
 }
 
+/** So begins a note about a trouble that stood there already. */
+export const wrongBefore = 'This was wrong before, so it holds nothing up: '
 const now = () => new Date().toISOString().slice(0, 10)
 
 /** Everything that was said about the files, in the order of their lines. @param {Company} company @param {'problems' | 'notes'} which @returns {Said[]} */
@@ -53,7 +57,7 @@ const said = (company, which) => company.docs.flatMap(doc => [...doc[which]].sor
  */
 const causesOnly = (list, problems = list) => list.filter(({ follows }) => !follows || !problems.some(other => other.file === follows && !other.follows))
 /** @param {Said[]} list @returns {Remark[]} */
-const plain = list => list.map(({ follows, ...remark }) => remark)
+const plain = list => list.map(({ follows, place, ...remark }) => remark)
 
 /** @param {Files} files @param {string} today @param {Iterable<any>} [sees] kinds of file that count as seen, although there is none yet */
 function companyOf(files, today, sees) {
@@ -89,18 +93,29 @@ export function checkChange(before, after, { today = now() } = {}) {
   // Both are asked with the same eyes. Else the first app of the company would bring to light old troubles of others, and pay for them.
   // And whoever takes away the last partner would hear nothing, because nobody could say any more which partners there are.
   const kinds = new Set([...kindsIn(before), ...kindsIn(after)]), fresh = companyOf(after, today, kinds), old = companyOf(before, today, kinds)
-  const known = new Set(said(old, 'problems').map(same)), waiting = new Set(said(old, 'notes').map(same))
-  const all = said(fresh, 'problems'), added = all.filter(problem => !known.has(same(problem)))
-  const problems = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
-  const notes = [
-    ...causesOnly(said(fresh, 'notes').filter(note => !waiting.has(same(note))), added),
-    ...causesOnly(all.filter(problem => known.has(same(problem)))).map(problem => ({ ...problem, message: `This was wrong before, so it holds nothing up: ${problem.message}` })),
+  const problems = said(fresh, 'problems'), known = standing(said(old, 'problems'), problems), added = problems.filter(problem => !known.has(problem))
+  const notes = said(fresh, 'notes'), waiting = standing(said(old, 'notes'), notes)
+  const refused = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
+  const told = [
+    ...causesOnly(notes.filter(note => !waiting.has(note)), added),
+    ...causesOnly(problems.filter(problem => known.has(problem))).map(problem => ({ ...problem, message: `${wrongBefore}${problem.message}` })),
     ...lost(before, after)
   ]
-  return { ok: problems.length === 0, files: fresh.docs.length, problems, notes: plain(notes) }
+  return { ok: refused.length === 0, files: fresh.docs.length, problems: refused, notes: plain(told) }
 }
-/** The same trouble, whatever its line is now. @param {Remark} remark */
-const same = ({ file, message }) => `${file}: ${message}`
+
+/**
+ * What stood there before, whatever its line is now. The same words count only as often as they stood there, first at their own place:
+ * one old password among the settings makes no room for a second one. @param {Said[]} old @param {Said[]} fresh @returns {Set<Said>}
+ */
+function standing(old, fresh) {
+  const left = [...old], found = /** @type {Set<Said>} */ (new Set())
+  for (const place of [true, false]) for (const remark of fresh) {
+    const i = found.has(remark) ? -1 : left.findIndex(one => one.file === remark.file && one.message === remark.message && (!place || one.place === remark.place))
+    if (i >= 0) { left.splice(i, 1); found.add(remark) }
+  }
+  return found
+}
 
 /** Apps that stood in both, before and after. @param {Files} before @param {Files} after @returns {[string, Known, Known][]} */
 function appsInBoth(before, after) {
@@ -117,7 +132,7 @@ function forGood(before, after) {
   return appsInBoth(before, after).flatMap(([, old, fresh]) => ['components', 'resources'].flatMap(part => Object.entries(old.data[part] ?? {}).flatMap(([name, thing]) => {
     const now = under(fresh.data[part], name), was = /** @type {any} */ (thing)?.type
     if (!now || typeof now.type !== 'string' || typeof was !== 'string' || now.type === was) return []
-    const message = `${name} was a ${was}. A type is for good. Add a new ${part === 'components' ? 'component' : 'resource'}, then take this one out.`
+    const message = tell`${name} was a ${was}. A type is for good. Add a new ${part === 'components' ? 'component' : 'resource'}, then take this one out.`
     return [{ file: fresh.file, line: fresh.line([part, name, 'type']), message, page: contractOf('App') }]
   })))
 }
@@ -136,5 +151,5 @@ function withoutRetired(before, after) {
 /** What would be gone with everything in it. Pave stops there, shows it, and an approver has to agree. @param {Files} before @param {Files} after @returns {Remark[]} */
 function lost(before, after) {
   return appsInBoth(before, after).flatMap(([, old, fresh]) => Object.keys(mapOf(old.data.resources)).filter(name => !has(fresh.data.resources, name))
-    .map(name => ({ file: fresh.file, line: fresh.line(['resources']), message: `${name} goes, with everything in it`, page: contractOf('App') })))
+    .map(name => ({ file: fresh.file, line: fresh.line(['resources']), message: tell`${name} goes, with everything in it`, page: contractOf('App') })))
 }

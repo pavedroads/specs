@@ -21,14 +21,14 @@ for (const [what, text, line, message] of /** @type {[string, string, number, st
   ['a key that stands there twice', 'a: 1\nb: 2\na: 3\n', 3, 'a stands there twice.'],
   ['a link inside the file', 'a: &x {b: 1}\nc: *x\n', 1, 'Links inside a file (& and *) can hide something. Write the value out.'],
   ['two files in one', 'a: 1\n---\nb: 2\n', 2, 'One file says one thing. Take out the line --- and all that follows.'],
-  ['a value that wants to be something else', 'a: !!binary aGk=\n', 1, 'tag:yaml.org,2002:binary is not a value. Write it as plain text.'],
+  ['a value that wants to be something else', 'a: !!binary aGk=\n', 1, 'A word that begins with ! means something else here. Put the value in quotes.'],
   ['an empty file', '# nothing here\n', 1, 'This file is empty.'],
   ['only one word', 'hello\n', 1, cannot],
   ['a file over 256 KB', `a: ${'x'.repeat(256 * 1024)}\n`, 1, 'This file is larger than 256 KB, and we read none of that size.']
 ])) test(`refused: ${what}`, () => {
   const { problems } = read(text)
   assert.ok(problems.length, 'it says something')
-  assert.deepEqual({ ...problems[0] }, { line, message })
+  assert.deepEqual([problems[0].line, problems[0].message], [line, message])
 })
 test('a word like __proto__ is a word like any other', () => {
   const { data } = read('__proto__: {admin: true}\n')

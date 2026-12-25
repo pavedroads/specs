@@ -175,6 +175,15 @@ describe('a pull request is refused only for a problem that it adds', () => {
     const answer = checkChange(old, withChange(old, M, 'calls: [payments, refunds, payouts, partner', 'calls: [payments, refunds, payouts, ledger, partner'), { today })
     assert.deepEqual(linesOf(answer.problems), ["line 12: ledger is not open to merchant-app. Ask settlement to add 'merchant-app: [...]' under openTo in ledger/app.yaml."])
   })
+  test('an old password among the settings makes no room for a second one', () => {
+    const setting = '    settings: {REFUND_WINDOW_DAYS: 120', secrets = '    secrets: [CARD_PROCESSOR_KEY]\n', main = withChange(company, R, setting, `${setting}, MAIL_PASSWORD: x`), says = 'MAIL_PASSWORD looks like a secret. Write only its name, under secrets, and give the value to pave secret set.'
+    const second = checkChange(main, withChange(main, R, secrets, `${secrets}    settings: {MAIL_PASSWORD: y}\n`), { today })
+    assert.deepEqual([linesOf(second.problems), linesOf(second.notes)], [[`line 23: ${says}`], [`line 16: This was wrong before, so it holds nothing up: ${says}`]])
+    const moved = checkChange(main, withChange(withChange(main, R, ', MAIL_PASSWORD: x', ''), R, secrets, `${secrets}    settings: {MAIL_PASSWORD: x}\n`), { today })
+    assert.deepEqual([moved.problems, moved.notes.length], [[], 1], 'the old one at another place is still the old one')
+    const above = checkChange(main, withChange(main, R, 'tier: critical\n', '# one more line\ntier: critical\n'), { today })
+    assert.deepEqual([above.problems, linesOf(above.notes)], [[], [`line 17: This was wrong before, so it holds nothing up: ${says}`]], 'and so it is on another line')
+  })
   test('one new mistake at a door gets one answer', () => {
     const answer = checkChange(company, withChange(company, R, '    openTo:\n      merchant-app', '    open_for:\n      merchant-app'), { today })
     assert.deepEqual(linesOf(answer.problems), ['line 11: open_for is not a key. Did you mean openTo?'])
