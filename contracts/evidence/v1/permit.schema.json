@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/evidence/v1/permit.schema.json",
+  "title": "Permit",
+  "description": "A person agreed that this may be in this place. For an app, for a package of the clusters, for one look inside, or for one new secret.",
+  "type": "object",
+  "if": {
+    "required": [
+      "cluster"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/package"
+  },
+  "else": {
+    "if": {
+      "required": [
+        "secret"
+      ]
+    },
+    "then": {
+      "$ref": "#/$defs/secret"
+    },
+    "else": {
+      "if": {
+        "required": [
+          "person"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/look"
+      },
+      "else": {
+        "$ref": "#/$defs/app"
+      }
+    }
+  },
+  "$defs": {
+    "app": {
+      "type": "object",
+      "required": [
+        "record",
+        "approvedBy",
+        "app",
+        "environment",
+        "image",
+        "timestamp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/name",
+          "description": "The app."
+        },
+        "environment": {
+          "const": "production",
+          "description": "Only production asks for a permit."
+        },
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The image that may start."
+        },
+        "cell": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "description": "What the person saw: the cell file and the SHA-256 of its text.",
+          "say": "cell takes path and sha256.",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^apps/[a-z0-9-]+/production\\.yaml$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "rehearsal": {
+          "const": true,
+          "description": "An invented team said yes.",
+          "say": "rehearsal: true, or leave it out."
+        },
+        "timestamp": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it was signed."
+        },
+        "record": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(R|P|E|INC)-[1-9][0-9]*$",
+          "description": "The run record of the yes. null: Pave was down, and there was none.",
+          "say": "record: the number of a run record, or null when Pave was down."
+        },
+        "approvedBy": {
+          "description": "Who said yes. Two people while Pave was down."
+        }
+      },
+      "if": {
+        "properties": {
+          "record": {
+            "const": null
+          }
+        },
+        "required": [
+          "record"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approvedBy": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "../../common/v1/common.schema.json#/$defs/person"
+            },
+            "say": "approvedBy: without a run record it takes the names of two people."
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "approvedBy": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/person",
+            "description": "Who said yes.",
+            "say": "approvedBy: the name of a person."
+          }
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "record",
+        "approvedBy",
+        "cluster",
+        "image",
+        "timestamp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cluster": {
+          "enum": [
+            "platform",
+            "nonprod",
+            "production"
+          ],
+          "description": "The cluster that takes the package. It stands in place of the app."
+        },
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The package."
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/digest"
+          },
+          "description": "Only when nothing else is new in the package: the images that it blocks. While Pave is down one person from Security is enough for that.",
+          "say": "blocks: a list of images by their digest."
+        },
+        "timestamp": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it was signed."
+        },
+        "record": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(R|P|E|INC)-[1-9][0-9]*$",
+          "description": "The run record of the yes. null: Pave was down, and there was none.",
+          "say": "record: the number of a run record, or null when Pave was down."
+        },
+        "approvedBy": {
+          "description": "Who said yes. Two people while Pave was down."
+        }
+      },
+      "if": {
+        "properties": {
+          "record": {
+            "const": null
+          }
+        },
+        "required": [
+          "record"
+        ]
+      },
+      "then": {
+        "if": {
+          "required": [
+            "blocks"
+          ]
+        },
+        "then": {
+          "properties": {
+            "approvedBy": {
+              "$ref": "../../common/v1/common.schema.json#/$defs/person",
+              "description": "Who said yes.",
+              "say": "approvedBy: the name of a person."
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "approvedBy": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "../../common/v1/common.schema.json#/$defs/person"
+              },
+              "say": "approvedBy: without a run record it takes the names of two people."
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "approvedBy": {
+            "$ref": "../../common/v1/common.schema.json#/$defs/person",
+            "description": "Who said yes.",
+            "say": "approvedBy: the name of a person."
+          }
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "required": [
+        "app",
+        "environment",
+        "person",
+        "approvedBy",
+        "record",
+        "image",
+        "timestamp",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/name",
+          "description": "The app that is looked into."
+        },
+        "environment": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/environment",
+          "description": "Where."
+        },
+        "person": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/person",
+          "description": "Who may look."
+        },
+        "approvedBy": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/person",
+          "description": "Who said yes.",
+          "say": "approvedBy: the name of a person."
+        },
+        "record": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/record",
+          "description": "The run record of the yes."
+        },
+        "image": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The tool that opens the look."
+        },
+        "timestamp": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it was signed."
+        },
+        "end": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it is over."
+        }
+      }
+    },
+    "secret": {
+      "type": "object",
+      "required": [
+        "app",
+        "environment",
+        "secret",
+        "sealed",
+        "record",
+        "approvedBy",
+        "timestamp",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/name",
+          "description": "The app that gets the secret."
+        },
+        "environment": {
+          "const": "production",
+          "description": "Only production asks for a permit."
+        },
+        "secret": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*/[A-Z][A-Z0-9_]*$",
+          "description": "The component and the name of the secret, never its value.",
+          "say": "secret: the component and the name, such as sender/CARD_PROCESSOR_KEY."
+        },
+        "sealed": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/digest",
+          "description": "The digest of the sealed value. Both people compared its first 16 letters."
+        },
+        "record": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/record",
+          "description": "The run record of the yes."
+        },
+        "approvedBy": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/person",
+          "description": "Who said yes.",
+          "say": "approvedBy: the name of a person."
+        },
+        "timestamp": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it was signed."
+        },
+        "end": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+          "description": "When it is over."
+        }
+      }
+    }
+  }
+}

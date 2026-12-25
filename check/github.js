@@ -55,7 +55,7 @@ export async function companyOnMain(ask = fetch) {
     for (const [path, text] of Object.entries(packed ? unpack(packed) : {})) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
   }))
   const list = read(files['org/repositories.yaml'] ?? '').data ?? {}
-  await Promise.all(Object.keys(list).filter(name => sharedFileOf(name) === 'app.yml').map(async app => {
+  await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([app]) => {
     const text = await get(`https://raw.githubusercontent.com/${organisation}/${app}/main/app.yaml`, ask)
     if (text) files[`${app}/app.yaml`] = text.toString('utf8')
   }))

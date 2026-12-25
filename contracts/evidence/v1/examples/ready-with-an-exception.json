@@ -1,0 +1,27 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "ghcr.io/pavedroads/payouts",
+      "digest": {
+        "sha256": "4b7e90ac1d25f8b36c07e94fa1d852b7096ec3fd4a718b25e0936dfc817a2b54"
+      }
+    }
+  ],
+  "predicateType": "https://pavedroads.dev/evidence/ready/v1",
+  "predicate": {
+    "image": "sha256:4b7e90ac1d25f8b36c07e94fa1d852b7096ec3fd4a718b25e0936dfc817a2b54",
+    "looked": "2027-03-09T05:00:00Z",
+    "until": "2027-03-11T05:00:00Z",
+    "rules": {
+      "SEC-01": 1,
+      "SEC-02": 2,
+      "SEC-04": 3,
+      "SEC-10": 2
+    },
+    "exceptions": [
+      "E-12"
+    ],
+    "timestamp": "2027-03-09T05:00:03Z"
+  }
+}

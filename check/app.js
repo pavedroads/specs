@@ -64,11 +64,16 @@ function checkNames(doc) {
 function checkOwner(doc, company) {
   const { name, owner } = doc.data
   if (typeof owner !== 'string' || !company.knows('Team')) return
-  const home = company.list('repositories')
+  const lines = company.list('repositories'), line = lines?.[name], home = teamOfLine(line)
   if (!hasTeam(company, owner)) doc.say(['owner'], `There is no team ${owner}.`)
-  else if (home && home[name] === undefined) doc.say(['owner'], `org does not know ${name}. Use pave app create.`)
-  else if (home && !sameTeam(company, home[name], owner)) doc.say(['owner'], `org says ${name} belongs to ${home[name]}. Use pave app move.`, { follows: 'org/repositories.yaml' })
+  else if (!lines) return
+  else if (line === undefined) doc.say(['owner'], `org does not know ${name}. Use pave app create.`)
+  else if (mapOf(line).retired) doc.say(['name'], `${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
+  else if (home && !sameTeam(company, home, owner)) doc.say(['owner'], `org says ${name} belongs to ${home}. Use pave app move.`, { follows: 'org/repositories.yaml' })
 }
+
+/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
+export const teamOfLine = line => (typeof line === 'string' ? line : mapOf(line).team)
 
 /** A team by its name, or by the name it had before. @param {Company} company @param {string} name */
 export const teamOf = (company, name) => company.one('Team', name) ?? [...company.all('Team').values()].find(team => team.data?.was === name)
@@ -107,6 +112,7 @@ function checkComponent(doc, name, part, callers, company) {
 function checkSetting(doc, at, setting, value) {
   if (looksSecret.test(setting.toUpperCase())) doc.say(at, `${setting} looks like a secret. Write only its name, under secrets, and give the value to pave secret set.`)
   else if (startsMore.test(setting)) doc.say(at, `${setting} changes how the program starts. Leave it out.`)
+  else if (setting === 'CALLER_KEYS') doc.say(at, 'CALLER_KEYS comes from Pave, for every component that others may call. Leave it out.')
   else if (setByPave.test(setting) || String(value).includes('://')) doc.say(at, `${setting}: addresses come from Pave. Name the app or the partner under calls.`)
 }
 
@@ -251,4 +257,11 @@ function checkClashes(apps) {
     made[full] ??= app
     if (made[full] !== app) doc.say([part, name], `${full} would have the same name as something in ${made[full]}. Pick another.`)
   }
+}
+
+/** Answers of a called app or partner, for a laptop and for tests. @param {Known} doc @param {Company} [company] */
+export function checkStandIn(doc, company) {
+  const [app, played] = doc.name.split('/'), home = company?.one('App', app)
+  if (!home || home.broken || callsIt(home, played) || callsIt(home, `partner/${played}`)) return
+  doc.note([], `${app} does not call ${played}, so nothing asks this file.`, { follows: home.file })
 }

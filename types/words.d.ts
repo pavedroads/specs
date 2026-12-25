@@ -207,8 +207,11 @@ export declare const release: {
     readonly keys: {
         readonly wish: 'pave-cells';
         readonly state: 'pave-releases';
+        readonly says: 'pave-releases';
         readonly ask: 'pave-api';
     };
+    /** What the cell maker could not do: key `troubles`, a place and a sentence. */
+    readonly troublesMap: 'pave-cells';
     /** Steps of a release in production, in their order, then those of going back. */
     readonly steps: readonly ['new', 'closed', 'starting', 'ten', 'fifty', 'all', 'settling', 'moving', 'latest'];
     readonly aside: readonly ['silent', 'back', 'returning', 'returned', 'retired'];
@@ -425,8 +428,11 @@ export declare const words: {
         readonly keys: {
             readonly wish: 'pave-cells';
             readonly state: 'pave-releases';
+            readonly says: 'pave-releases';
             readonly ask: 'pave-api';
         };
+        /** What the cell maker could not do: key `troubles`, a place and a sentence. */
+        readonly troublesMap: 'pave-cells';
         /** Steps of a release in production, in their order, then those of going back. */
         readonly steps: readonly ['new', 'closed', 'starting', 'ten', 'fifty', 'all', 'settling', 'moving', 'latest'];
         readonly aside: readonly ['silent', 'back', 'returning', 'returned', 'retired'];

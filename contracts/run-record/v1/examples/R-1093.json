@@ -1,0 +1,64 @@
+{
+  "apiVersion": "pavedroads.dev/v1",
+  "kind": "RunRecord",
+  "record": "R-1093",
+  "ask": "rollback",
+  "app": "refunds",
+  "team": "checkout",
+  "state": "done",
+  "asked": {
+    "person": "chloe-dubois",
+    "at": "2027-09-15T02:12:00Z"
+  },
+  "wrote": [],
+  "read": [],
+  "agreed": [],
+  "reason": "INC-209",
+  "incident": "INC-209",
+  "ended": "2027-09-15T02:12:41Z",
+  "page": "http://portal.pavedroads.localhost:7080/records/R-1093",
+  "entries": [
+    {
+      "n": 1,
+      "at": "2027-09-15T02:12:00Z",
+      "who": "chloe-dubois",
+      "what": "asked",
+      "data": {
+        "from": "v1.2.0",
+        "to": "v1.1.0",
+        "before": {
+          "image": "sha256:c8a41e7f03b95d2684e1f7a0c93b5d6e27408f1ab6c5d9e3f2071846a9b0c3d7"
+        },
+        "image": "sha256:9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b",
+        "as": "on call",
+        "with": "pave"
+      },
+      "before": null,
+      "digest": "sha256:5f80add14f3d683f7f1636971f07f19cf4721b253af4d29d4e483cf3dd598017"
+    },
+    {
+      "n": 2,
+      "at": "2027-09-15T02:12:02Z",
+      "who": "pave",
+      "what": "checked",
+      "data": {
+        "says": "no approval needed: v1.1.0 ran healthy here before",
+        "record": "R-1077"
+      },
+      "before": "sha256:5f80add14f3d683f7f1636971f07f19cf4721b253af4d29d4e483cf3dd598017",
+      "digest": "sha256:82fcd96f5d124777b9fd66c0d35bf9f7cebd581322774437a7679c5f8edc26a7"
+    },
+    {
+      "n": 3,
+      "at": "2027-09-15T02:12:41Z",
+      "who": "pave",
+      "what": "done",
+      "data": {
+        "says": "every call goes to v1.1.0 again",
+        "seconds": 41
+      },
+      "before": "sha256:82fcd96f5d124777b9fd66c0d35bf9f7cebd581322774437a7679c5f8edc26a7",
+      "digest": "sha256:3687748815b131ea3735ce46fa7731b53dc20e398b850e99e38cc41a94fc717e"
+    }
+  ]
+}

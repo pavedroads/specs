@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavedroads.dev/schemas/evidence/v1/copy.schema.json",
+  "title": "Copy",
+  "description": "Our copy of an image that somebody else made. It never says that we built it.",
+  "type": "object",
+  "required": [
+    "name",
+    "use",
+    "copyOf",
+    "maker",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/name",
+      "description": "The name of its file in the repository images."
+    },
+    "use": {
+      "enum": [
+        "base",
+        "tool",
+        "as-is"
+      ],
+      "description": "What it may be used for, and for nothing else."
+    },
+    "copyOf": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+(:[0-9]+)?/[^@\\s]+@sha256:[0-9a-f]{64}$",
+      "description": "The maker's address with the whole digest.",
+      "say": "copyOf: the maker's address with its digest."
+    },
+    "maker": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "How we knew the maker: signer and issuer, or key, or sameAs, or comparedBy.",
+      "say": "maker: signer and issuer, or key, or sameAs, or comparedBy.",
+      "oneOf": [
+        {
+          "required": [
+            "signer",
+            "issuer"
+          ],
+          "properties": {
+            "signer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "issuer": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "sameAs"
+          ],
+          "properties": {
+            "sameAs": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "comparedBy"
+          ],
+          "properties": {
+            "comparedBy": {
+              "type": "object",
+              "minProperties": 2,
+              "maxProperties": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "timestamp": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/moment",
+      "description": "When we copied it."
+    }
+  }
+}

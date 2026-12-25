@@ -1,6 +1,6 @@
 // The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
 import { contractOf } from './pages.js'
-import { checkApp, checkBothSides } from './app.js'
+import { checkApp, checkBothSides, checkStandIn } from './app.js'
 import { Company, checkBegin, kindOfPlace } from './company.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
@@ -38,6 +38,7 @@ function checkOne(doc, company, today) {
   else if (kind === 'Path') checkPath(doc, company)
   else if (kind === 'Cell') checkCell(doc, company)
   else if (kind === 'RunRecord') checkRecord(doc)
+  else if (kind === 'stand-in') checkStandIn(doc, company)
   else if (kind !== 'Request') checkList(doc, company, today)
 }
 
@@ -54,9 +55,9 @@ const causesOnly = (list, problems = list) => list.filter(({ follows }) => !foll
 /** @param {Said[]} list @returns {Remark[]} */
 const plain = list => list.map(({ follows, ...remark }) => remark)
 
-/** @param {Files} files @param {string} today */
-function companyOf(files, today) {
-  const company = new Company(files)
+/** @param {Files} files @param {string} today @param {Iterable<any>} [sees] kinds of file that count as seen, although there is none yet */
+function companyOf(files, today, sees) {
+  const company = new Company(files, sees)
   for (const doc of company.docs) checkOne(doc, company, today)
   checkBothSides(company)
   return company
@@ -84,7 +85,8 @@ export function checkFile(file, text, { today = now() } = {}) {
  * @param {Files} before all files as they are on main @param {Files} after the same files with the change @param {Options} [options] @returns {Answer}
  */
 export function checkChange(before, after, { today = now() } = {}) {
-  const old = companyOf(before, today), fresh = companyOf(after, today)
+  // Both are asked with the same eyes. Else the first app of the company would bring to light old troubles of others, and pay for them.
+  const fresh = companyOf(after, today), old = companyOf(before, today, fresh.byKind.keys())
   const known = new Set(said(old, 'problems').map(same)), waiting = new Set(said(old, 'notes').map(same))
   const all = said(fresh, 'problems'), added = all.filter(problem => !known.has(same(problem)))
   const problems = [...plain(causesOnly(added)), ...forGood(before, after)]

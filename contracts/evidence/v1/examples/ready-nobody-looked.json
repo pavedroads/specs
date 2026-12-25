@@ -1,0 +1,25 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "ghcr.io/pavedroads/refunds",
+      "digest": {
+        "sha256": "9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b"
+      }
+    }
+  ],
+  "predicateType": "https://pavedroads.dev/evidence/ready/v1",
+  "predicate": {
+    "image": "sha256:9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b",
+    "looked": null,
+    "until": "2027-09-08T13:05:00Z",
+    "rules": {},
+    "exceptions": [],
+    "approvedBy": [
+      "sofia-marques",
+      "amara-mensah"
+    ],
+    "record": "R-1077",
+    "timestamp": "2027-09-06T13:05:00Z"
+  }
+}

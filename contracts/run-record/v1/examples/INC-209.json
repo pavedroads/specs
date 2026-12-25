@@ -1,0 +1,69 @@
+{
+  "apiVersion": "pavedroads.dev/v1",
+  "kind": "RunRecord",
+  "record": "INC-209",
+  "ask": "alarm",
+  "app": "refunds",
+  "team": "checkout",
+  "state": "done",
+  "asked": {
+    "person": "pave",
+    "at": "2027-09-15T01:58:00Z"
+  },
+  "wrote": [],
+  "read": [],
+  "agreed": [],
+  "reason": "4 in 100 calls failed since 02:36",
+  "ended": "2027-09-15T02:31:00Z",
+  "page": "https://pavedroads.dev/alarms/calls-fail/",
+  "entries": [
+    {
+      "n": 1,
+      "at": "2027-09-15T01:58:00Z",
+      "who": "pave",
+      "what": "rang",
+      "data": {
+        "says": "4 in 100 calls failed since 02:36",
+        "alarm": "calls-fail",
+        "version": "v1.2.0"
+      },
+      "before": null,
+      "digest": "sha256:070da2327c43e7e1bac78569c77e84fdcd7263952050c529dc38bfd1e9b065da"
+    },
+    {
+      "n": 2,
+      "at": "2027-09-15T01:58:20Z",
+      "who": "pave",
+      "what": "called",
+      "data": {
+        "says": "Chloe Dubois, on call",
+        "person": "chloe-dubois"
+      },
+      "before": "sha256:070da2327c43e7e1bac78569c77e84fdcd7263952050c529dc38bfd1e9b065da",
+      "digest": "sha256:e003e362071a516c61cfa6499f9efb0a4bde7df01b08e15a3aac53ad8fec91db"
+    },
+    {
+      "n": 3,
+      "at": "2027-09-15T02:12:41Z",
+      "who": "chloe-dubois",
+      "what": "went-back",
+      "data": {
+        "says": "refunds from v1.2.0 back to v1.1.0",
+        "record": "R-1093"
+      },
+      "before": "sha256:e003e362071a516c61cfa6499f9efb0a4bde7df01b08e15a3aac53ad8fec91db",
+      "digest": "sha256:b5dcc96c06731f53c77d59e81e7097431604822f639b7cd375757a0b5caf024e"
+    },
+    {
+      "n": 4,
+      "at": "2027-09-15T02:31:00Z",
+      "who": "pave",
+      "what": "done",
+      "data": {
+        "says": "no call failed for 18 minutes"
+      },
+      "before": "sha256:b5dcc96c06731f53c77d59e81e7097431604822f639b7cd375757a0b5caf024e",
+      "digest": "sha256:52c1feb846d2d1cd84c170a2811fbe130aa995cae7483641e29b2c473fb04c1f"
+    }
+  ]
+}

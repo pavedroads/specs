@@ -19,7 +19,7 @@ This checks the example company in [`company/`](company): five apps, five teams,
 
 ```
 refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
-  Who may come in, and what each may do: an app, public, staff, agents, team/NAME or partner/NAME. The actions are the app's own words, from its API description.
+  It says who may come in, and to do what.
   More: https://pavedroads.dev/schemas/app-file/v1/
 35 files, 1 problem, 0 notes
 ```
@@ -33,6 +33,7 @@ refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
 | [`contracts/`](contracts) | one folder for each contract, with its version: a [JSON Schema](https://json-schema.org) for each kind of file, and `mistakes.yaml` with what people get wrong and what we answer |
 | [`words.js`](words.js) | words that programs share: addresses, repositories, roles, environments, labels, states |
 | [`check/`](check) | the program. It reads one repository or all of them, and says for each mistake the line, what is wrong and what to write instead |
+| [`evidence/`](evidence) | the statements that we sign (copy, ready and the four kinds of permit), and the reasons why one does not count |
 | [`company/`](company) | a complete example company, one folder for each repository |
 | [`types/`](types) | types for editors, made from the code with `npm run types` |
 

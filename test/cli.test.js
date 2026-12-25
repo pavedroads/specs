@@ -25,7 +25,7 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   const args = [refunds, '--repository', 'refunds', '--main', join(work, 'company'), ...story]
   const { status, stdout } = run(args)
   assert.equal(stdout, `app.yaml line 11: openFor is not a key. Did you mean openTo?
-  Who may come in, and what each may do: an app, public, staff, agents, team/NAME or partner/NAME. The actions are the app's own words, from its API description.
+  It says who may come in, and to do what.
   More: https://pavedroads.dev/schemas/app-file/v1/
 1 file, 1 problem, 0 notes
 `)

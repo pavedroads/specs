@@ -126,7 +126,7 @@
     "paused": {
       "$ref": "../../common/v1/common.schema.json#/$defs/record",
       "description": "The run record that stopped it. While this line stands here, nothing starts it again.",
-      "say": "paused: the number of the run record that stopped it, such as R-1101."
+      "say": "paused: write the number of the run record, such as R-1101. Without a pause leave it out."
     },
     "component": {
       "type": "object",

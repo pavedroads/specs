@@ -11,7 +11,43 @@
     "say": "{value}: use lower case, digits and hyphens."
   },
   "additionalProperties": {
-    "$ref": "../../common/v1/common.schema.json#/$defs/team",
-    "description": "The team that owns it."
+    "type": [
+      "string",
+      "object"
+    ],
+    "say": "{name}: write the team that owns it, or {team: checkout, retired: 2027-03-01}.",
+    "description": "The team that owns it. The longer form also says that an app was retired, or who may see the repository.",
+    "if": {
+      "type": "object"
+    },
+    "then": {
+      "required": [
+        "team"
+      ],
+      "additionalProperties": false,
+      "ifMissing": {
+        "team": "{name}: team is missing. Write the team that owns it."
+      },
+      "properties": {
+        "team": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/team",
+          "description": "The team that owns it."
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ],
+          "description": "Only for what strangers must not read. Everything else is public."
+        },
+        "retired": {
+          "$ref": "../../common/v1/common.schema.json#/$defs/day",
+          "description": "The day on which the app ended. Its name is never given again."
+        }
+      }
+    },
+    "else": {
+      "$ref": "../../common/v1/common.schema.json#/$defs/team"
+    }
   }
 }
