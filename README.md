@@ -54,7 +54,7 @@ checkFile('refunds/app.yaml', text)         // one file by itself
 checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that the change adds
 ```
 
-Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret.
+Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret. A password made of plain words is a word too, so change every password that ever stood in a file.
 
 `./node_modules/.bin/pavedroads-check . --main github` compares one repository with all others as they are on `main`. Type the whole path, and not `npx`: in a folder without our package, `npx` fetches and runs whatever somebody has published on npm under that name.
 

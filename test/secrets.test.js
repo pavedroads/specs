@@ -47,7 +47,8 @@ for (const [where, file, from, to] of places) test(`a password ${where} is refus
 })
 test('an answer repeats what looks like a word, because that helps, and nothing else', () => {
   for (const word of ['refunds', 'Refund Service', 'refund_api2', 'partner/bank', 'v1.2.0', '2027-02-30', '45 minutes', '99.9%', 'SEC-04', 'CARD_PROCESSOR_KEY', '*.bank.example', 'api.bank.example:22']) assert.equal(shown(word), word)
-  for (const secret of [password, 'hunter2-Xq9', 'MAIL=x1', 'a3f5c2d49e5b3c6a78f0e1d2c3b4a596', 'https://a:b@c.example', `AKIA${'X'.repeat(16)}`, 'x'.repeat(42), 'x1 '.repeat(14), '', undefined, {}]) assert.equal(shown(secret), 'this value')
+  for (const word of ['livenessProbe', 'k3s', 'java25', 'sha256', 'pr-41', 'R-1077']) assert.equal(shown(word), word)
+  for (const secret of ['8c1f03a97be24d56', 'a3f5c2d49e5b3c6a78f0', 'JBSWY3DPEHPK3PXP', 'QzRkTmPwLsBx', 'api/8c1f03a97be24d56', password, 'hunter2-Xq9', 'MAIL=x1', 'a3f5c2d49e5b3c6a78f0e1d2c3b4a596', 'https://a:b@c.example', `AKIA${'X'.repeat(16)}`, 'x'.repeat(42), 'x1 '.repeat(14), '', undefined, {}]) assert.equal(shown(secret), 'this value')
 })
 test('also a schema that asks for the value does not get it', () => {
   const schema = addSchema({ $id: 'https://example.org/asks-for-the-value', type: 'object', properties: { secrets: { enum: ['MAIL_PASSWORD'] }, sealed: { type: 'string', pattern: '^x$', say: 'sealed: {value} is not locked.' } } })
