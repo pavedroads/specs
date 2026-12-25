@@ -64,7 +64,7 @@ An ask that changes something SHALL carry a key of its caller's. Pave SHALL do o
 
 ### Requirement: A workflow leaves its ask in its own run
 
-A workflow of ours SHALL ask by leaving `pave-request.json` in its run: `apiVersion`, `kind` (Request), `ask` (`image`, `preview`, `version`, `copy`, `site` or `news`) and what it needs, such as a digest. Repository, workflow file, branch, commit, event and person SHALL come from GitHub, and a file that states one SHALL be refused. A run of a fork gets nothing, even on a branch called main. Anybody can read the file, so private things in it SHALL be locked for Pave. The run's number is its key.
+A workflow of ours SHALL ask by leaving `pave-request.json` in its run: `apiVersion`, `kind` (Request), `ask` (`image`, `preview`, `version`, `copy`, `site` or `news`) and what it needs. A `version` SHALL list `images`, `files` or both. Repository, workflow file, branch, commit, event and person SHALL come from GitHub: a file that states one is refused. A fork's run gets nothing, even on `main`. Anybody can read the file, so private things SHALL be locked for Pave. The run's number is its key.
 
 #### Scenario: A run says it is somebody else
 

@@ -31,13 +31,13 @@
 
 - [ ] 4.1 Describe the API: who may ask for what, with an example for each answer and each refusal. A stand-in answers from the description alone. The command shows all seven exit codes against it, and a yes that does not come from `pave-approval` is refused.
 - [ ] 4.2 Write the examples for asking twice: a lost answer, two people at once, a failure half way, one key for two different asks. Pave's own tests run the same examples.
-- [ ] 4.3 Write the schema of `pave-request.json` with its six asks: an image from main, a preview, a version of a tool, a new copy of a base, the site, news for a team. A file with `repository` or `person` in it is refused, and so is every file from a fork.
+- [ ] 4.3 Write the schema of `pave-request.json` with its six asks: an image from main, a preview, a version of a tool, a new copy of a base, the site, news for a team. These are refused: a file with `repository` or `person` in it, a `version` with the key `image`, one with neither of the lists `images` and `files`, and every file from a fork.
 - [ ] 4.4 Compare each change of the API with the version before. The check refuses a change that takes a field away or makes one a must, unless it is a new version.
 
 ## 5. Records, proofs and versions
 
 - [ ] 5.1 Write the form of a run record, with R-1042, R-1077, R-1093 and INC-209 as examples. A test changes one letter in the middle, and the check names that entry.
-- [ ] 5.2 Write the forms for copy, ready and permit, each with one page that says what it means. A permit for a look is refused when its end is over, or more than 60 minutes away. One for a secret is refused with another sealed value. Any permit without a run record is refused, unless it says that Pave was down. Then it names two people, or one from Security when the package only blocks an image.
+- [ ] 5.2 Write the forms for copy, ready and permit, each with one page that says what it means. A permit for a look is refused when its end is over, or more than 60 minutes away. One for a secret is refused with another sealed value. Any permit without a run record is refused, unless it says that Pave was down. Then it names two people, or one from Security when the package only blocks an image or closes a partner.
 - [ ] 5.3 Write the form of the notes of a release, the table of labels, and two lists, the tools and the repositories without versions: `guardrails/approval` knows from them which shared check a repository needs. A test finds each name in `org/repositories.yaml`. From three merged pull requests, the test makes the number and the notes that the contract expects. It does so again while a version is on its way, and after one went back.
 
 ## 6. Change without harm
