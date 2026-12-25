@@ -21,16 +21,16 @@ jobs:
     permissions: {contents: read}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, fetch-depth: 2}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - run: npm test
-      - name: the contracts as they are on main
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {ref: main, path: before, persist-credentials: false}
       - name: nothing is taken away from whoever uses them
         if: github.event_name == 'pull_request'
-        run: node check/older.js before
+        # HEAD is this pull request put on main, so HEAD^1 is exactly that main. The main of this minute may have more.
+        run: |
+          mkdir before
+          git archive HEAD^1 | tar x -C before
+          node check/older.js before
