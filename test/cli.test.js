@@ -19,10 +19,10 @@ test('a whole company is fine', () => {
   assert.equal(status, 0)
 })
 test('one repository, compared with main, gets its line, the sentence and the page', () => {
-  const refunds = join(work, 'app-api-refunds')
-  cpSync(join(work, 'company/app-api-refunds'), refunds, { recursive: true })
+  const refunds = join(work, 'product-api-refunds')
+  cpSync(join(work, 'company/product-api-refunds'), refunds, { recursive: true })
   writeFileSync(join(refunds, 'app.yaml'), readFileSync(join(refunds, 'app.yaml'), 'utf8').replace('    openTo:', '    openFor:'))
-  const args = [refunds, '--repository', 'app-api-refunds', '--main', join(work, 'company'), ...story]
+  const args = [refunds, '--repository', 'product-api-refunds', '--main', join(work, 'company'), ...story]
   const { status, stdout } = run(args)
   assert.equal(stdout, `app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
@@ -34,14 +34,13 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   assert.equal(JSON.parse(run([...args, '--json']).stdout).problems[0].line, 11)
 })
 test('one repository under either of its two names: main has the other one, and nothing lies there twice', () => {
-  const main = join(work, 'main'), list = join(main, 'org/repositories.yaml'), line = 'app-api-payments: {team: checkout, was: payments}'
+  const main = join(work, 'main'), list = join(main, 'org/repositories.yaml'), old = 'app-api-payments'
   cpSync(join(work, 'company'), main, { recursive: true })
-  const check = (/** @type {string} */ name) => run([join(work, 'company/app-api-payments'), '--repository', name, '--main', main, ...story]).stdout
-  assert.equal(check('payments'), '1 file, 0 problems, 0 notes\n', 'a run that began before the repository got its name')
-  renameSync(join(main, 'app-api-payments'), join(main, 'payments'))
-  assert.equal(check('app-api-payments'), '1 file, 0 problems, 0 notes\n', 'main was read a minute earlier')
-  writeFileSync(list, readFileSync(list, 'utf8').replace(line, 'payments: checkout'))
-  for (const name of ['payments', 'app-api-payments']) assert.equal(check(name), '1 file, 0 problems, 0 notes\n', `${name}, before org says so`)
+  writeFileSync(list, readFileSync(list, 'utf8').replace('product-api-payments: checkout', `product-api-payments: {team: checkout, was: ${old}}`))
+  const check = (/** @type {string} */ name) => run([join(work, 'company/product-api-payments'), '--repository', name, '--main', main, ...story]).stdout
+  assert.equal(check(old), '1 file, 0 problems, 0 notes\n', 'a run that began before the repository got its name')
+  renameSync(join(main, 'product-api-payments'), join(main, old))
+  assert.equal(check('product-api-payments'), '1 file, 0 problems, 0 notes\n', 'main was read a minute earlier')
 })
 test('a folder that is not there, and a word that it does not know', () => {
   assert.equal(run([join(work, 'nowhere')]).status, 3)

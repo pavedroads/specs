@@ -43,10 +43,10 @@
       "what": "repository-ready",
       "data": {
         "says": "repository ready",
-        "repository": "app-api-refunds"
+        "repository": "product-api-refunds"
       },
       "before": "sha256:51433dae58bf28f5bb413169014bac935aa8e43b99399be53f409d09d84237e5",
-      "digest": "sha256:e913dd2307cffdf22bf74bdff9fa5b606e30a064ac1c6c0081a76e074068fd7c"
+      "digest": "sha256:8126fe8ac089d529b44554f816d72938d3bdcd94e85084fed6686e2d02c71266"
     },
     {
       "n": 3,
@@ -62,8 +62,8 @@
           "parts-list": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         }
       },
-      "before": "sha256:e913dd2307cffdf22bf74bdff9fa5b606e30a064ac1c6c0081a76e074068fd7c",
-      "digest": "sha256:6276859f49554ede9478948fb0042d714c76e7a911b3af22547b8d4c28e0d466"
+      "before": "sha256:8126fe8ac089d529b44554f816d72938d3bdcd94e85084fed6686e2d02c71266",
+      "digest": "sha256:c3ec77ed50ebfc7f3ec0d7daa57b06ba3caef10c4075548ff21fb368bdbffa17"
     },
     {
       "n": 4,
@@ -75,8 +75,8 @@
         "environment": "development",
         "version": "v1.0.0"
       },
-      "before": "sha256:6276859f49554ede9478948fb0042d714c76e7a911b3af22547b8d4c28e0d466",
-      "digest": "sha256:7e294b653fd765253097c42f573b990aa11aa94c5d5fd1c3159fd64a5752c9d9"
+      "before": "sha256:c3ec77ed50ebfc7f3ec0d7daa57b06ba3caef10c4075548ff21fb368bdbffa17",
+      "digest": "sha256:ee0ecc6ebebb791f9f53a74d72f9ee70e5927078e93d973b296e3246336cfb8e"
     }
   ]
 }

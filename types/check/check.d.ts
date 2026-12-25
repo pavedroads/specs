@@ -24,7 +24,7 @@ export type Options = {
 export declare const wrongBefore = "This was wrong before, so it holds nothing up: ";
 /** All files of the company at once, each against all others. @param {Files} files @param {Options} [options] @returns {Answer} */
 export declare const checkCompany: (files: Files, { today }?: Options) => Answer;
-/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as app-api-refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
+/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as product-api-refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
 export declare function checkFile(file: string, text: string, { today }?: Options): Answer;
 /**
  * What a change does to the company. It is refused only for a problem that it adds: an old one is a note.

@@ -1,7 +1,7 @@
 // What no schema can say about the other kinds of file.
-import { componentTypes, isTakenForTeams, longestName, organisation, rolesOfOneTeam, sharedFileOf, title } from '../words.js'
+import { componentTypes, isTakenForTeams, longestName, namesOf, organisation, rolesOfOneTeam, sharedFileOf, title, withoutFront } from '../words.js'
 import { hasTeam, taken, teamOf } from './app.js'
-import { nameIn, teamOfLine } from './company.js'
+import { teamOfLine } from './company.js'
 import { minutes, noApp, tell } from './hints.js'
 import { has, listOf, mapOf, under } from './maps.js'
 
@@ -138,7 +138,7 @@ export function checkPath(doc, company) { checkOwner(doc, company) }
 /** @param {Known} doc @param {Company} [company] */
 export function checkCell(doc, company) {
   const { app, environment, components, resources, version } = doc.data, [folder, file] = doc.home ? doc.name.split('/') : [app, environment]
-  if (typeof app === 'string' && folder !== app) doc.say(['app'], nameIn(folder) === app
+  if (typeof app === 'string' && folder !== app) doc.say(['app'], withoutFront(folder) === app
     ? tell`app: ${folder} is the repository, and a cell lies in the folder of its app. Move this file to apps/${app}.`
     : tell`app: this file lies in the folder of ${folder}. Write ${folder}.`)
   if (typeof version === 'string' && version.startsWith('pr-') !== (environment === 'preview')) doc.say(['version'], 'version: a preview has the number of its pull request, such as pr-41, and nothing else has.')
@@ -211,8 +211,8 @@ export function checkList(doc, company, today) {
 }
 
 /**
- * The two names in a line of org/repositories.yaml: that of the repository, and `was`, the one before. Both have to lead to the same app, or somebody could take
- * the images and the history of another one. @param {Known} doc @param {string} repository @param {any} was @param {Map<string, string>} apps  the apps above, each with its repository
+ * The two names in a line of org/repositories.yaml: that of the repository, and `was`, the one that GitHub still has. Both have to lead to the same app, or somebody
+ * could take the images and the history of another one. @param {Known} doc @param {string} repository @param {any} was @param {Map<string, string>} apps  the apps above, each with its repository
  */
 function checkHome(doc, repository, was, apps) {
   if (sharedFileOf(repository) !== 'app.yml') {
@@ -220,14 +220,14 @@ function checkHome(doc, repository, was, apps) {
     if (was !== undefined && (was !== thing || thing === repository)) doc.say([repository, 'was'], tell`${repository}: was says what it was called before platform- or security- came in front, and nothing else. Leave was out.`)
     return
   }
-  const app = nameIn(repository), why = taken(app), above = apps.get(app)
-  if (app.startsWith('app-')) doc.say([repository], tell`${repository}: write app-<type>-<app>, such as app-api-payments. ` + `The types are ${componentTypes.join(', ')}.`)
+  const app = withoutFront(repository), why = taken(app), above = apps.get(app), [name, ...before] = namesOf(repository)
+  if (/^(product|app)-/.test(app)) doc.say([repository], tell`${repository}: write product-<type>-<app>, such as product-api-payments. ` + `The types are ${componentTypes.join(', ')}.`)
   else if (why) doc.say([repository], why)
   else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(app) || app.length > longestName) doc.say([repository], tell`${app}: use lower case, digits and hyphens, at most ${longestName}.`)
   else if (above) doc.say([repository], tell`${repository}: there is an app ${app} already, in ${above}. A name is given once, whatever the type.`)
-  else if (was !== undefined && (was !== app || was === repository)) doc.say([repository, 'was'], repository === app
-    ? tell`${repository}: was stands beside the new name only. Write app-<type>-${app}, or leave was out.`
-    : tell`${repository}: was can only say ${app}, the name of the same app. Nobody gets the place of another one.`)
+  else if (repository === app) doc.say([repository], tell`${repository}: the repository of an app has product- and its type in front. Write product-api-${app}, or another type in place of api: ` + `${componentTypes.slice(1).join(', ')}.`)
+  else if (repository !== name) doc.say([repository], tell`${repository}: the repository of an app begins with product-. Write ${name}.`)
+  else if (was !== undefined && !before.includes(was)) doc.say([repository, 'was'], tell`${repository}: was can only say ${before[0]}, the name before of the same app. Nobody gets the place of another one.`)
   if (!above) apps.set(app, repository)
 }
 

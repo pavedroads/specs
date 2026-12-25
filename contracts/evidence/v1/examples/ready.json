@@ -2,7 +2,7 @@
   "_type": "https://in-toto.io/Statement/v1",
   "subject": [
     {
-      "name": "ghcr.io/pavedroads/app-api-refunds",
+      "name": "ghcr.io/pavedroads/product-api-refunds",
       "digest": {
         "sha256": "9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b"
       }

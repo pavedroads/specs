@@ -2,7 +2,7 @@
   "_type": "https://in-toto.io/Statement/v1",
   "subject": [
     {
-      "name": "ghcr.io/pavedroads/app-api-payouts",
+      "name": "ghcr.io/pavedroads/product-api-payouts",
       "digest": {
         "sha256": "4b7e90ac1d25f8b36c07e94fa1d852b7096ec3fd4a718b25e0936dfc817a2b54"
       }

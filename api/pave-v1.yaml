@@ -155,7 +155,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Would'}
               examples:
-                refunds: {value: {would: ['repository pavedroads/app-api-refunds', 'owner checkout (approvers: Sofia, Yuki)', 'pipeline build, tests, scans, signature', 'environments development, staging, production', 'cost about £14 a month']}}
+                refunds: {value: {would: ['repository pavedroads/product-api-refunds', 'owner checkout (approvers: Sofia, Yuki)', 'pipeline build, tests, scans, signature', 'environments development, staging, production', 'cost about £14 a month']}}
         '202':
           description: Written down. The repository and the first version follow by themselves.
           content:
@@ -1137,7 +1137,7 @@ paths:
       parameters: [{$ref: '#/components/parameters/Key'}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Nothing'}, examples: {begin: {value: {}}}}}}
       responses:
-        '200': {description: The task, content: {application/json: {schema: {$ref: '#/components/schemas/Task'}, examples: {first: {value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: app-api-refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z'}}, again: {x-when: never, value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: app-api-refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z', before: [{title: Take undici 7.18.3, files: [package.json], checks: red, says: 'test: 1 failed'}]}}}}}}
+        '200': {description: The task, content: {application/json: {schema: {$ref: '#/components/schemas/Task'}, examples: {first: {value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: product-api-refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z'}}, again: {x-when: never, value: {task: r-1042, agent: upkeep, lead: elin-berg, work: update-dependencies, app: refunds, team: checkout, repository: product-api-refunds, event: {kind: flaw-with-a-fix, says: 'Porthos found FLAW-2027-4471 in undici 7.18.2.'}, about: {name: undici, version: 7.18.2, file: package.json}, tries: 3, began: '2027-03-11T09:00:00Z', before: [{title: Take undici 7.18.3, files: [package.json], checks: red, says: 'test: 1 failed'}]}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotForThisAgent'}
@@ -1455,7 +1455,7 @@ components:
         data: 'data is missing. Use public, internal or confidential.'
       properties:
         name: {type: string, pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', maxLength: 20, say: 'name: use lower case, digits and hyphens, at most 20.', description: The name of the app. It is for good.}
-        type: {enum: [api, web, worker, job, custom], otherValues: {api: [service, server], web: [frontend, page, site], worker: [consumer], job: [cron, cronjob]}, description: 'What its first component does. It stands in the name of the repository for good: app-api-refunds.'}
+        type: {enum: [api, web, worker, job, custom], otherValues: {api: [service, server], web: [frontend, page, site], worker: [consumer], job: [cron, cronjob]}, description: 'What its first component does. It stands in the name of the repository for good: product-api-refunds.'}
         language: {enum: [node, java], description: 'The starter code. Without it: node.'}
         team: {$ref: '#/components/schemas/Name', description: The team that owns it.}
         purpose: {$ref: '#/components/schemas/Sentence', description: 'Why it exists, in one sentence.'}
@@ -2071,7 +2071,7 @@ components:
         work: {$ref: '#/components/schemas/Name', description: 'The kind of work, as the card of the agent names it.'}
         app: {$ref: '#/components/schemas/Name', description: The app.}
         team: {$ref: '#/components/schemas/Name', description: The team of the app.}
-        repository: {type: string, description: 'The one repository that it works in, such as app-api-refunds.'}
+        repository: {type: string, description: 'The one repository that it works in, such as product-api-refunds.'}
         event:
           type: object
           required: [kind]

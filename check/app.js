@@ -38,7 +38,7 @@ export function checkApp(doc, company) {
 /** Why no app can be called so, or nothing. @param {string} name */
 export function taken(name) {
   if (name.startsWith('team-')) return tell`${name} is taken: every team has a repository with such a name.`
-  if (name.startsWith('app-')) return tell`${name} is taken: the repositories of apps begin with app-, and the apps do not.`
+  if (/^(product|app)-/.test(name)) return tell`${name} is taken: the name of an app never begins with product- or app-.`
   if (/** @type {readonly string[]} */ (programs).includes(name)) return tell`${name} is taken: a program of ours is called so.`
   return isTakenForApps(name) ? tell`${name} is taken: it is a word or a repository of ours.` : undefined
 }
@@ -74,7 +74,7 @@ function checkOwner(doc, company) {
   else if (!company.list('repositories') || doc.file.startsWith('platform-golden-paths/')) return // a practice app has no line there
   else if (!line) doc.say(['owner'], tell`org does not know ${name}. Use pave app create.`, { follows })
   else if (line.retired) doc.say(['name'], tell`${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
-  else if (doc.home && !livesIn(line, name, folderOf(doc))) doc.say(['name'], tell`org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })
+  else if (doc.home && !livesIn(line, folderOf(doc))) doc.say(['name'], tell`org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })
   else if (line.team && !sameTeam(company, line.team, owner)) doc.say(['owner'], tell`org says ${name} belongs to ${line.team}. Use pave app move.`, { follows })
 }
 
@@ -82,9 +82,9 @@ function checkOwner(doc, company) {
 const folderOf = doc => doc.file.split('/')[0]
 /**
  * May the file of an app lie here? In the repository that org names, and where it lay before: org writes the new name first, and the repository gets it a minute later.
- * While org still has the form of before, app-<type>- may stand in front already. @param {import('./company.js').Line} line @param {string} app @param {string} folder
+ * @param {import('./company.js').Line} line @param {string} folder
  */
-const livesIn = (line, app, folder) => folder === line.repository || folder === line.was || line.repository === app
+const livesIn = (line, folder) => folder === line.repository || folder === line.was
 
 /** A team by its name, or by the name it had before. @param {Company} company @param {string} name */
 export const teamOf = (company, name) => company.one('Team', name) ?? [...company.all('Team').values()].find(team => team.data?.was === name)

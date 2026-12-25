@@ -9,7 +9,7 @@ import { readCompany, readRepository } from './files.js'
 import { Unreadable, companyOnMain } from './github.js'
 
 const help = `pavedroads-check FOLDER                               a folder with one folder for each repository
-pavedroads-check FOLDER --repository app-api-refunds  one repository, by itself
+pavedroads-check FOLDER --repository product-api-refunds  one repository, by itself
   --main FOLDER|github    compare with all others as they are on main, and refuse only what this change adds
   --today 2027-03-31      another day than today
   --json                  the answer for a program

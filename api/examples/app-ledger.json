@@ -375,8 +375,8 @@
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=settlement",
     "wiki": "https://github.com/pavedroads/team-settlement/wiki",
-    "runbook": "https://github.com/pavedroads/app-api-ledger/blob/main/docs/runbook.md",
-    "code": "https://github.com/pavedroads/app-api-ledger"
+    "runbook": "https://github.com/pavedroads/product-api-ledger/blob/main/docs/runbook.md",
+    "code": "https://github.com/pavedroads/product-api-ledger"
   },
   "logs": {
     "no": "Logs of ledger are for Settlement and who is on call"

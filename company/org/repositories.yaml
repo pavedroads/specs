@@ -1,9 +1,4 @@
 .github: platform
-app-api-ledger: {team: settlement, was: ledger}
-app-api-payments: {team: checkout, was: payments}
-app-api-payouts: {team: settlement, was: payouts}
-app-api-refunds: checkout
-app-web-merchant-app: {team: merchants, was: merchant-app}
 handbook: platform
 org: security
 platform-agents: platform
@@ -13,6 +8,11 @@ platform-golden-paths: platform
 platform-images: platform
 platform-pave: platform
 platform-workflows: platform
+product-api-ledger: settlement
+product-api-payments: checkout
+product-api-payouts: settlement
+product-api-refunds: checkout
+product-web-merchant-app: merchants
 security-guardrails: security
 security-porthos: security
 security-porthos-results: security

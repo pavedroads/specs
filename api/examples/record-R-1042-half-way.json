@@ -45,7 +45,7 @@
       "what": "repository-ready",
       "data": {
         "says": "repository ready",
-        "repository": "app-api-refunds"
+        "repository": "product-api-refunds"
       },
       "before": "sha256:51433dae58bf28f5bb413169014bac935aa8e43b99399be53f409d09d84237e5",
       "digest": "sha256:e913dd2307cffdf22bf74bdff9fa5b606e30a064ac1c6c0081a76e074068fd7c"
