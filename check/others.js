@@ -202,7 +202,7 @@ export function checkList(doc, company, today) {
   if (doc.kind === 'repositories') for (const [repository, line] of Object.entries(list)) {
     const team = teamOfLine(line)
     if (typeof team === 'string' && company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], tell`There is no team ${team}.`)
-    if (mapOf(line).visibility === 'private' && repository !== 'porthos-results') doc.say([repository, 'visibility'], tell`${repository}: everything is public here. Only porthos-results is private.`)
+    if (mapOf(line).visibility === 'private' && repository !== 'security-porthos-results') doc.say([repository, 'visibility'], tell`${repository}: everything is public here. Only security-porthos-results is private.`)
     realDay(doc, repository, 'retired')
     if (repository.startsWith('team-') && repository !== `team-${team}`) doc.say([repository], tell`${repository} belongs to the team ${repository.slice(5)}.`)
     checkHome(doc, repository, mapOf(line).was, apps)
@@ -216,7 +216,8 @@ export function checkList(doc, company, today) {
  */
 function checkHome(doc, repository, was, apps) {
   if (sharedFileOf(repository) !== 'app.yml') {
-    if (was !== undefined) doc.say([repository, 'was'], tell`${repository}: only the repository of an app may have had another name. Leave was out.`)
+    const thing = repository.replace(/^(platform|security)-/, '')
+    if (was !== undefined && (was !== thing || thing === repository)) doc.say([repository, 'was'], tell`${repository}: was says what it was called before platform- or security- came in front, and nothing else. Leave was out.`)
     return
   }
   const app = nameIn(repository), why = taken(app), above = apps.get(app)

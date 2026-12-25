@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `pave`, `guardrails`, `clusters`, `porthos` and `workflows` check them.
+The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `platform-pave`, `security-guardrails`, `platform-clusters`, `security-porthos` and `platform-workflows` check them.
 
 ## ADDED Requirements
 
@@ -10,13 +10,13 @@ The five signed statements about an image: who built it, what is in it, that it 
 
 Each SHALL have one type and one signer, but for two cases below:
 
-| Statement | Type | Signed by |
+| Statement | Type | Signer |
 |---|---|---|
-| build record | `https://slsa.dev/provenance/v1` | the shared build in `workflows` |
+| build record | `https://slsa.dev/provenance/v1` | `platform-workflows` |
 | parts list | `https://spdx.dev/Document/v2.3` | the same |
-| copy | `https://pavedroads.dev/evidence/copy/v1` | `images/copies` |
-| ready | `https://pavedroads.dev/evidence/ready/v1` | `porthos/ready` |
-| permit | `https://pavedroads.dev/evidence/permit/v1` | `guardrails/approval` |
+| copy | `https://pavedroads.dev/evidence/copy/v1` | `platform-images/copies` |
+| ready | `https://pavedroads.dev/evidence/ready/v1` | `security-porthos/ready` |
+| permit | `https://pavedroads.dev/evidence/permit/v1` | `security-guardrails/approval` |
 
 #### Scenario: The wrong signer
 
@@ -25,7 +25,7 @@ Each SHALL have one type and one signer, but for two cases below:
 
 ### Requirement: It is about one digest, from one signer
 
-A statement SHALL name what it is about by its digest. Whoever checks it SHALL compare the digest, the type and the signer, and for a build record also the workflow, its version (`guardrails/build-versions.yaml`), the repository, and the branch or the pull request of a preview. One that can't be read counts as not there.
+A statement SHALL name what it is about by its digest. Whoever checks it SHALL compare the digest, the type and the signer, and for a build record also the workflow, its version (`security-guardrails/build-versions.yaml`), the repository, and the branch or the pull request of a preview. One that can't be read counts as not there.
 
 #### Scenario: A real signature of somebody else
 
@@ -34,7 +34,7 @@ A statement SHALL name what it is about by its digest. Whoever checks it SHALL c
 
 ### Requirement: A date is looked at only when a person decides
 
-`ready` SHALL count for 48 hours, unless a later look says no (`porthos/ready`). Its date SHALL be read when somebody asks for production or says yes, never when a program starts. The others count for good, except two short permits below. Nobody can take a permit back, so an image that must not start any more is blocked (`guardrails/rules`).
+`ready` SHALL count for 48 hours, unless a later look says no (`security-porthos/ready`). Its date SHALL be read when somebody asks for production or says yes, never when a program starts. The others count for good, except two short permits below. Nobody can take a permit back, so an image that must not start any more is blocked (`security-guardrails/rules`).
 
 #### Scenario: A machine dies on day three
 
@@ -44,7 +44,7 @@ A statement SHALL name what it is about by its digest. Whoever checks it SHALL c
 
 ### Requirement: Ready says who looked, when and by which rules
 
-A `ready` SHALL hold the image, when it was looked at, until when it counts, the versions of the rules, and the exceptions that were used. It SHALL never list an open flaw, because strangers can read it. When two people stand in for Porthos (`porthos/ready`), `guardrails/approval` signs it, and it SHALL say that nobody looked.
+A `ready` SHALL hold the image, when it was looked at, until when it counts, the versions of the rules, and the exceptions that were used. It SHALL never list an open flaw, because strangers can read it. When two people stand in for Porthos (`security-porthos/ready`), `security-guardrails/approval` signs it, and it SHALL say that nobody looked.
 
 #### Scenario: A stranger reads it
 
@@ -53,7 +53,7 @@ A `ready` SHALL hold the image, when it was looked at, until when it counts, the
 
 ### Requirement: A permit names the place
 
-A permit SHALL hold the app, the environment, the image, the run record and who said yes. For an invented team's app, and for no other, it SHALL say "rehearsal". For a package of rules and cluster parts the cluster stands in place of the app. While Pave is down it says that there is no record. Who has to agree: `guardrails/approval`. Two short ones have an end: for a look inside (the person, 60 minutes at most) and for a new secret (its name, the digest of its sealed value, a few minutes).
+A permit SHALL hold the app, the environment, the image, the run record and who said yes. For an invented team's app, and for no other, it SHALL say "rehearsal". For a package of rules and cluster parts the cluster stands in place of the app. While Pave is down it says that there is no record. Who has to agree: `security-guardrails/approval`. Two short ones end: for a look inside (the person, 60 minutes at most) and for a new secret (its name, the digest of its sealed value, a few minutes).
 
 #### Scenario: Yuki's permit of last week
 
@@ -69,7 +69,7 @@ A permit SHALL hold the app, the environment, the image, the run record and who 
 
 ### Requirement: A copy never says that we built it
 
-A copy statement SHALL say "our copy of" with the maker's address and digest, its `name` and `use` (`specs/image-file`), how we knew the maker, and when we copied. An image of others SHALL never get a build record from us. The base of `images/own-base` gets one.
+A copy statement SHALL say "our copy of" with the maker's address and digest, its `name` and `use` (`specs/image-file`), how we knew the maker, and when we copied. An image of others SHALL never get a build record from us. The base of `platform-images/own-base` gets one.
 
 #### Scenario: Whose Java is this?
 

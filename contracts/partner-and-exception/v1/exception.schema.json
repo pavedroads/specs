@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/partner-and-exception/v1/exception.schema.json",
   "title": "Exception",
-  "description": "One rule waits for one app, for 30 days at most: guardrails/exceptions/NAME.yaml.",
+  "description": "One rule waits for one app, for 30 days at most: security-guardrails/exceptions/NAME.yaml.",
   "type": "object",
   "required": [
     "apiVersion",

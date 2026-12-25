@@ -40,7 +40,7 @@ test("the first app of the company does not pay for others' old troubles", () =>
   const before = withChange(rest, 'org/repositories.yaml', 'app-api-refunds: checkout\n', '')
   const answer = checkChange(before, { ...rest, 'app-api-refunds/app.yaml': refunds }, { today })
   assert.deepEqual(answer.problems.map(problem => problem.file), Array(4).fill('app-api-refunds/app.yaml'), 'only its own: the apps it calls are not there yet')
-  assert.ok(answer.notes.some(note => note.file === 'guardrails/partners/bank.yaml' && note.message.includes('There is no app payouts. Is it planned? Make it first with pave app create payouts, or ')))
+  assert.ok(answer.notes.some(note => note.file === 'security-guardrails/partners/bank.yaml' && note.message.includes('There is no app payouts. Is it planned? Make it first with pave app create payouts, or ')))
 })
 
 test('the name of a retired app is never given again', () => {
@@ -48,9 +48,9 @@ test('the name of a retired app is never given again', () => {
   assert.deepEqual(linesOf(answer.problems), ['line 3: refunds was retired on 2027-03-01, and its name is never given again. Pick another.'])
 })
 
-test('a card is agents/<name>/agent.yaml, and a list beside the folders is none', () => {
-  assert.deepEqual(kindOfPlace('agents/upkeep/agent.yaml'), { kind: 'Agent', name: 'upkeep' })
-  assert.equal(kindOfPlace('agents/levels.yaml'), undefined)
+test('a card is platform-agents/<name>/agent.yaml, and a list beside the folders is none', () => {
+  assert.deepEqual(kindOfPlace('platform-agents/upkeep/agent.yaml'), { kind: 'Agent', name: 'upkeep' })
+  assert.equal(kindOfPlace('platform-agents/levels.yaml'), undefined)
 })
 
 describe('pave-request.json', () => {

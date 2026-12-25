@@ -1,65 +1,65 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: A word that nobody knows
-  file: images/java-25.yaml
+  file: platform-images/java-25.yaml
   from: "use: base"
   to: "use: runtime"
   says:
     - "line 6: use: runtime does not exist. Use base, tool, as-is."
 - what: Only a tag
-  file: images/java-25.yaml
+  file: platform-images/java-25.yaml
   from: "@sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca"
   to: ""
   says:
     - "line 7: image: name it with its digest, or somebody else can change what we copy."
 - what: No maker at all
-  file: images/java-25.yaml
+  file: platform-images/java-25.yaml
   from: "signer: keyless@distroless.iam.gserviceaccount.com\nissuer: https://accounts.google.com\n"
   to: ""
   says:
     - "line 1: Say how we know its maker: signer and issuer, or key, or sameAs for a maker who signs nothing, or comparedBy if there is no second place."
 - what: A signer that nobody vouches for
-  file: images/java-25.yaml
+  file: platform-images/java-25.yaml
   from: "issuer: https://accounts.google.com\n"
   to: ""
   says:
     - "line 1: Say how we know its maker: signer and issuer, or key, or sameAs for a maker who signs nothing, or comparedBy if there is no second place."
 - what: With a day
-  file: images/java-25.yaml
+  file: platform-images/java-25.yaml
   from: "ends: 2027-09"
   to: "ends: 2027-09-30"
   says:
     - "line 10: ends: the month its maker stops mending it, such as 2027-09. With a day in it, Dependabot skips this file and says nothing."
 - what: The same place twice
-  file: images/debian-13.yaml
+  file: platform-images/debian-13.yaml
   from: "sameAs: docker.io/library/debian:trixie-slim"
   to: "sameAs: public.ecr.aws/debian/debian:trixie"
   says:
     - "line 8: sameAs: this is the same place, so it shows nothing. Name a second place that the maker fills, or use comparedBy."
 - what: Our own copy as the second place
-  file: images/debian-13.yaml
+  file: platform-images/debian-13.yaml
   from: "sameAs: docker.io/library/debian:trixie-slim"
   to: "sameAs: ghcr.io/pavedroads/images/debian-13:2027.03.01"
   says:
     - "line 8: sameAs: ghcr.io/pavedroads holds our own copies, so it is no second place."
 - what: A copy of our own copy
-  file: images/debian-13.yaml
+  file: platform-images/debian-13.yaml
   from: "image: public.ecr.aws/debian/debian:"
   to: "image: ghcr.io/pavedroads/images/debian-13:"
   says:
     - "line 7: image: ghcr.io/pavedroads holds our own copies. Name the place where its maker puts it."
 - what: Only one person compared
-  file: images/barman-cloud.yaml
+  file: platform-images/barman-cloud.yaml
   from: "{elin-berg: c669259e20ed, daniel-cho: c669259e20ed}"
   to: "{elin-berg: c669259e20ed}"
   says:
     - "line 8: comparedBy: two people read the digest on two networks, each with the first 12 characters: {elin-berg: 3f9a1c04b7de, daniel-cho: 3f9a1c04b7de}."
 - what: One real person alone
-  file: images/barman-cloud.yaml
+  file: platform-images/barman-cloud.yaml
   from: "daniel-cho: c669259e20ed}"
   to: "no second person: c669259e20ed}"
 - what: A newer build of it
-  file: images/barman-cloud.yaml
+  file: platform-images/barman-cloud.yaml
   from: "sha256:c669259e20ed"
   to: "sha256:3f9a1c04b7de"
   says:

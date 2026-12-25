@@ -62,19 +62,19 @@ test('refunds is retired', () => {
   assert.deepEqual(k.change([M, '    calls: [payments, refunds, payouts, partner', '    calls: [payments, payouts, partner'], [M, '    calls: [payments, refunds, payouts]', '    calls: [payments, payouts]']),
     noted(`${R} line 12: merchant-app does not call refunds yet. Nothing is open until it does.`), 'first merchant-app stops calling')
   assert.deepEqual(k.change([R, null, null], [L, '      refunds: [write]\n', ''], ['app-api-payments/app.yaml', '      refunds: [read]\n', ''],
-    ['guardrails/partners/card-processor.yaml', '  refunds:\n    sends: [amount, token]\n    ends: 2027-12-24\n    record: P-4\ncalls: [refunds]\n', ''],
-    ['deployments/apps/refunds/development.yaml', null, null], ['deployments/apps/refunds/staging.yaml', null, null], ['deployments/apps/refunds/production.yaml', null, null]), fine, 'then it goes, with every line that names it')
+    ['security-guardrails/partners/card-processor.yaml', '  refunds:\n    sends: [amount, token]\n    ends: 2027-12-24\n    record: P-4\ncalls: [refunds]\n', ''],
+    ['platform-deployments/apps/refunds/development.yaml', null, null], ['platform-deployments/apps/refunds/staging.yaml', null, null], ['platform-deployments/apps/refunds/production.yaml', null, null]), fine, 'then it goes, with every line that names it')
 })
 
 test('Pave retires refunds: the line in org changes, and the last file still stands in its repository', () => {
   const k = story(), line = /** @type {const} */ ([O, 'refunds: checkout', 'refunds: {team: checkout, retired: 2027-03-10}'])
   assert.ok(k.change([...line]).problems.includes(`${M} line 12: There is no app refunds. Is it planned? Make it first with pave app create refunds, or take this out until it is there.`), 'not while merchant-app still calls it')
   k.change([M, '    calls: [payments, refunds, payouts, partner', '    calls: [payments, payouts, partner'], [M, '    calls: [payments, refunds, payouts]', '    calls: [payments, payouts]'])
-  k.change(['deployments/apps/refunds/development.yaml', null, null], ['deployments/apps/refunds/staging.yaml', null, null], ['deployments/apps/refunds/production.yaml', null, null])
+  k.change(['platform-deployments/apps/refunds/development.yaml', null, null], ['platform-deployments/apps/refunds/staging.yaml', null, null], ['platform-deployments/apps/refunds/production.yaml', null, null])
   const over = k.change([...line])
   assert.deepEqual(over.problems, [], 'then the line changes')
   assert.deepEqual(over.notes, [`${L} line 13: refunds was retired. Take this line out.`, 'app-api-payments/app.yaml line 14: refunds was retired. Take this line out.',
-    'guardrails/partners/card-processor.yaml line 14: refunds was retired. Take this line out.', 'guardrails/partners/card-processor.yaml line 18: refunds was retired. Take this line out.'], 'an open door for an app that never comes again holds nothing up')
+    'security-guardrails/partners/card-processor.yaml line 14: refunds was retired. Take this line out.', 'security-guardrails/partners/card-processor.yaml line 18: refunds was retired. Take this line out.'], 'an open door for an app that never comes again holds nothing up')
   const again = checkChange({ ...k.files, [R]: '' }, { ...k.files, [R]: company[R].replace('tier: critical', 'tier: low') }, { today })
   assert.ok(linesOf(again.problems).includes('line 3: refunds was retired on 2027-03-10, and its name is never given again. Pick another.'), JSON.stringify(again.problems))
 })
@@ -83,12 +83,12 @@ describe('nobody makes room by taking everything away', () => {
   const without = (/** @type {string} */ start) => Object.fromEntries(Object.entries(company).filter(([file]) => !file.startsWith(start)))
   const said = (/** @type {string} */ start) => checkChange(company, without(start), { today }).problems.map(p => `${p.file} ${linesOf([p])}`)
   test('one partner, or all of them', () => {
-    assert.deepEqual(said('guardrails/partners/bank'), [`${P} line 21: bank is not open to payouts. Ask with pave partner request bank.`])
-    assert.ok(said('guardrails/partners/').includes(`${P} line 21: bank is not open to payouts. Ask with pave partner request bank.`))
+    assert.deepEqual(said('security-guardrails/partners/bank'), [`${P} line 21: bank is not open to payouts. Ask with pave partner request bank.`])
+    assert.ok(said('security-guardrails/partners/').includes(`${P} line 21: bank is not open to payouts. Ask with pave partner request bank.`))
   })
   test('all teams', () => assert.ok(said('org/teams/').includes(`${L} line 4: There is no team settlement.`)))
-  test('all rules', () => assert.deepEqual(said('guardrails/rules/'), ['guardrails/exceptions/sec-04-payouts.yaml line 5: There is no rule SEC-04.']))
-  for (const list of ['org/accounts.yaml', 'org/strong-accounts.yaml', 'org/guests.yaml', 'org/rota.yaml', 'org/repositories.yaml', 'guardrails/blocked.yaml', 'guardrails/build-versions.yaml', 'golden-paths/versions.yaml']) test(list, () => {
+  test('all rules', () => assert.deepEqual(said('security-guardrails/rules/'), ['security-guardrails/exceptions/sec-04-payouts.yaml line 5: There is no rule SEC-04.']))
+  for (const list of ['org/accounts.yaml', 'org/strong-accounts.yaml', 'org/guests.yaml', 'org/rota.yaml', 'org/repositories.yaml', 'security-guardrails/blocked.yaml', 'security-guardrails/build-versions.yaml', 'platform-golden-paths/versions.yaml']) test(list, () => {
     assert.deepEqual(said(list), [`${list} line 1: ${list} is gone, and others read it. Bring it back.`])
   })
 })
@@ -124,7 +124,7 @@ test('a new partner calls us', () => {
   const k = story()
   const door = /** @type {const} */ ([R, '      partner/card-processor: [reply]\n', '      partner/card-processor: [reply]\n      partner/bank: [reply]\n'])
   assert.deepEqual(k.change([...door]), refused(`${R} line 14: bank may not call refunds. Ask with pave partner request bank --answers.`), 'nobody asked Security')
-  assert.deepEqual(k.change(['guardrails/partners/bank.yaml', '    record: P-5\n', '    record: P-5\ncalls: [refunds]\n']), noted('guardrails/partners/bank.yaml line 14: refunds is not open to bank yet. Nothing is open until it is.'), "the bank's file first")
+  assert.deepEqual(k.change(['security-guardrails/partners/bank.yaml', '    record: P-5\n', '    record: P-5\ncalls: [refunds]\n']), noted('security-guardrails/partners/bank.yaml line 14: refunds is not open to bank yet. Nothing is open until it is.'), "the bank's file first")
   assert.deepEqual(k.change([...door]), fine, 'then refunds opens')
 })
 

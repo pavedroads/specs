@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What a team writes about its app: who may call it, what it calls, what it keeps. Pave, `golden-paths` and `guardrails` read it.
+What a team writes about its app: who may call it, what it calls, what it keeps. Pave, `platform-golden-paths` and `security-guardrails` read it.
 
 ## ADDED Requirements
 
 ### Requirement: One file says what the app is
 
-An app SHALL have one `app.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `tier`, `data` and `components`. It may have `resources`, nothing else at the top. `tier` says how long it may be down: critical (4 hours), standard (1 working day) or low (3 days). When somebody is called: `clusters/alarms`. `data` says who may look inside: confidential (its team and who is on call), internal (all of us) or public (anybody).
+An app SHALL have one `app.yaml` with `apiVersion`, `kind`, `name`, `owner`, `purpose`, `tier`, `data` and `components`. It may have `resources`, nothing else at the top. `tier` says how long it may be down: critical (4 hours), standard (1 working day) or low (3 days). When somebody is called: `platform-clusters/alarms`. `data` says who may look inside: confidential (its team and who is on call), internal (all of us) or public (anybody).
 
 #### Scenario: Nine lines are enough
 
@@ -17,7 +17,7 @@ An app SHALL have one `app.yaml` with `apiVersion`, `kind`, `name`, `owner`, `pu
 
 ### Requirement: Everything about a component stands in its block
 
-A component SHALL say its `type`, and may say `openTo`, `calls`, `uses`, `settings`, `secrets` (names only), `objectives` and `environments`. A job says its `schedule`: five fields of cron in quotes, every 5 minutes at most, or `by hand`. A worker uses exactly one topic, whose messages start its work. A key that does not go with the type SHALL be refused (`golden-paths/component-types`).
+A component SHALL say its `type`, and may say `openTo`, `calls`, `uses`, `settings`, `secrets` (names only), `objectives` and `environments`. A job says its `schedule`: five fields of cron in quotes, every 5 minutes at most, or `by hand`. A worker uses exactly one topic, whose messages start its work. A key that does not go with the type SHALL be refused (`platform-golden-paths/component-types`).
 
 #### Scenario: A schedule on a worker
 

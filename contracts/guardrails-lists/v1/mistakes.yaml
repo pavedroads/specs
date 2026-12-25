@@ -1,18 +1,18 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: A reason beside a blocked image
-  file: guardrails/blocked.yaml
+  file: security-guardrails/blocked.yaml
   from: "# R-1093"
   to: "# R-1093 has a flaw in its library"
   says:
     - "line 2: Write one digest and one run record on a line, and no reason: - sha256:<64 characters> # R-1093"
 - what: A blocked image without its record
-  file: guardrails/blocked.yaml
+  file: security-guardrails/blocked.yaml
   from: " # R-1093"
   to: ""
   says:
     - "line 2: Write one digest and one run record on a line, and no reason: - sha256:<64 characters> # R-1093"
 - what: Nothing is blocked
-  file: guardrails/blocked.yaml
+  file: security-guardrails/blocked.yaml
   from: "- sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef # R-1093\n"
   to: ""

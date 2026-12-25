@@ -1,25 +1,25 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: A word from elsewhere
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "  staging: ["
   to: "  test: ["
   says:
     - "line 7: test is not an environment. Did you mean staging?"
 - what: A partner in our own house
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "[api.bank.example]"
   to: "[10.0.0.7]"
   says:
     - "line 8: addresses: 10.0.0.7 is no full host name of a partner."
 - what: A name inside our clusters
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "[api.bank.example]"
   to: "[db.svc.cluster.local]"
   says:
     - "line 8: addresses: db.svc.cluster.local is no full host name of a partner."
 - what: A star in an address
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "[api.bank.example]"
   to: "[\"*.bank.example\"]"
   says:
@@ -31,53 +31,53 @@
   says:
     - "line 21: card-processor is not open to payouts. Ask with pave partner request card-processor."
 - what: A way without an end
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "    ends: 2027-12-24\n"
   to: ""
   says:
     - "line 10: payouts: ends is missing."
 - what: A way that nobody agreed to
-  file: guardrails/partners/bank.yaml
+  file: security-guardrails/partners/bank.yaml
   from: "    record: P-5\n"
   to: ""
   says:
     - "line 10: payouts: record is missing."
 - what: A rule that is not there
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "rule: SEC-04"
   to: "rule: SEC-44"
   says:
     - "line 5: There is no rule SEC-44."
 - what: Too long
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "ends: 2027-04-03"
   to: "ends: 2027-08-31"
   says:
     - "line 9: ends: 30 days at most. Ask again when it is over."
 - what: One day too long
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "ends: 2027-04-03"
   to: "ends: 2027-04-10"
   says:
     - "line 9: ends: 30 days at most. Ask again when it is over."
 - what: Thirty days to the day
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "ends: 2027-04-03"
   to: "ends: 2027-04-09"
 - what: The second person
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "rule: SEC-04"
   to: "rule: SEC-03"
   says:
     - "line 5: There is no exception for SEC-03. Nobody leaves out a signature or the second person."
 - what: Without a signature
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "rule: SEC-04"
   to: "rule: SEC-01"
   says:
     - "line 5: There is no exception for SEC-01. Nobody leaves out a signature or the second person."
 - what: An exception without its record
-  file: guardrails/exceptions/sec-04-payouts.yaml
+  file: security-guardrails/exceptions/sec-04-payouts.yaml
   from: "record: E-12\n"
   to: ""
   says:

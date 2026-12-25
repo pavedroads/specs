@@ -28,10 +28,10 @@ const gitHub = (files, odd = () => undefined) => /** @type {typeof fetch} */ (as
   return new Response(gzipSync(Buffer.concat([...own.map(([path, text]) => packed(`${repository}-main/${path}`, text)), Buffer.alloc(1024)])))
 })
 const practice = `apiVersion: pavedroads.dev/v1\nkind: App\nname: practice-app\nowner: platform\npurpose: Shows every night that a release goes out\ntier: low\ndata: internal\ncomponents:\n  api: {type: api}\n`
-const cellOf = (/** @type {string} */ app) => company['deployments/apps/refunds/staging.yaml'].replaceAll('refunds', app)
+const cellOf = (/** @type {string} */ app) => company['platform-deployments/apps/refunds/staging.yaml'].replaceAll('refunds', app)
 
 test('everything on main is read, and nothing else', async () => {
-  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'golden-paths/start/node/app.yaml': practice })), company)
+  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'platform-golden-paths/start/node/app.yaml': practice })), company)
 })
 test('ledger opened its door a second ago: the check never reads the copy of five minutes ago', async () => {
   /** @type {string[]} */
@@ -76,17 +76,17 @@ test('org names an app whose repository is not there yet', async () => {
   assert.deepEqual(await companyOnMain(gitHub(rest)), rest)
 })
 test('the first real app comes, and the cells of our practice apps stand in nobody\'s way', async () => {
-  const cell = 'deployments/apps/practice-app/production.yaml'
-  const platform = Object.fromEntries(Object.entries(company).filter(([file]) => !/^[^/]+\/app\.yaml$|^deployments\//.test(file)))
-  const main = await companyOnMain(gitHub({ ...platform, 'golden-paths/practice/practice-app/app.yaml': practice, [cell]: cellOf('practice-app').replace('environment: staging', 'environment: production') }))
+  const cell = 'platform-deployments/apps/practice-app/production.yaml'
+  const platform = Object.fromEntries(Object.entries(company).filter(([file]) => !/^[^/]+\/app\.yaml$|^platform-deployments\//.test(file)))
+  const main = await companyOnMain(gitHub({ ...platform, 'platform-golden-paths/practice/practice-app/app.yaml': practice, [cell]: cellOf('practice-app').replace('environment: staging', 'environment: production') }))
   const first = checkChange(main, { ...main, 'app-api-ledger/app.yaml': company['app-api-ledger/app.yaml'] }, { today })
-  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^(deployments|golden-paths)\//.test(file)), [], 'and the practice app needs no line in org')
-  const stranger = checkChange(main, { ...main, 'deployments/apps/fees/staging.yaml': cellOf('fees') }, { today })
+  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^platform-(deployments|golden-paths)\//.test(file)), [], 'and the practice app needs no line in org')
+  const stranger = checkChange(main, { ...main, 'platform-deployments/apps/fees/staging.yaml': cellOf('fees') }, { today })
   assert.deepEqual(linesOf(stranger.problems), ['line 3: There is no app fees.'], 'a cell without an app is refused as before')
 })
 test('a cell that stands there without its app holds up nobody else', async () => {
-  const main = await companyOnMain(gitHub({ ...company, 'deployments/apps/fees/staging.yaml': cellOf('fees') }))
-  const next = checkChange(main, { ...main, 'deployments/apps/refunds/staging.yaml': company['deployments/apps/refunds/staging.yaml'].replace('REFUND_WINDOW_DAYS: 120', 'REFUND_WINDOW_DAYS: 60') }, { today })
+  const main = await companyOnMain(gitHub({ ...company, 'platform-deployments/apps/fees/staging.yaml': cellOf('fees') }))
+  const next = checkChange(main, { ...main, 'platform-deployments/apps/refunds/staging.yaml': company['platform-deployments/apps/refunds/staging.yaml'].replace('REFUND_WINDOW_DAYS: 120', 'REFUND_WINDOW_DAYS: 60') }, { today })
   assert.deepEqual(next.problems, [])
   assert.deepEqual(linesOf(next.notes), ['line 3: This was wrong before, so it holds nothing up: There is no app fees.'])
 })
@@ -103,17 +103,17 @@ test('GitHub is away for twenty seconds: the check waits for it, and nobody has 
 })
 
 describe('unknown is never read as empty', { concurrency: true }, () => {
-  const whole = gzipSync(Buffer.concat([packed('guardrails-main/partners/bank.yaml', company['guardrails/partners/bank.yaml']), Buffer.alloc(1024)]))
+  const whole = gzipSync(Buffer.concat([packed('security-guardrails-main/partners/bank.yaml', company['security-guardrails/partners/bank.yaml']), Buffer.alloc(1024)]))
   /** @type {[string, () => Response, RegExp][]} */
   const answers = [
-    ['that it is not there', () => new Response('404', { status: 404 }), /^We could not read pavedroads\/guardrails: GitHub says that it is not there\. It is not you\. Try again in a minute\.$/],
+    ['that it is not there', () => new Response('404', { status: 404 }), /^We could not read pavedroads\/security-guardrails: GitHub says that it is not there\. It is not you\. Try again in a minute\.$/],
     ['nothing about main', () => new Response('001e# service=git-upload-pack\n0000'), /GitHub did not answer, or sent only a part/],
     ['503', () => new Response('busy', { status: 503 }), /GitHub answered 503/],
     ['half of it', () => new Response(whole.subarray(0, whole.length >> 1)), /GitHub did not answer, or sent only a part/],
     ['a page for people', () => new Response('<html>busy</html>'), /GitHub did not answer, or sent only a part/]
   ]
-  for (const [what, answer, says] of answers) test(`GitHub says ${what} for guardrails`, async () => {
-    await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/guardrails/') ? answer() : undefined)), [0, 10, 20]), error => error instanceof Unreadable && says.test(error.message))
+  for (const [what, answer, says] of answers) test(`GitHub says ${what} for security-guardrails`, async () => {
+    await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/security-guardrails/') ? answer() : undefined)), [0, 10, 20]), error => error instanceof Unreadable && says.test(error.message))
   })
   test('org has no list of repositories', async () => {
     const { 'org/repositories.yaml': _, ...rest } = company
@@ -121,7 +121,7 @@ describe('unknown is never read as empty', { concurrency: true }, () => {
   })
   test('a second try is enough', async () => {
     let asked = 0
-    const files = await companyOnMain(gitHub(company, at => (at.includes('/guardrails/') && asked++ === 0 ? new Response(whole.subarray(0, 40)) : undefined)))
-    assert.ok(files['guardrails/partners/bank.yaml'])
+    const files = await companyOnMain(gitHub(company, at => (at.includes('/security-guardrails/') && asked++ === 0 ? new Response(whole.subarray(0, 40)) : undefined)))
+    assert.ok(files['security-guardrails/partners/bank.yaml'])
   })
 })

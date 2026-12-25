@@ -27,7 +27,7 @@ Pave SHALL give the command, the portal and an agent the same code and words for
 
 ### Requirement: Every caller is somebody
 
-The API SHALL take an ask only from a person or an agent that has signed in, or from a program of ours with a short pass, and write down who it was, and who stands behind an agent. A yes is given on the approval page (`guardrails/approval`): Pave SHALL send a person there, refuse an agent, and believe only `pave-approval`, which calls Pave and is never called.
+The API SHALL take an ask only from a person or an agent that has signed in, or from a program of ours with a short pass, and write down who it was, and who stands behind an agent. A yes is given on the approval page (`security-guardrails/approval`): Pave SHALL send a person there, refuse an agent, and believe only `pave-approval`, which calls Pave and is never called.
 
 #### Scenario: An agent tries to say yes
 
