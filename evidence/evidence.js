@@ -52,6 +52,8 @@ function times(statement, predicate, now, deciding) {
   // `!(a <= b)` also refuses a time that does not exist.
   if (!(Date.parse(end) - from <= most * 60_000)) return [`It counts for ${most >= 120 ? `${most / 60} hours` : `${most} minutes`} at most, and this one says more.`]
   if (kind === 'ready' && !deciding) return []
+  // Clocks differ a little. More than that is a statement for later, and it would count longer than anybody agreed to.
+  if (from > now.getTime() + 60_000) return [`It was signed for ${predicate.looked ?? predicate.timestamp}, and that is still to come.`]
   return now.getTime() < Date.parse(end) ? [] : [`It ended at ${end}.`]
 }
 

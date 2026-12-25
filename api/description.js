@@ -38,7 +38,8 @@ export const calls = Object.entries(description.paths).flatMap(([path, item]) =>
 export function callFor(method, path) {
   for (const call of calls) {
     const hit = call.method === method ? call.form.exec(path) : undefined
-    if (hit) return { call, words: Object.fromEntries(call.names.map((name, i) => [name, decodeURIComponent(hit[i + 1])])) }
+    // An address such as /v1/apps/%ff names nothing.
+    if (hit) try { return { call, words: Object.fromEntries(call.names.map((name, i) => [name, decodeURIComponent(hit[i + 1])])) } } catch { return undefined }
   }
 }
 

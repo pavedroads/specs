@@ -16,8 +16,12 @@ import { address, handbook, pageOf, site, title } from '../words.js'
 /** @typedef {{ status: number, body: any, headers?: Record<string, string> }} Answer */
 /** @typedef {{ name: string, kind: 'person' | 'agent' | 'pave-approval' | 'letterbox', signedInAt?: number, me?: any }} Caller */
 
+/** A map with nothing in it but what we put there: an ordinary one knows a `constructor` too. @param {[string, any][]} pairs @returns {Record<string, any>} */
+const named = pairs => Object.assign(Object.create(null), Object.fromEntries(pairs))
+/** Only the words. Whatever else somebody sends in place of a name is refused by the form. @param {Record<string, any>} values @returns {Record<string, string>} */
+const wordsIn = values => Object.fromEntries(Object.entries(values).filter(([, value]) => typeof value === 'string'))
 const operation = (/** @type {string} */ id) => /** @type {Call} */ (calls.find(call => call.operation.operationId === id)).operation
-const [first] = examplesOf(operation('apps')), people = Object.fromEntries(examplesOf(operation('me')).filter(one => one.status === 200).map(one => [one.name, one.value]))
+const [first] = examplesOf(operation('apps')), people = named(examplesOf(operation('me')).filter(one => one.status === 200).map(one => [one.name, one.value]))
 const agents = examplesOf(operation('agents'))[0].value.agents
 /** @param {string} team  the people who can agree there */
 const approvers = team => Object.values(people).filter(me => me.teams.some((/** @type {any} */ one) => one.team === team && ['approver', 'platform', 'security'].includes(one.role))).map(me => me.name.split(' ')[0])
@@ -32,7 +36,7 @@ export class StandIn {
     /** One answer for a call until somebody takes it away: { release: 'a-serious-flaw' }. @type {Record<string, string>} */
     this.prefer = {}
     /** @type {Record<string, string>} */
-    this.apps = Object.fromEntries(first.value.apps.map((/** @type {any} */ app) => [app.name, app.team]))
+    this.apps = named(first.value.apps.map((/** @type {any} */ app) => [app.name, app.team]))
     /** @type {Map<string, { text: string, answer: Answer }>} */
     this.keys = new Map()
     /** @type {Map<string, number>} */
@@ -53,7 +57,10 @@ export class StandIn {
 
   /** @param {Asked} asked @returns {Answer} */
   #answer(asked) {
-    const url = new URL(asked.path, 'http://pave'), found = callFor(asked.method, url.pathname), caller = this.#caller(asked.headers?.authorization)
+    // `//` at the beginning would be the name of another computer.
+    const url = URL.parse(asked.path.replace(/^\/+/, '/'), 'http://pave')
+    if (!url) return no(400, 'We can\'t read this address.', 'not-a-word')
+    const found = callFor(asked.method, url.pathname), caller = this.#caller(asked.headers?.authorization)
     this.asked.push({ ...asked, who: caller?.name })
     if (!found) return no(404, `Pave has no call ${asked.method} ${url.pathname}.`, 'not-found')
     const { call, words } = found, { operation: about } = call, query = Object.fromEntries(url.searchParams), plan = query.plan === 'yes'
@@ -67,10 +74,10 @@ export class StandIn {
       return one ? { status: one.status, body: this.#named(one, values) } : no(400, `This call has no example ${wanted ?? code}. There is ${examples.map(example => example.name).join(', ')}.`, 'not-a-word')
     }
     if (caller.kind === 'person' && !caller.me) return no(403, `Pave knows nobody called ${caller.name}. A line in org/teams opens the doors.`, 'not-your-role')
-    const missing = this.#missing(values)
+    const missing = this.#missing(wordsIn(values))
     if (missing) return no(404, `There is nothing called ${missing} here.`, 'not-found')
     // A no for this person alone counts when their role is not enough. One for this person and this record counts always.
-    const may = this.#may(call, caller, values), enough = may ? 2 : 1
+    const may = this.#may(call, caller, wordsIn(values)), enough = may ? 2 : 1
     const own = examples.find(example => example.status === 403 && fits(example.when, { ...values, who: caller.kind === 'agent' ? 'agent' : caller.name }) >= enough)
     if (own) return { status: 403, body: this.#named(own, values) }
     if (!may) {
@@ -123,11 +130,13 @@ export class StandIn {
     return one ? { status: one.status, body: this.#named(one, values) } : no(404, `There is nothing called ${values.record ?? values.app ?? 'this'} here.`, 'not-found')
   }
 
-  /** The examples speak of refunds in Checkout. For another app its own names take their place. @param {import('../api/description.js').Example} example @param {Record<string, any>} values */
-  #named(example, values) {
+  /** The examples speak of refunds in Checkout. For another app its own names take their place. @param {import('../api/description.js').Example} example @param {Record<string, any>} all */
+  #named(example, all) {
+    const values = wordsIn(all)
     const app = values.app ?? (this.apps[values.name] === undefined && values.type ? values.name : undefined), told = example.name in this.apps ? example.name : 'refunds'
     if (!app || app === told || (typeof example.when === 'object' && 'app' in example.when)) return example.value
     const team = this.apps[app] ?? values.team, before = this.apps[told]
+    if (!team) return example.value
     const swap = /** @type {[string, string][]} */ ([[told, app], [before, team], [title(before), title(team)], [approvers(before).join(' or '), approvers(team).join(' or ')], [approvers(before).join('","'), approvers(team).join('","')]])
     return JSON.parse(swap.reduce((text, [old, fresh]) => text.replace(new RegExp(`(?<![\\w-])${old}(?![\\w-])`, 'g'), fresh), JSON.stringify(example.value)))
   }
@@ -191,13 +200,19 @@ export class StandIn {
   /** Listens on this computer only. Port 0 takes a free one. @param {number} [port] @returns {Promise<{ port: number, address: string, close: () => Promise<void> }>} */
   async listen(port = 0) {
     const server = createServer(async (ask, answer) => {
-      let text = ''
-      for await (const piece of ask) text += piece
-      /** @type {Answer | undefined} */
+      /** @type {Answer} */
       let said
-      let body
-      try { body = text ? JSON.parse(text) : undefined } catch { said = no(400, 'This is not JSON.', 'not-a-word') }
-      said ??= this.answer({ method: ask.method ?? 'GET', path: ask.url ?? '/', headers: ask.headers, body })
+      try {
+        let text = '', body
+        for await (const piece of ask) text += piece
+        try { body = text ? JSON.parse(text) : undefined } catch { said = no(400, 'This is not JSON.', 'not-a-word') }
+        said ??= this.answer({ method: ask.method ?? 'GET', path: ask.url ?? '/', headers: ask.headers, body })
+      } catch (error) {
+        // One odd ask may not stop the others. Somebody who hung up reads no answer.
+        if (ask.destroyed && !ask.complete) return
+        console.error(error)
+        said = no(503, 'The stand-in made a mistake. This is our turn, not yours.', 'our-turn')
+      }
       answer.writeHead(said.status, { ...json, ...said.headers }).end(JSON.stringify(said.body))
     })
     await new Promise((done, failed) => server.once('error', failed).listen(port, '127.0.0.1', () => done(undefined)))
