@@ -14,7 +14,7 @@ import { address, handbook, pageOf, site, title } from '../words.js'
 /** @typedef {import('../api/description.js').Call} Call */
 /** @typedef {{ method: string, path: string, headers?: Record<string, string | string[] | undefined>, body?: any }} Asked */
 /** @typedef {{ status: number, body: any, headers?: Record<string, string> }} Answer */
-/** @typedef {{ name: string, kind: 'person' | 'agent' | 'pave-approval' | 'letterbox' | 'task' | 'agents-place' | 'model-door', signedInAt?: number, me?: any }} Caller */
+/** @typedef {{ name: string, kind: 'person' | 'agent' | 'pave-approval' | 'letterbox' | 'task' | 'agents-place' | 'model-door' | 'look-door', signedInAt?: number, me?: any }} Caller */
 
 /** A map with nothing in it but what we put there: an ordinary one knows a `constructor` too. @param {[string, any][]} pairs @returns {Record<string, any>} */
 const named = pairs => Object.assign(Object.create(null), Object.fromEntries(pairs))
@@ -152,7 +152,7 @@ export class StandIn {
     if (name === 'pave-approval') return { name, kind: 'pave-approval' }
     if (/^letterbox-(development|staging|production)$/.test(name)) return { name, kind: 'letterbox' }
     if (/^r-\d+$/.test(name)) return { name, kind: 'task' }
-    if (name === 'agents-place' || name === 'model-door') return { name, kind: name }
+    if (['agents-place', 'model-door', 'look-door'].includes(name)) return { name, kind: /** @type {Caller['kind']} */ (name) }
     if (agents.some((/** @type {any} */ agent) => agent.name === name)) return { name, kind: 'agent' }
     return { name, kind: 'person', signedInAt: claims.auth_time, me: people[name] }
   }

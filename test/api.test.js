@@ -51,7 +51,7 @@ describe('the description is whole', () => {
       if (!open) for (const code of ['401', '403', '503']) assert.ok(codes.includes(code), `${method} ${path} says nothing about ${code}`)
       if (operation.requestBody) assert.ok(codes.includes('400'), `${method} ${path} says nothing about 400`)
       if (/\{/.test(path)) assert.ok(codes.includes('404') || operation['x-who'].includes('letterbox'), `${method} ${path} says nothing about 404`)
-      if (method === 'POST' && !operation['x-who'].some((/** @type {string} */ who) => ['pave-approval', 'letterbox', 'model-door'].includes(who))) assert.ok(operation.parameters.some((/** @type {any} */ one) => one.name === 'Idempotency-Key'), `${method} ${path} has no key`)
+      if (method === 'POST' && !operation['x-who'].some((/** @type {string} */ who) => ['pave-approval', 'letterbox', 'model-door', 'look-door'].includes(who))) assert.ok(operation.parameters.some((/** @type {any} */ one) => one.name === 'Idempotency-Key'), `${method} ${path} has no key`)
       for (const code of codes) assert.ok(code in exitCodes, `${method} ${path}: the command does not know ${code}`)
     }
   })
@@ -91,6 +91,14 @@ describe('an ask that does not fit gets a sentence', () => {
     ['a card number', { ...good, reason: 'Customer with card 4242 4242 4242 4242 waits' }, ['This looks like a card number, and a run record is kept for years. Nothing was written. Name the incident instead, such as INC-209.']],
     ['nothing at all', undefined, ['Say in JSON what you ask for.']], ['a list', [], ['An ask is JSON with keys and values.']]
   ])) test(what, () => assert.deepEqual(wrongWithAsk(create, body && !Array.isArray(body) ? JSON.parse(JSON.stringify(body)) : body), says))
+  test('a word that the tool does not know, and a line that moves a cursor', () => {
+    const [word, door] = ['word', 'answerLook'].map(id => /** @type {any} */ (calls.find(call => call.operation.operationId === id)))
+    assert.deepEqual(wrongWithAsk(word, { word: 'setings' }), ['word: setings does not exist. Did you mean settings?'])
+    assert.equal(wrongWithAsk(word, { word: 'cat /etc/passwd' }).length, 1)
+    assert.deepEqual(wrongWithAsk(door, { number: 1, lines: ['PORT = 8080', ''] }), [])
+    for (const line of ['\x1b[2J', '\x1b]0;title\x07', 'a\u202Eb', 'a\rb', 'a\nb', 'x'.repeat(401)]) assert.equal(wrongWithAsk(door, { number: 1, lines: [line] }).length, 1, JSON.stringify(line))
+    for (const body of [{}, { open: true }, { over: 'because' }, { over: 'time', refused: 'both at once' }]) assert.notDeepEqual(wrongWithAsk(door, body), [])
+  })
   test('two things about a person at once', () => assert.deepEqual(wrongWithAsk(people, { person: 'owen-price', role: 'engineer', leaves: true }), ['Say one thing about them: role, to, away or leaves.']))
   test('a plan needs no sealed value, so nothing sealed travels for it', () => {
     const secret = /** @type {any} */ (calls.find(call => call.operation.operationId === 'setSecret')), { sealed, ...ask } = secret.operation.requestBody.content['application/json'].examples.staging.value
