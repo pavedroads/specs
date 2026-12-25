@@ -71,12 +71,7 @@ A name (lower case, digits, hyphens, at most 20) and a type SHALL never change. 
 
 ### Requirement: An app has one name, and its repository is called after it
 
-The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. A repository that has only the name of the app, the form of before, SHALL be understood too. No app can be called like a word, a repository or a program of ours, and nothing of ours SHALL ever be read as an app.
-
-#### Scenario: Which app lives here?
-
-- **WHEN** a program asks which app lives in `app-web-merchant-app`, in `payments` and in `app-api-pave`
-- **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool
+The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. A repository that has only the name of the app, the form of before, SHALL be understood too.
 
 #### Scenario: The file in app-api-payments says payments
 
@@ -88,9 +83,37 @@ The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-pa
 - **WHEN** Leila writes `calls: [app-api-payments]`
 - **THEN** the check refuses: "There is no app app-api-payments. Did you mean payments?"
 
+### Requirement: Nothing of ours is ever read as an app
+
+No app SHALL be called like a word, a repository or a program of ours, or begin with `app-`. A repository that names one of them behind its type SHALL lead to no app. Our own store keeps the image of an app under the app's name, so it would lie in the place of our tool.
+
+#### Scenario: Which app lives here?
+
+- **WHEN** a program asks which app lives in `app-web-merchant-app`, in `payments` and in `app-api-pave`
+- **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool
+
 ### Requirement: The list in org ties an app to its repository
 
-`org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. A new line SHALL have the type in front: `app-api-loyalty: merchants`. A line of before without it holds nothing up. A repository gets another name once, when the type comes in front: `app-api-payments: {team: checkout, was: payments}`. `was` SHALL name the same app, and never change or go. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images. org writes the new name first, and GitHub has it a minute later: until then the app SHALL be found under `was`.
+`org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. A new line SHALL have the type in front: `app-api-loyalty: merchants`. A line of before without it holds nothing up.
+
+#### Scenario: A new app without its type
+
+- **WHEN** Merchants writes `loyalty: merchants`
+- **THEN** the check refuses: "loyalty: the repository of a new app has its type in front. Write app-api-loyalty, or another type in place of api: web, worker, job, custom."
+
+#### Scenario: The same name with another type
+
+- **WHEN** Merchants writes `app-web-payments: merchants`
+- **THEN** the check refuses: "app-web-payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
+
+#### Scenario: A new app in a repository that org calls otherwise
+
+- **WHEN** the file of loyalty lies in `app-web-loyalty`, and org says `app-api-loyalty: merchants`
+- **THEN** the check refuses: "org says loyalty lives in app-api-loyalty, and this repository is called app-web-loyalty. pave app create gives a repository its name."
+
+### Requirement: A repository says what it was called before
+
+A repository gets another name once, when the type comes in front: `app-api-payments: {team: checkout, was: payments}`. `was` SHALL name the same app, and never change or go. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
 
 #### Scenario: One app gets its new repository
 
@@ -102,11 +125,6 @@ The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-pa
 - **WHEN** one change in org gives all six apps their new line
 - **THEN** nothing is wrong, in org and in each app, before and after GitHub has the new names
 
-#### Scenario: The minute before GitHub knows the new name
-
-- **WHEN** somebody asks for a check while `app-api-payments` is still called payments at GitHub
-- **THEN** the file of payments is found there, and the check says nothing of it
-
 #### Scenario: A line that just goes
 
 - **WHEN** `app-api-payments: checkout` takes the place of `payments: checkout`
@@ -117,17 +135,11 @@ The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-pa
 - **WHEN** somebody writes `app-api-evil: {team: merchants, was: payments}`
 - **THEN** the check refuses: "app-api-evil: was can only say evil, the name of the same app. Nobody gets the place of another one."
 
-#### Scenario: The same name with another type
+### Requirement: An app is found while its repository gets the new name
 
-- **WHEN** Merchants writes `app-web-payments: merchants`
-- **THEN** the check refuses: "app-web-payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
+org writes the new name first, and GitHub has it about a minute later. Until then the app SHALL be found under `was`, and no check SHALL say anything of it.
 
-#### Scenario: A new app without its type
+#### Scenario: The minute before GitHub knows the new name
 
-- **WHEN** Merchants writes `loyalty: merchants`
-- **THEN** the check refuses: "loyalty: the repository of a new app has its type in front. Write app-api-loyalty, or another type in place of api: web, worker, job, custom."
-
-#### Scenario: A new app in a repository that org calls otherwise
-
-- **WHEN** the file of loyalty lies in `app-web-loyalty`, and org says `app-api-loyalty: merchants`
-- **THEN** the check refuses: "org says loyalty lives in app-api-loyalty, and this repository is called app-web-loyalty. pave app create gives a repository its name."
+- **WHEN** somebody asks for a check while `app-api-payments` is still called payments at GitHub
+- **THEN** the file of payments is found there, and the check says nothing of it
