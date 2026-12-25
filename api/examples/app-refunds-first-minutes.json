@@ -70,6 +70,11 @@
     "waitsFor": "the first version in staging"
   },
   "partners": [],
+  "addresses": {
+    "development": [
+      "http://refunds.development.pavedroads.localhost:7080"
+    ]
+  },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=checkout",
     "wiki": "https://github.com/pavedroads/checkout/wiki",

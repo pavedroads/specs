@@ -397,6 +397,19 @@
       "cost": 40
     }
   ],
+  "addresses": {
+    "production": [
+      "http://desk-payouts.staff.production.pavedroads.localhost:7080"
+    ],
+    "staging": [
+      "http://desk-payouts.staff.staging.pavedroads.localhost:7080",
+      "http://payouts.staging.pavedroads.localhost:7080"
+    ],
+    "development": [
+      "http://desk-payouts.staff.development.pavedroads.localhost:7080",
+      "http://payouts.development.pavedroads.localhost:7080"
+    ]
+  },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=settlement",
     "wiki": "https://github.com/pavedroads/settlement/wiki",

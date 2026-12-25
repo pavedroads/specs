@@ -363,6 +363,15 @@
     "open": 0
   },
   "partners": [],
+  "addresses": {
+    "production": [],
+    "staging": [
+      "http://ledger.staging.pavedroads.localhost:7080"
+    ],
+    "development": [
+      "http://ledger.development.pavedroads.localhost:7080"
+    ]
+  },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=settlement",
     "wiki": "https://github.com/pavedroads/settlement/wiki",
