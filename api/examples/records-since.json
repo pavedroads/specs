@@ -1,0 +1,38 @@
+[
+  {
+    "apiVersion": "pavedroads.dev/v1",
+    "kind": "RunRecord",
+    "record": "R-1077",
+    "ask": "release",
+    "app": "refunds",
+    "team": "checkout",
+    "state": "done",
+    "asked": {
+      "person": "leila-haddad",
+      "at": "2027-09-06T12:40:00Z"
+    },
+    "wrote": [
+      {
+        "person": "leila-haddad",
+        "at": "2027-09-06T10:05:00Z"
+      }
+    ],
+    "read": [
+      {
+        "person": "sofia-marques",
+        "at": "2027-09-06T11:20:00Z"
+      }
+    ],
+    "agreed": [
+      {
+        "person": "sofia-marques",
+        "at": "2027-09-06T12:47:00Z",
+        "note": "rehearsal"
+      }
+    ],
+    "reason": "Customers can ask for a refund for 120 days instead of 90",
+    "ended": "2027-09-06T13:40:00Z",
+    "page": "http://portal.pavedroads.localhost:7080/records/R-1077",
+    "last": "sha256:f8f6e8abee84ebc01bf6bebf1bc7cf11416f2bff6a175754cd287e007b0d2980"
+  }
+]

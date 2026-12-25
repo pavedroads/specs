@@ -1,0 +1,46 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "days": 30,
+  "parts": [
+    {
+      "name": "api",
+      "type": "api",
+      "calledWhen": "at this pace a month's allowed failures are used up in 5 days, or no copy is ready",
+      "goals": {
+        "goals": [
+          {
+            "what": "answered",
+            "goal": 99.9,
+            "is": 99.982,
+            "used": 311,
+            "allowed": 1728
+          },
+          {
+            "what": "slowest",
+            "goal": 500,
+            "is": 310
+          }
+        ]
+      }
+    },
+    {
+      "name": "sender",
+      "type": "worker",
+      "calledWhen": "the oldest message waits longer than the goal",
+      "goals": {
+        "goals": [
+          {
+            "what": "oldest",
+            "goal": 300000,
+            "is": 42000
+          }
+        ]
+      }
+    }
+  ],
+  "onCall": {
+    "name": "Chloe Dubois",
+    "until": "2027-09-20T08:00:00Z"
+  },
+  "alarms": []
+}

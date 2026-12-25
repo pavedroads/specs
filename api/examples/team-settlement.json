@@ -1,0 +1,93 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "settlement",
+  "purpose": "Keeps the books, pays businesses out",
+  "buddy": "checkout",
+  "people": [
+    {
+      "name": "Marta Nowak",
+      "role": "approver",
+      "lead": true
+    },
+    {
+      "name": "Ravi Shah",
+      "role": "approver"
+    },
+    {
+      "name": "Chloe Dubois",
+      "role": "engineer",
+      "onCall": true
+    }
+  ],
+  "budget": {
+    "used": 392,
+    "limit": 400
+  },
+  "apps": [
+    {
+      "name": "ledger",
+      "version": "v1.6.0",
+      "healthy": true,
+      "cost": 220,
+      "keepsPromise": true
+    },
+    {
+      "name": "payouts",
+      "version": "v1.3.2",
+      "healthy": true,
+      "cost": 172,
+      "keepsPromise": true
+    }
+  ],
+  "waits": {
+    "list": [
+      {
+        "what": "payouts v1.4.0",
+        "since": "2027-09-13T15:20:00Z",
+        "who": [
+          "Marta Nowak",
+          "Ravi Shah"
+        ],
+        "record": "R-1090",
+        "yes": "http://approve.pavedroads.localhost:7080/requests/R-1090"
+      }
+    ]
+  },
+  "morning": {
+    "list": [
+      {
+        "kind": "alarm",
+        "app": "ledger",
+        "what": "its disk is 70% full"
+      },
+      {
+        "kind": "put-aside",
+        "app": "ledger",
+        "what": "a message failed five times",
+        "message": "ledger-41"
+      },
+      {
+        "kind": "update",
+        "app": "ledger",
+        "what": "an update waited 14 days",
+        "link": "https://github.com/pavedroads/ledger/pull/73"
+      },
+      {
+        "kind": "finding",
+        "app": "payouts",
+        "what": "SEC-04, last day 17 September 2027",
+        "link": "https://github.com/pavedroads/payouts/pull/41"
+      },
+      {
+        "kind": "merged",
+        "app": "payouts",
+        "what": "2 small updates",
+        "link": "https://github.com/pavedroads/payouts/pull/44"
+      }
+    ]
+  },
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects",
+    "wiki": "https://github.com/pavedroads/settlement/wiki"
+  }
+}

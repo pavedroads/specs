@@ -1,0 +1,170 @@
+{
+  "apiVersion": "pavedroads.dev/v1",
+  "kind": "RunRecord",
+  "record": "R-1077",
+  "ask": "release",
+  "app": "refunds",
+  "team": "checkout",
+  "state": "open",
+  "asked": {
+    "person": "leila-haddad",
+    "at": "2027-09-06T12:40:00Z"
+  },
+  "wrote": [
+    {
+      "person": "leila-haddad",
+      "at": "2027-09-06T10:05:00Z"
+    }
+  ],
+  "read": [
+    {
+      "person": "sofia-marques",
+      "at": "2027-09-06T11:20:00Z"
+    }
+  ],
+  "agreed": [
+    {
+      "person": "sofia-marques",
+      "at": "2027-09-06T12:47:00Z",
+      "note": "rehearsal"
+    }
+  ],
+  "reason": "Customers can ask for a refund for 120 days instead of 90",
+  "page": "http://portal.pavedroads.localhost:7080/records/R-1077",
+  "waitsFor": "10 minutes of real calls",
+  "since": "2027-09-06T12:47:40Z",
+  "usually": "53 minutes after the yes",
+  "entries": [
+    {
+      "n": 1,
+      "at": "2027-09-06T12:40:00Z",
+      "who": "leila-haddad",
+      "what": "asked",
+      "data": {
+        "version": "v1.1.0",
+        "image": "sha256:9f2c61d4b0a75e83c1f64d02a8be39571c0d6fe2748b5a91d3e0c7f6421be07b",
+        "before": {
+          "version": "v1.0.0",
+          "image": "sha256:1f0e5b7a9c3d42668b1a7e90f5d2c4b68e3a90171d5c2f4b7a6893e0c1d2f3a4"
+        },
+        "changes": [
+          {
+            "what": "api: copies",
+            "from": 2,
+            "to": 3
+          },
+          {
+            "what": "api: REFUND_WINDOW_DAYS",
+            "from": "90",
+            "to": "120"
+          }
+        ],
+        "pull-requests": [
+          "refunds 57"
+        ],
+        "with": "pave"
+      },
+      "before": null,
+      "digest": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5"
+    },
+    {
+      "n": 2,
+      "at": "2027-09-06T12:40:04Z",
+      "who": "pave",
+      "what": "checked",
+      "data": {
+        "says": "no rule says no",
+        "rules": [
+          {
+            "rule": "SEC-01",
+            "version": 1,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-02",
+            "version": 2,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-03",
+            "version": 4,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-04",
+            "version": 3,
+            "answer": "passed",
+            "limits": {
+              "serious": "14 days"
+            }
+          },
+          {
+            "rule": "SEC-05",
+            "version": 1,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-06",
+            "version": 2,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-07",
+            "version": 2,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-08",
+            "version": 1,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-09",
+            "version": 1,
+            "answer": "passed"
+          },
+          {
+            "rule": "SEC-10",
+            "version": 2,
+            "answer": "passed"
+          }
+        ],
+        "exceptions": [],
+        "proofs": {
+          "build-record": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "parts-list": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "ready": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+        }
+      },
+      "before": "sha256:a9b6e9376e8c6c66b63c84fcae1b63a0bea5851c64867eaeef12c5358fa14ef5",
+      "digest": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c"
+    },
+    {
+      "n": 3,
+      "at": "2027-09-06T12:47:00Z",
+      "who": "sofia-marques",
+      "what": "agreed",
+      "data": {
+        "says": "Sofia Marques said yes",
+        "note": "rehearsal",
+        "proofs": {
+          "permit": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        }
+      },
+      "before": "sha256:47c4bf8d891fdc1f436d3b2ff7eff2c0d6b7e6515397f13cf2cb292cd9ec151c",
+      "digest": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15"
+    },
+    {
+      "n": 4,
+      "at": "2027-09-06T12:47:40Z",
+      "who": "pave",
+      "what": "ten",
+      "data": {
+        "says": "10 of 100 calls",
+        "share": 10
+      },
+      "before": "sha256:c0c051b6b115e9f90b9e9b3d18fb2bf0f1672bb2808fb0cfcfbf46f8a62e2f15",
+      "digest": "sha256:94c473470e5c4cc5cd0f68f06463ec2622103fc3a9b0a70f0096d0d8185e4c48"
+    }
+  ]
+}

@@ -50,12 +50,18 @@ const fill = (text, values) => text.replace(/\{(key|value|name|word)\}/g, (_, wo
 /** What stands here may be a secret, so no answer repeats it. @param {Place} at */
 const mayBeSecret = at => at.some(step => ['settings', 'secrets', 'sealed'].includes(String(step)))
 
+/** Adds a schema that lies elsewhere, such as the form of an ask in Pave's API. @param {any} schema */
+export function addSchema(schema) {
+  ajv.addSchema(schema)
+  return schema
+}
+
 /**
  * Checks one document against a schema, and puts what is wrong into the document.
- * @param {Doc} doc @param {string} name
+ * @param {Doc} doc @param {string | Record<string, any>} name one of `schemas`, or a schema that was added
  */
 export function checkSchema(doc, name) {
-  const home = schemas[name]
+  const home = typeof name === 'string' ? schemas[name] : name
   const validate = ajv.getSchema(home.$id)
   if (!validate || validate(doc.data)) return
   /** @type {Set<string>} */

@@ -1,0 +1,386 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "payments",
+  "team": "checkout",
+  "tier": "critical",
+  "purpose": "Takes a customer's payment",
+  "runs": {
+    "places": [
+      {
+        "environment": "production",
+        "version": "v2.3.1",
+        "healthy": true
+      },
+      {
+        "environment": "staging",
+        "version": "v2.3.1",
+        "healthy": true
+      },
+      {
+        "environment": "development",
+        "version": "v2.3.1",
+        "healthy": true
+      }
+    ]
+  },
+  "promise": {
+    "days": 30,
+    "goals": [
+      {
+        "what": "answered",
+        "goal": 99.9,
+        "is": 99.981,
+        "used": 1190,
+        "allowed": 6480
+      },
+      {
+        "what": "slowest",
+        "goal": 500,
+        "is": 265
+      }
+    ]
+  },
+  "calls": {
+    "perMinute": 150,
+    "answered": 216000,
+    "failed": 38,
+    "points": [
+      {
+        "at": "2027-09-13T08:30:00.000Z",
+        "perMinute": 166,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T09:00:00.000Z",
+        "perMinute": 195,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T09:30:00.000Z",
+        "perMinute": 198,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T10:00:00.000Z",
+        "perMinute": 243,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T10:30:00.000Z",
+        "perMinute": 254,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T11:00:00.000Z",
+        "perMinute": 269,
+        "failed": 8
+      },
+      {
+        "at": "2027-09-13T11:30:00.000Z",
+        "perMinute": 303,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T12:00:00.000Z",
+        "perMinute": 290,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T12:30:00.000Z",
+        "perMinute": 309,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T13:00:00.000Z",
+        "perMinute": 306,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T13:30:00.000Z",
+        "perMinute": 280,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T14:00:00.000Z",
+        "perMinute": 287,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T14:30:00.000Z",
+        "perMinute": 250,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T15:00:00.000Z",
+        "perMinute": 231,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T15:30:00.000Z",
+        "perMinute": 220,
+        "failed": 8
+      },
+      {
+        "at": "2027-09-13T16:00:00.000Z",
+        "perMinute": 175,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T16:30:00.000Z",
+        "perMinute": 174,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T17:00:00.000Z",
+        "perMinute": 148,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T17:30:00.000Z",
+        "perMinute": 123,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T18:00:00.000Z",
+        "perMinute": 131,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T18:30:00.000Z",
+        "perMinute": 99,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T19:00:00.000Z",
+        "perMinute": 103,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T19:30:00.000Z",
+        "perMinute": 102,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T20:00:00.000Z",
+        "perMinute": 80,
+        "failed": 8
+      },
+      {
+        "at": "2027-09-13T20:30:00.000Z",
+        "perMinute": 100,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T21:00:00.000Z",
+        "perMinute": 84,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T21:30:00.000Z",
+        "perMinute": 82,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T22:00:00.000Z",
+        "perMinute": 97,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T22:30:00.000Z",
+        "perMinute": 74,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T23:00:00.000Z",
+        "perMinute": 91,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-13T23:30:00.000Z",
+        "perMinute": 88,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T00:00:00.000Z",
+        "perMinute": 75,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T00:30:00.000Z",
+        "perMinute": 97,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T01:00:00.000Z",
+        "perMinute": 78,
+        "failed": 8
+      },
+      {
+        "at": "2027-09-14T01:30:00.000Z",
+        "perMinute": 84,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T02:00:00.000Z",
+        "perMinute": 94,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T02:30:00.000Z",
+        "perMinute": 74,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T03:00:00.000Z",
+        "perMinute": 95,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T03:30:00.000Z",
+        "perMinute": 86,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T04:00:00.000Z",
+        "perMinute": 80,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T04:30:00.000Z",
+        "perMinute": 101,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T05:00:00.000Z",
+        "perMinute": 81,
+        "failed": 8
+      },
+      {
+        "at": "2027-09-14T05:30:00.000Z",
+        "perMinute": 99,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T06:00:00.000Z",
+        "perMinute": 106,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T06:30:00.000Z",
+        "perMinute": 97,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T07:00:00.000Z",
+        "perMinute": 130,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T07:30:00.000Z",
+        "perMinute": 126,
+        "failed": 0
+      },
+      {
+        "at": "2027-09-14T08:00:00.000Z",
+        "perMinute": 150,
+        "failed": 0
+      }
+    ]
+  },
+  "parts": [
+    {
+      "name": "api",
+      "type": "api",
+      "copies": 3,
+      "size": "medium",
+      "healthy": true,
+      "cost": 48,
+      "goals": [
+        {
+          "what": "answered",
+          "goal": 99.9,
+          "is": 99.981,
+          "used": 1190,
+          "allowed": 6480
+        },
+        {
+          "what": "slowest",
+          "goal": 500,
+          "is": 265
+        }
+      ]
+    },
+    {
+      "name": "recorder",
+      "type": "worker",
+      "copies": 2,
+      "size": "small",
+      "healthy": true,
+      "cost": 8,
+      "goals": [
+        {
+          "what": "oldest",
+          "goal": 300000,
+          "is": 9000
+        }
+      ]
+    },
+    {
+      "name": "db",
+      "type": "database",
+      "size": "medium",
+      "healthy": true,
+      "cost": 26
+    },
+    {
+      "name": "payment-made",
+      "type": "topic",
+      "healthy": true,
+      "cost": 0
+    }
+  ],
+  "cost": {
+    "total": 88,
+    "estimated": true,
+    "lines": [
+      {
+        "what": "running",
+        "pounds": 56
+      },
+      {
+        "what": "database",
+        "pounds": 26
+      },
+      {
+        "what": "shared",
+        "pounds": 6
+      }
+    ]
+  },
+  "lastChange": {
+    "version": "v2.3.1",
+    "at": "2027-09-08T10:05:00Z",
+    "record": "R-1081",
+    "asked": "Yuki Tanaka",
+    "agreed": "Sofia Marques"
+  },
+  "porthos": {
+    "ready": true,
+    "looked": "2027-09-14T05:00:00Z",
+    "open": 0
+  },
+  "partners": [
+    {
+      "name": "partner/card-processor",
+      "calls": 71300,
+      "failed": 19,
+      "cost": 64
+    }
+  ],
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects?query=checkout",
+    "wiki": "https://github.com/pavedroads/checkout/wiki",
+    "runbook": "https://github.com/pavedroads/payments/blob/main/docs/runbook.md",
+    "code": "https://github.com/pavedroads/payments"
+  }
+}

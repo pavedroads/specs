@@ -1,0 +1,32 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "name": "security",
+  "purpose": "Writes the rules, and looks for what is weak",
+  "buddy": "platform",
+  "people": [
+    {
+      "name": "Amara Mensah",
+      "role": "security",
+      "lead": true
+    },
+    {
+      "name": "Daniel Cho",
+      "role": "security"
+    }
+  ],
+  "budget": {
+    "used": 240,
+    "limit": 500
+  },
+  "apps": [],
+  "waits": {
+    "list": []
+  },
+  "morning": {
+    "list": []
+  },
+  "links": {
+    "board": "https://github.com/orgs/pavedroads/projects",
+    "wiki": "https://github.com/pavedroads/security/wiki"
+  }
+}

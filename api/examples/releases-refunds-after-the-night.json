@@ -1,0 +1,53 @@
+{
+  "asOf": "2027-09-15T08:00:00Z",
+  "versions": [
+    {
+      "version": "v1.2.0",
+      "word": "Pre-release",
+      "label": "minor",
+      "what": "Two refunds for one payment are put together",
+      "wrote": "Owen Price",
+      "read": "Yuki Tanaka",
+      "asked": "Owen Price",
+      "agreed": "Sofia Marques",
+      "live": "2027-09-13T13:10:00Z",
+      "share": 100,
+      "record": "R-1088",
+      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.2.0",
+      "back": {
+        "at": "2027-09-15T02:12:00Z",
+        "by": "Chloe Dubois",
+        "incident": "INC-209",
+        "record": "R-1093"
+      }
+    },
+    {
+      "version": "v1.1.0",
+      "word": "Latest",
+      "label": "minor",
+      "what": "Customers can ask for a refund for 120 days instead of 90",
+      "wrote": "Leila Haddad",
+      "read": "Sofia Marques",
+      "asked": "Leila Haddad",
+      "agreed": "Sofia Marques",
+      "live": "2027-09-06T13:40:00Z",
+      "share": 100,
+      "record": "R-1077",
+      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.1.0"
+    },
+    {
+      "version": "v1.0.0",
+      "word": "Older",
+      "label": "major",
+      "what": "The first version",
+      "wrote": "Leila Haddad",
+      "read": "Sofia Marques",
+      "asked": "Leila Haddad",
+      "agreed": "Sofia Marques",
+      "live": "2027-03-05T10:20:00Z",
+      "share": 100,
+      "record": "R-1058",
+      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.0.0"
+    }
+  ]
+}

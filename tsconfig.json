@@ -19,7 +19,7 @@
   "include": [
     "*.js",
     "check/*.js",
-    "evidence/*.js",
+    "evidence/*.js", "api/*.js",
     "stand-in/*.js"
   ]
 }

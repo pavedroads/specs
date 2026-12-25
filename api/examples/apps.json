@@ -1,0 +1,147 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "partners": [
+    {
+      "name": "partner/bank",
+      "purpose": "Pays businesses out, and keeps customers' money"
+    },
+    {
+      "name": "partner/card-processor",
+      "purpose": "Takes card payments, and sends money back"
+    },
+    {
+      "name": "partner/identity-check",
+      "purpose": "Checks that a business is real"
+    }
+  ],
+  "ways": [
+    {
+      "from": "merchant-app",
+      "to": "payments",
+      "for": [
+        "read"
+      ]
+    },
+    {
+      "from": "merchant-app",
+      "to": "refunds",
+      "for": [
+        "ask",
+        "read"
+      ]
+    },
+    {
+      "from": "merchant-app",
+      "to": "payouts",
+      "for": [
+        "read"
+      ]
+    },
+    {
+      "from": "merchant-app",
+      "to": "partner/identity-check"
+    },
+    {
+      "from": "payments",
+      "to": "ledger",
+      "for": [
+        "write"
+      ]
+    },
+    {
+      "from": "payments",
+      "to": "partner/card-processor"
+    },
+    {
+      "from": "refunds",
+      "to": "payments",
+      "for": [
+        "read"
+      ]
+    },
+    {
+      "from": "refunds",
+      "to": "ledger",
+      "for": [
+        "write"
+      ]
+    },
+    {
+      "from": "refunds",
+      "to": "partner/card-processor"
+    },
+    {
+      "from": "partner/card-processor",
+      "to": "refunds",
+      "for": [
+        "reply"
+      ]
+    },
+    {
+      "from": "payouts",
+      "to": "ledger",
+      "for": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "from": "payouts",
+      "to": "partner/bank"
+    }
+  ],
+  "apps": [
+    {
+      "name": "refunds",
+      "team": "checkout",
+      "purpose": "Gives a customer their money back"
+    },
+    {
+      "name": "payments",
+      "team": "checkout",
+      "purpose": "Takes a customer's payment"
+    },
+    {
+      "name": "ledger",
+      "team": "settlement",
+      "purpose": "Knows whose money is whose"
+    },
+    {
+      "name": "payouts",
+      "team": "settlement",
+      "purpose": "Pays each business on the next workday"
+    },
+    {
+      "name": "merchant-app",
+      "team": "merchants",
+      "purpose": "Lets a business sign up and see its money"
+    }
+  ],
+  "teams": [
+    {
+      "name": "checkout",
+      "purpose": "Takes payments, gives money back",
+      "lead": "Sofia Marques"
+    },
+    {
+      "name": "settlement",
+      "purpose": "Keeps the books, pays businesses out",
+      "lead": "Marta Nowak"
+    },
+    {
+      "name": "merchants",
+      "purpose": "Looks after the businesses we serve",
+      "lead": "Ines Carvalho"
+    },
+    {
+      "name": "platform",
+      "purpose": "Builds the paths, and keeps them open",
+      "lead": "Tom Okafor"
+    },
+    {
+      "name": "security",
+      "purpose": "Writes the rules, and looks for what is weak",
+      "lead": "Amara Mensah"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "asOf": "2027-09-14T08:00:00Z",
+  "days": 30,
+  "parts": [
+    {
+      "name": "api",
+      "type": "api",
+      "calledWhen": "at this pace a month's allowed failures are used up in 5 days, or no copy is ready",
+      "goals": {
+        "goals": [
+          {
+            "what": "answered",
+            "goal": 99.9,
+            "is": 99.996,
+            "used": 12,
+            "allowed": 346
+          },
+          {
+            "what": "slowest",
+            "goal": 500,
+            "is": 190
+          }
+        ]
+      }
+    },
+    {
+      "name": "desk",
+      "type": "web",
+      "calledWhen": "at this pace a month's allowed failures are used up in 5 days, or it does not open from two places outside",
+      "goals": {
+        "goals": [
+          {
+            "what": "answered",
+            "goal": 99.9,
+            "is": 100,
+            "used": 0,
+            "allowed": 41
+          }
+        ]
+      }
+    },
+    {
+      "name": "payout-file",
+      "type": "job",
+      "calledWhen": "it has no good end by its time",
+      "goals": {
+        "goals": [
+          {
+            "what": "finished",
+            "goal": 2700000,
+            "is": 1080000
+          }
+        ]
+      }
+    }
+  ],
+  "onCall": {
+    "name": "Chloe Dubois",
+    "until": "2027-09-20T08:00:00Z"
+  },
+  "alarms": []
+}
