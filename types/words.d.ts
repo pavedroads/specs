@@ -159,7 +159,7 @@ export declare const groups: {
 export declare const isTakenForTeams: (name: string) => boolean;
 /** Namespaces of ours in each cluster. Everything else counts as a cell. */
 export declare const namespaces: {
-    readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'];
+    readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check', 'agents', 'agent-tasks', 'agents-check'];
     readonly nonprod: readonly ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'check-staging', 'outward'];
     readonly production: readonly ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'outward', 'by-hand'];
 };
@@ -401,7 +401,7 @@ export declare const words: {
         readonly me: 'me-';
     };
     namespaces: {
-        readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'];
+        readonly platform: readonly ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check', 'agents', 'agent-tasks', 'agents-check'];
         readonly nonprod: readonly ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'check-staging', 'outward'];
         readonly production: readonly ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'outward', 'by-hand'];
     };

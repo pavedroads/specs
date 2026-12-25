@@ -146,7 +146,7 @@ export const isTakenForTeams = name => [groups.everybody, groups.onCall, groups.
 
 /** Namespaces of ours in each cluster. Everything else counts as a cell. */
 export const namespaces = /** @type {const} */ ({
-  platform: ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check'],
+  platform: ['kube-system', 'kyverno', 'cert-manager', 'openbao', 'cnpg-system', 'flux-system', 'openriti-control-plane', 'openriti-observability-plane', 'sign-in', 'pave', 'check', 'agents', 'agent-tasks', 'agents-check'],
   nonprod: ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'check-staging', 'outward'],
   production: ['kube-system', 'kyverno', 'cert-manager', 'external-secrets', 'openbao', 'cnpg-system', 'data', 'flux-system', 'openriti-data-plane', 'openriti-observability-plane', 'check', 'outward', 'by-hand']
 })
