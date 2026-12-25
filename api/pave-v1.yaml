@@ -1182,7 +1182,7 @@ paths:
       x-who: [task]
       parameters: [{name: name, in: query, required: true, schema: {type: string, maxLength: 200}, description: 'A package or an image, such as undici.'}]
       responses:
-        '200': {description: The versions, the newest first, content: {application/json: {schema: {$ref: '#/components/schemas/TaskVersions'}, examples: {undici: {value: {versions: [{version: 7.18.3, day: 2027-03-10, mends: FLAW-2027-4471}, {version: 7.18.2, day: 2027-01-20}]}}}}}}
+        '200': {description: 'The versions, the newest first', content: {application/json: {schema: {$ref: '#/components/schemas/TaskVersions'}, examples: {undici: {value: {versions: [{version: 7.18.3, day: 2027-03-10, mends: FLAW-2027-4471}, {version: 7.18.2, day: 2027-01-20}]}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotForThisAgent'}
@@ -1813,7 +1813,7 @@ components:
         porthos:
           description: Has Porthos looked at the version in staging?
           anyOf:
-            - {type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}, open: {type: number, description: How many things are open.}}}
+            - {type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, version: {type: string, description: Which version.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}, open: {type: number, description: How many things are open.}}}
             - {$ref: '#/components/schemas/Card'}
         partners: {type: array, description: Partners that it calls., items: {type: object, required: [name], properties: {name: {$ref: '#/components/schemas/NameOrPartner', description: 'partner/bank.'}, calls: {type: number, description: Calls this month.}, failed: {type: number, description: Failed this month.}, cost: {$ref: '#/components/schemas/Pounds', description: What they cost.}}}}
         links: {type: object, description: Where the rest is., properties: {board: {$ref: '#/components/schemas/Page', description: The board of the team.}, wiki: {$ref: '#/components/schemas/Page', description: The wiki of the team.}, runbook: {$ref: '#/components/schemas/Page', description: What to do at night.}, code: {$ref: '#/components/schemas/Page', description: The repository.}}}
@@ -1876,7 +1876,7 @@ components:
               note: {type: string, description: rehearsal or no second person.}
               live: {$ref: '#/components/schemas/Time', description: Since when every customer had it.}
               share: {type: number, description: How many of 100 calls it gets.}
-              record: {$ref: '#/components/schemas/Record', description: Its record. The first version of one of our own tools has none, because a person brings it out by hand.}
+              record: {$ref: '#/components/schemas/Record', description: 'Its record. The first version of one of our own tools has none, because a person brings it out by hand.'}
               page: {$ref: '#/components/schemas/Page', description: Its notes.}
               back: {$ref: '#/components/schemas/Back'}
     Security:

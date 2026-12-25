@@ -58,6 +58,14 @@ Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `
 
 `./node_modules/.bin/pavedroads-check . --main github` compares one repository with all others as they are on `main`. Type the whole path, and not `npx`: in a folder without our package, `npx` fetches and runs whatever somebody has published on npm under that name.
 
+## Does the real Pave keep its description?
+
+```
+PAVE_PASS=<your pass> node api/against.js http://api.pavedroads.localhost:7080
+```
+
+It asks every call, right and wrong, and names each answer that is not as described. It changes nothing: what acts is asked as a plan, or about something that is not there.
+
 ## Try something against Pave, without Pave
 
 ```
