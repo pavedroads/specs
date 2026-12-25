@@ -41,7 +41,7 @@
     },
     "name": {
       "$ref": "../../common/v1/common.schema.json#/$defs/name",
-      "description": "The name of the app and of its repository. It never changes."
+      "description": "The name of the app. It never changes. Its repository has the type in front: app-api-refunds."
     },
     "owner": {
       "$ref": "../../common/v1/common.schema.json#/$defs/team",

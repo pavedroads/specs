@@ -9,7 +9,7 @@ import { createServer } from 'node:http'
 import { realpathSync } from 'node:fs'
 import { calls, callFor, examplesOf, wrongWithAsk } from '../api/description.js'
 import { nextEntry, sorted } from '../check/record.js'
-import { address, handbook, pageOf, site, title } from '../words.js'
+import { address, appRepository, handbook, pageOf, site, title } from '../words.js'
 
 /** @typedef {import('../api/description.js').Call} Call */
 /** @typedef {{ method: string, path: string, headers?: Record<string, string | string[] | undefined>, body?: any }} Asked */
@@ -23,6 +23,8 @@ const wordsIn = values => Object.fromEntries(Object.entries(values).filter(([, v
 const operation = (/** @type {string} */ id) => /** @type {Call} */ (calls.find(call => call.operation.operationId === id)).operation
 const [first] = examplesOf(operation('apps')), people = named(examplesOf(operation('me')).filter(one => one.status === 200).map(one => [one.name, one.value]))
 const agents = examplesOf(operation('agents'))[0].value.agents
+/** The repository of each app, from the link to its code. */
+const homes = named(examplesOf(operation('app')).filter(one => one.status === 200).map(({ value }) => [value.name, value.links.code.split('/').at(-1)]))
 /** @param {string} team  the people who can agree there */
 const approvers = team => Object.values(people).filter(me => me.teams.some((/** @type {any} */ one) => one.team === team && ['approver', 'platform', 'security'].includes(one.role))).map(me => me.name.split(' ')[0])
 
@@ -37,6 +39,8 @@ export class StandIn {
     this.prefer = {}
     /** @type {Record<string, string>} */
     this.apps = named(first.value.apps.map((/** @type {any} */ app) => [app.name, app.team]))
+    /** The repository of each app. A new one gets its name from its type. @type {Record<string, string>} */
+    this.homes = named(Object.entries(homes))
     /** @type {Map<string, { text: string, answer: Answer }>} */
     this.keys = new Map()
     /** @type {Map<string, number>} */
@@ -137,7 +141,8 @@ export class StandIn {
     if (!app || app === told || (typeof example.when === 'object' && 'app' in example.when)) return example.value
     const team = this.apps[app] ?? values.team, before = this.apps[told]
     if (!team) return example.value
-    const swap = /** @type {[string, string][]} */ ([[told, app], [before, team], [title(before), title(team)], [approvers(before).join(' or '), approvers(team).join(' or ')], [approvers(before).join('","'), approvers(team).join('","')]])
+    const home = this.homes[app] ?? appRepository(values.type ?? 'api', app)
+    const swap = /** @type {[string, string][]} */ ([[this.homes[told], home], [told, app], [`team-${before}`, `team-${team}`], [before, team], [title(before), title(team)], [approvers(before).join(' or '), approvers(team).join(' or ')], [approvers(before).join('","'), approvers(team).join('","')]])
     return JSON.parse(swap.reduce((text, [old, fresh]) => text.replace(new RegExp(`(?<![\\w-])${old}(?![\\w-])`, 'g'), fresh), JSON.stringify(example.value)))
   }
 
@@ -181,7 +186,7 @@ export class StandIn {
 
   /** What was asked here can be followed, like every other record: first open, then done. @param {Call} call @param {Record<string, any>} values @param {Caller} caller @param {any} accepted */
   #remember({ operation: about }, values, caller, accepted) {
-    if (about.operationId === 'create') this.apps[values.name] = values.team
+    if (about.operationId === 'create') { this.apps[values.name] = values.team; this.homes[values.name] = appRepository(values.type, values.name) }
     const time = () => new Date(this.now()).toISOString(), app = values.app ?? values.name ?? 'pave', asked = { person: caller.name, at: time() }
     const { record, page, waitsFor, usually, ...more } = accepted
     const entries = [nextEntry([], { at: asked.at, who: caller.name, what: 'asked', data: { ...more, ...(values.reason ? { reason: values.reason } : {}), with: 'pave' } })]

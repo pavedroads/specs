@@ -82,9 +82,9 @@ test('a file that was fine before has to be fine today, whatever the forms say',
   for (const name of ['company', 'contracts']) cpSync(join(root, name), join(before, name), { recursive: true })
   assert.deepEqual(refusedNow(before), [])
   const change = (/** @type {string} */ file, /** @type {string} */ from, /** @type {string} */ to) => { const text = readFileSync(join(before, file), 'utf8'); assert.ok(text.includes(from), file); writeFileSync(join(before, file), text.replace(from, to)) }
-  change('company/refunds/app.yaml', 'tier: critical', 'tier: vital')
+  change('company/app-api-refunds/app.yaml', 'tier: critical', 'tier: vital')
   change('contracts/run-record/v1/examples/R-1077.json', '"state": "done"', '"state": "refused"')
   change('contracts/evidence/v1/examples/permit-app.json', '"environment": "production"', '"environment": "somewhere"')
-  assert.deepEqual(refusedNow(before).map(line => line.replace(/ line \d+ .*/, '')).sort(), ['company/refunds/app.yaml', 'contracts/evidence/v1/examples/permit-app.json', 'contracts/run-record/v1/examples/R-1077.json'])
-  assert.throws(() => execFileSync(process.execPath, [join(root, 'check/older.js'), before], { stdio: 'pipe' }), error => /** @type {any} */ (error).status === 3 && /^company\/refunds\/app\.yaml line 6 was fine before: tier: vital does not exist\./m.test(String(/** @type {any} */ (error).stdout)), 'as a program too')
+  assert.deepEqual(refusedNow(before).map(line => line.replace(/ line \d+ .*/, '')).sort(), ['company/app-api-refunds/app.yaml', 'contracts/evidence/v1/examples/permit-app.json', 'contracts/run-record/v1/examples/R-1077.json'])
+  assert.throws(() => execFileSync(process.execPath, [join(root, 'check/older.js'), before], { stdio: 'pipe' }), error => /** @type {any} */ (error).status === 3 && /^company\/app-api-refunds\/app\.yaml line 6 was fine before: tier: vital does not exist\./m.test(String(/** @type {any} */ (error).stdout)), 'as a program too')
 })

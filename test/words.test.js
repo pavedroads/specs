@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { addressOf, appAddress, appOf, appRepository, contractOf, kindOfPlace, pageOf, requestPage, schemas, sharedFileOf, words } from '../index.js'
+import { addressOf, appAddress, appOf, appRepository, checkFile, contractOf, isTakenForApps, kindOfPlace, pageOf, requestPage, schemas, sharedFileOf, words } from '../index.js'
 import { company } from './company.js'
 
 const mine = (/** @type {readonly any[]} */ list) => [...list].map(String).sort()
@@ -63,6 +63,15 @@ describe('repositories', () => {
     for (const name of [...words.tools, ...words.plain]) assert.ok(list[name], `${name} has a team`)
     assert.deepEqual(['pave', 'org', 'team-checkout', 'refunds', 'app-api-refunds'].map(sharedFileOf), ['tool.yml', 'repository.yml', 'repository.yml', 'app.yml', 'app.yml'])
   })
+  test('no app is called like a program of ours: in our store its image would lie in the place of that program', () => {
+    for (const program of words.programs) {
+      assert.equal(isTakenForApps(program), true, program)
+      assert.equal(appOf(appRepository('api', program)), undefined, program)
+      assert.deepEqual(checkFile(`app-api-${program}/app.yaml`, company['app-api-ledger/app.yaml'].replace('name: ledger', `name: ${program}`)).problems.map(problem => problem.message), [`${program} is taken: a program of ours is called so.`])
+      assert.ok(![...words.tools, ...words.plain, ...words.takenWords].includes(program), `${program} stands in one list only`)
+    }
+    for (const app of ['payments', 'refunds', 'payouts', 'ledger', 'merchant-app', 'practice-letters', 'practice-app', 'practice-caller']) assert.equal(isTakenForApps(app), false, app)
+  })
   test('which app lives here?', () => {
     assert.deepEqual(['app-web-merchant-app', 'payments', 'app-api-pave'].map(appOf), ['merchant-app', 'payments', undefined])
   })
@@ -70,22 +79,28 @@ describe('repositories', () => {
     assert.equal(appRepository('api', 'payments'), 'app-api-payments')
     for (const type of words.componentTypes) for (const app of ['payments', 'merchant-app', 'practice-letters', 'api', 'web-shop', 'app', 'application', 'x'.repeat(20)]) assert.equal(appOf(appRepository(type, app)), app)
   })
+  test('the name of an app does not begin like the name of a repository', () => {
+    const told = (/** @type {string} */ name) => checkFile(`${appRepository('api', name)}/app.yaml`, company['app-api-ledger/app.yaml'].replace('name: ledger', `name: ${name}`)).problems.map(problem => problem.message)
+    assert.deepEqual(told('team-letters'), ['team-letters is taken: every team has a repository with such a name.'])
+    assert.deepEqual(told('app-letters'), ['app-letters is taken: the repositories of apps begin with app-, and the apps do not.'])
+    assert.deepEqual(told('teams-letters'), [])
+  })
   test('nothing of ours is an app, and neither is a name that no app can have', () => {
-    for (const ours of [...words.tools, ...words.plain, 'team-checkout', ...words.takenWords]) for (const name of [ours, appRepository('api', ours)]) assert.equal(appOf(name), undefined, name)
+    for (const ours of [...words.tools, ...words.plain, ...words.programs, 'team-checkout', ...words.takenWords]) for (const name of [ours, appRepository('api', ours)]) assert.equal(appOf(name), undefined, name)
     for (const name of ['', 'app-', 'app-api', 'app-api-', 'app-payments', 'app-service-payments', 'app-api-app-web-payments', 'app-api-team-checkout', 'app-api-Payments', 'app-api-payments/x', ' payments', 'payments\n', 'app-api-9', appRepository('api', 'x'.repeat(21))])
       assert.equal(appOf(name), undefined, JSON.stringify(name))
   })
 })
 describe('places and addresses', () => {
   test('the place of a file says its kind', () => {
-    assert.deepEqual(['refunds/app.yaml', 'org/teams/checkout.yaml', 'agents/upkeep/agent.yaml', 'deployments/apps/refunds/production.yaml', 'guardrails/rules/sec-04.yaml', 'org/README.md'].map(file => kindOfPlace(file)?.kind),
+    assert.deepEqual(['app-api-refunds/app.yaml', 'org/teams/checkout.yaml', 'agents/upkeep/agent.yaml', 'deployments/apps/refunds/production.yaml', 'guardrails/rules/sec-04.yaml', 'org/README.md'].map(file => kindOfPlace(file)?.kind),
       ['App', 'Team', 'Agent', 'Cell', 'Rule', undefined])
   })
   test('every address is made from one', () => {
     assert.equal(addressOf('portal'), 'http://portal.pavedroads.localhost:7080')
     assert.equal(appAddress('refunds', 'staging'), 'http://refunds.staging.pavedroads.localhost:7080')
     assert.equal(requestPage('R-1077'), 'http://approve.pavedroads.localhost:7080/requests/R-1077')
-    assert.equal(requestPage('payouts', 41), 'http://approve.pavedroads.localhost:7080/requests/payouts/41')
+    assert.equal(requestPage('app-api-payouts', 41), 'http://approve.pavedroads.localhost:7080/requests/app-api-payouts/41')
   })
 })
 test('nothing here can start with a word that only a schema needs', () => {

@@ -9,11 +9,25 @@ export type Known = Doc & {
     home: boolean;
     broken: boolean;
 };
-/** What kind of file stands at a place, and the name it gives. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
+export type Line = {
+    repository: string;
+    was?: string;
+    team?: string;
+    retired?: string;
+};
+/** The name behind app-<type>- in a repository's name: payments for app-api-payments, and for payments. `appOf` says whether an app can be called so. Here a wrong name comes out too, because the answer has to name it. @param {string} repository */
+export declare function nameIn(repository: string): string;
+/** What kind of file stands at a place, and the name it gives: for the file of an app the name of the app, whatever its repository is called. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
 export declare function kindOfPlace(file: string): {
     kind: Kind | List;
     name: string;
 } | undefined;
+/** Are these two one file? The one of an app stays the same when its repository gets another name. @param {string} a @param {string} b */
+export declare function isSameFile(a: string, b: string): boolean;
+/** The line of each app in org/repositories.yaml, by the name of the app. This is the only list that ties an app to its repository. A second line for one app is refused, so the first one counts. @param {any} list @returns {Map<string, Line>} */
+export declare function appsOf(list: any): Map<string, Line>;
+/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
+export declare const teamOfLine: (line: any) => string | undefined;
 /** Every kind of file that stands in here, by its place. @param {Files} files @returns {Set<Kind | List>} */
 export declare const kindsIn: (files: Files) => Set<Kind | List>;
 /** Does this file belong to us at all? By its place, or because it begins with our apiVersion. @param {string} file @param {string} text */
@@ -24,6 +38,7 @@ export declare class Company {
     docs: Known[];
     /** @type {Map<string, Map<string, Known>>} */
     byKind: Map<string, Map<string, Known>>;
+    apps: Map<string, Line>;
     /** @param {Files} files @param {Iterable<Kind | List>} [sees] kinds that count as seen, although there is no file yet */
     constructor(files: Files, sees?: Iterable<Kind | List>);
     /** Every file of one kind, by name. @param {Kind | List} kind @returns {Map<string, Known>} */

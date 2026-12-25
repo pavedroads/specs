@@ -1,5 +1,6 @@
 // The words that an answer may repeat, and the word we think was meant: by its meaning first, then by its spelling. No guess is better than a wrong one.
 import { privateIn } from './private.js'
+import { appOf } from '../words.js'
 
 /** A word as a person writes one: Refund Service, 45 minutes or *.bank.example:443, CARD_PROCESSOR_KEY or SEC-04. */
 const looksLikeWords = /^(?:[A-Za-z]{1,20}(?:[ _-][A-Za-z]{1,20})*|(?:\*\.)?[a-z0-9]{1,20}(?:[ ._/-][a-z0-9]{1,20})*(?:%|:\d{1,5})?|[A-Z][A-Z0-9_-]*)$/
@@ -32,9 +33,9 @@ export function didYouMean(word, known, leaveOut = []) {
   return hint ? ` Did you mean ${hint}?` : ''
 }
 
-/** Nobody knows this app: a guess when it is only a slip of the pen, and otherwise what to do now. @param {string} who @param {Iterable<string>} apps */
+/** Nobody knows this app: a guess when it is only a slip of the pen or the name of its repository, and otherwise what to do now. @param {string} who @param {Iterable<string>} apps */
 export function noApp(who, apps) {
-  const guess = didYouMean(who, Object.fromEntries([...apps].map(name => [name, []])))
+  const names = [...apps], lives = appOf(who), guess = lives && names.includes(lives) ? ` Did you mean ${lives}?` : didYouMean(who, Object.fromEntries(names.map(name => [name, []])))
   return tell`There is no app ${who}.` + (guess || tell` Is it planned? Make it first with pave app create ${who}, or take this out until it is there.`)
 }
 

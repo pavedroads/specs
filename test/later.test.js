@@ -7,7 +7,7 @@ import { describe, test } from 'node:test'
 import { checkChange, checkCompany, checkFile, kindOfPlace, readRepository } from '../index.js'
 import { company, linesOf, today, withChange } from './company.js'
 
-const file = 'refunds/tests/stand-ins/payments.json'
+const file = 'app-api-refunds/tests/stand-ins/payments.json'
 const answers = [{ method: 'POST', path: '/charges/{charge}/refunds', answer: { status: 201, body: { refund: 're_1', state: 'on-its-way' } } }]
 const told = (/** @type {any} */ content, path = file) => {
   const answer = checkCompany({ ...company, [path]: typeof content === 'string' ? content : JSON.stringify(content, null, 2) }, { today })
@@ -16,8 +16,8 @@ const told = (/** @type {any} */ content, path = file) => {
 
 describe('tests/stand-ins/payments.json plays payments on a laptop', () => {
   test('a good one', () => assert.deepEqual(told(answers), []))
-  test('a partner is played the same way', () => assert.deepEqual(told(answers, 'refunds/tests/stand-ins/card-processor.json'), []))
-  test('nobody asks it', () => assert.deepEqual(told(answers, 'refunds/tests/stand-ins/payouts.json'), ['line 1: refunds does not call payouts, so nothing asks this file.']))
+  test('a partner is played the same way', () => assert.deepEqual(told(answers, 'app-api-refunds/tests/stand-ins/card-processor.json'), []))
+  test('nobody asks it', () => assert.deepEqual(told(answers, 'app-api-refunds/tests/stand-ins/payouts.json'), ['line 1: refunds does not call payouts, so nothing asks this file.']))
   test('mistakes get their line', () => {
     assert.deepEqual(told([{ method: 'post', path: 'charges', response: { status: 200 } }]), [
       'line 3: method: post does not exist. Did you mean POST?', 'line 4: path begins with a slash, such as /charges/{charge}. What stands in {…} fits any one word.',
@@ -27,19 +27,19 @@ describe('tests/stand-ins/payments.json plays payments on a laptop', () => {
   test('it is found in the folder of an app, and other tests are left alone', t => {
     const folder = mkdtempSync(join(tmpdir(), 'specs-'))
     t.after(() => rmSync(folder, { recursive: true }))
-    cpSync(new URL('../company/refunds', import.meta.url).pathname, folder, { recursive: true })
+    cpSync(new URL('../company/app-api-refunds', import.meta.url).pathname, folder, { recursive: true })
     mkdirSync(join(folder, 'tests/stand-ins'), { recursive: true })
     writeFileSync(join(folder, 'tests/stand-ins/payments.json'), JSON.stringify(answers))
     writeFileSync(join(folder, 'tests/wrong.yaml'), 'apiVersion: pavedroads.dev/v1\nkind: App\n')
-    assert.deepEqual(Object.keys(readRepository(folder, 'refunds')).sort(), ['refunds/app.yaml', file])
+    assert.deepEqual(Object.keys(readRepository(folder, 'app-api-refunds')).sort(), ['app-api-refunds/app.yaml', file])
   })
 })
 
 test("the first app of the company does not pay for others' old troubles", () => {
-  const { 'refunds/app.yaml': refunds, ...rest } = Object.fromEntries(Object.entries(company).filter(([name]) => !/^(payments|ledger|payouts|merchant-app)\//.test(name)))
-  const before = withChange(rest, 'org/repositories.yaml', 'refunds: checkout\n', '')
-  const answer = checkChange(before, { ...rest, 'refunds/app.yaml': refunds }, { today })
-  assert.deepEqual(answer.problems.map(problem => problem.file), Array(4).fill('refunds/app.yaml'), 'only its own: the apps it calls are not there yet')
+  const { 'app-api-refunds/app.yaml': refunds, ...rest } = Object.fromEntries(Object.entries(company).filter(([name]) => !/^app-(?!api-refunds\/)/.test(name)))
+  const before = withChange(rest, 'org/repositories.yaml', 'app-api-refunds: checkout\n', '')
+  const answer = checkChange(before, { ...rest, 'app-api-refunds/app.yaml': refunds }, { today })
+  assert.deepEqual(answer.problems.map(problem => problem.file), Array(4).fill('app-api-refunds/app.yaml'), 'only its own: the apps it calls are not there yet')
   assert.ok(answer.notes.some(note => note.file === 'guardrails/partners/bank.yaml' && note.message.includes('There is no app payouts. Is it planned? Make it first with pave app create payouts, or ')))
 })
 
@@ -63,7 +63,7 @@ describe('pave-request.json', () => {
     'new copies': { ask: 'copy', images: [{ name: 'node-26', digest }] }, 'the site': { ask: 'site' }, 'news for a team': { ask: 'news', sealed: 'bmV3cw'.repeat(20) }
   })) test(`fine: ${what}`, () => assert.deepEqual(ask(good), []))
   test('A run says it is somebody else', () => {
-    assert.deepEqual(ask({ ask: 'image', image: digest, repository: 'payments' }), ['line 6: repository is not a key. Leave it out, Pave asks GitHub.'])
+    assert.deepEqual(ask({ ask: 'image', image: digest, repository: 'app-api-payments' }), ['line 6: repository is not a key. Leave it out, Pave asks GitHub.'])
     assert.deepEqual(ask({ ask: 'image', image: digest, person: 'owen-price' }), ['line 6: person is not a key. Leave it out, Pave asks GitHub.'])
   })
   test('a version with nothing in it', () => assert.deepEqual(ask({ ask: 'version', version: 'v1.4.0' }), ['line 1: A version brings images, files or both. Name them with their digests.']))

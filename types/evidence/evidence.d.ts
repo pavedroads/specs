@@ -25,7 +25,7 @@ export type Expected = {
      */
     same?: Record<string, unknown>;
 };
-/** What is said about a name in our words: refunds is ghcr.io/pavedroads/refunds, and images/java-25 is ghcr.io/pavedroads/images/java-25. @param {{ name: string, digest: string, statement: 'copy' | 'ready' | 'permit', predicate: Record<string, any> }} what @returns {Statement} */
+/** What is said about an image, by its name at GitHub: app-api-refunds is ghcr.io/pavedroads/app-api-refunds, and images/java-25 is ghcr.io/pavedroads/images/java-25. @param {{ name: string, digest: string, statement: 'copy' | 'ready' | 'permit', predicate: Record<string, any> }} what @returns {Statement} */
 export declare function statementOf({ name, digest, statement, predicate }: {
     name: string;
     digest: string;

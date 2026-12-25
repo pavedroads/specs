@@ -1,6 +1,6 @@
 // What the repositories of Paved Roads share. Everything here is plain JavaScript, so Node runs it as a package.
 export * from './words.js'
-export { checkChange, checkCompany, checkFile } from './check/check.js'
+export { checkChange, checkCompany, checkFile, checkRepository } from './check/check.js'
 export { Company, kindOfPlace } from './check/company.js'
 export { readCompany, readRepository } from './check/files.js'
 export { Unreadable, companyOnMain, unpack } from './check/github.js'

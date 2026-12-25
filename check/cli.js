@@ -4,12 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { checkChange, checkCompany, wrongBefore } from './check.js'
+import { checkChange, checkCompany, checkRepository, wrongBefore } from './check.js'
 import { readCompany, readRepository } from './files.js'
 import { Unreadable, companyOnMain } from './github.js'
 
-const help = `pavedroads-check FOLDER                       a folder with one folder for each repository
-pavedroads-check FOLDER --repository refunds  one repository, by itself
+const help = `pavedroads-check FOLDER                               a folder with one folder for each repository
+pavedroads-check FOLDER --repository app-api-refunds  one repository, by itself
   --main FOLDER|github    compare with all others as they are on main, and refuse only what this change adds
   --today 2027-03-31      another day than today
   --json                  the answer for a program
@@ -42,8 +42,7 @@ try {
   let answer
   if (values.main) {
     const main = values.main === 'github' ? await companyOnMain() : readCompany(resolve(values.main))
-    const others = Object.fromEntries(Object.entries(main).filter(([file]) => !repository || !file.startsWith(`${repository}/`)))
-    answer = checkChange(main, { ...others, ...mine }, options)
+    answer = repository ? checkRepository(main, repository, mine, options) : checkChange(main, { ...main, ...mine }, options)
   } else answer = checkCompany(mine, options)
 
   if (values.json) console.log(JSON.stringify(answer, null, 2))

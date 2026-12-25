@@ -13,7 +13,7 @@
       "live": "2027-08-31T14:15:00Z",
       "share": 100,
       "record": "R-1074",
-      "page": "https://github.com/pavedroads/payouts/releases/tag/v1.3.2"
+      "page": "https://github.com/pavedroads/app-api-payouts/releases/tag/v1.3.2"
     }
   ],
   "next": {
@@ -27,7 +27,7 @@
         "what": "A business can ask for its money on the same day",
         "wrote": "Chloe Dubois",
         "read": "Ravi Shah",
-        "change": "https://github.com/pavedroads/payouts/pull/46"
+        "change": "https://github.com/pavedroads/app-api-payouts/pull/46"
       }
     ]
   }

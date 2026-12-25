@@ -3,8 +3,8 @@ export type Known = import('./company.js').Known;
 export type Place = import('./read.js').Place;
 /** An app's own file. Without the company we check only what stands in it. @param {Known} doc @param {Company} [company] */
 export declare function checkApp(doc: Known, company?: Company): void;
-/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
-export declare const teamOfLine: (line: any) => string | undefined;
+/** Why no app can be called so, or nothing. @param {string} name */
+export declare function taken(name: string): string | undefined;
 /** A team by its name, or by the name it had before. @param {Company} company @param {string} name */
 export declare const teamOf: (company: Company, name: string) => import("./company.js").Known | undefined;
 /** @param {Company} company @param {string} name */

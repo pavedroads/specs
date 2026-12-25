@@ -390,8 +390,8 @@
   },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=checkout",
-    "wiki": "https://github.com/pavedroads/checkout/wiki",
-    "runbook": "https://github.com/pavedroads/payments/blob/main/docs/runbook.md",
-    "code": "https://github.com/pavedroads/payments"
+    "wiki": "https://github.com/pavedroads/team-checkout/wiki",
+    "runbook": "https://github.com/pavedroads/app-api-payments/blob/main/docs/runbook.md",
+    "code": "https://github.com/pavedroads/app-api-payments"
   }
 }

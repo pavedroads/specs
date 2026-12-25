@@ -1,7 +1,7 @@
 // The program itself, as a person and a workflow start it.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -19,10 +19,10 @@ test('a whole company is fine', () => {
   assert.equal(status, 0)
 })
 test('one repository, compared with main, gets its line, the sentence and the page', () => {
-  const refunds = join(work, 'refunds')
-  cpSync(join(work, 'company/refunds'), refunds, { recursive: true })
+  const refunds = join(work, 'app-api-refunds')
+  cpSync(join(work, 'company/app-api-refunds'), refunds, { recursive: true })
   writeFileSync(join(refunds, 'app.yaml'), readFileSync(join(refunds, 'app.yaml'), 'utf8').replace('    openTo:', '    openFor:'))
-  const args = [refunds, '--repository', 'refunds', '--main', join(work, 'company'), ...story]
+  const args = [refunds, '--repository', 'app-api-refunds', '--main', join(work, 'company'), ...story]
   const { status, stdout } = run(args)
   assert.equal(stdout, `app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
@@ -32,6 +32,16 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   assert.equal(status, 3)
   assert.match(run(args, { GITHUB_ACTIONS: 'true' }).stdout, /^::error file=app\.yaml,line=11::openFor is not a key\. Did you mean openTo\?$/m)
   assert.equal(JSON.parse(run([...args, '--json']).stdout).problems[0].line, 11)
+})
+test('one repository under either of its two names: main has the other one, and nothing lies there twice', () => {
+  const main = join(work, 'main'), list = join(main, 'org/repositories.yaml'), line = 'app-api-payments: {team: checkout, was: payments}'
+  cpSync(join(work, 'company'), main, { recursive: true })
+  const check = (/** @type {string} */ name) => run([join(work, 'company/app-api-payments'), '--repository', name, '--main', main, ...story]).stdout
+  assert.equal(check('payments'), '1 file, 0 problems, 0 notes\n', 'a run that began before the repository got its name')
+  renameSync(join(main, 'app-api-payments'), join(main, 'payments'))
+  assert.equal(check('app-api-payments'), '1 file, 0 problems, 0 notes\n', 'main was read a minute earlier')
+  writeFileSync(list, readFileSync(list, 'utf8').replace(line, 'payments: checkout'))
+  for (const name of ['payments', 'app-api-payments']) assert.equal(check(name), '1 file, 0 problems, 0 notes\n', `${name}, before org says so`)
 })
 test('a folder that is not there, and a word that it does not know', () => {
   assert.equal(run([join(work, 'nowhere')]).status, 3)
