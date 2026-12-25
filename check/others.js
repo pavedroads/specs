@@ -135,7 +135,8 @@ export function checkCell(doc, company) {
   if (typeof version === 'string' && version.startsWith('pr-') !== (environment === 'preview')) doc.say(['version'], 'version: a preview has the number of its pull request, such as pr-41, and nothing else has.')
   if (environment === 'preview') doc.home && doc.say(['environment'], 'A preview never stands in Git. It goes by itself.')
   else if (file !== environment) doc.say(['environment'], `environment: this file is called ${file}. Write ${file}.`)
-  if (company?.knows('App') && !company.one('App', app)) doc.say(['app'], `There is no app ${app}.`)
+  // The platform's own practice cells have no app.yaml. Whoever makes one is Pave, and nobody else writes there.
+  if (company?.knows('App') && !company.one('App', app) && !String(app).startsWith('practice-')) doc.say(['app'], `There is no app ${app}.`)
   for (const [name, part] of Object.entries(mapOf(components))) for (const used of listOf(mapOf(part).uses)) {
     if (!(used in mapOf(resources)) && !(used in mapOf(components))) doc.say(['components', name, 'uses'], `${used} is not in this file.`)
   }
