@@ -75,14 +75,14 @@ export declare const buildHome: (version: string) => "platform-workflows" | "wor
 /** The repository of an app: product-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
 export declare const appRepository: (type: string, app: string) => string;
 /**
- * The app that lives in a repository: payments for product-api-payments, and for the names of before too, app-api-payments and payments.
+ * The app that lives in a repository: payments for product-api-payments, and for each name that the repository had before.
  * Nothing for a repository of ours, and nothing for a name that no app can have: product-api-pave is not the app pave. @param {string} repository @returns {string | undefined}
  */
 export declare function appOf(repository: string): string | undefined;
 /** The name behind the front, also a wrong one: `appOf` says whether an app can be called so. @param {string} repository */
 export declare function withoutFront(repository: string): string;
 /**
- * Every name that the repository of an app has had, the newest first: product-api-payments, app-api-payments, payments. An image, a signature or
+ * Every name that the repository of an app has had, the newest first, such as product-api-payments. An image, a signature or
  * a record from before carries an older one, and nobody else ever gets it. Only for what is there already: whatever is made now has the first name.
  * @param {string} repository @returns {string[]}
  */

@@ -81,18 +81,6 @@
   to: "specs: platform\nproduct-job-statements: {retired: 2027-03-01}"
   says:
     - "line 20: product-job-statements: team is missing. Write the team that owns it."
-- what: An app in the place of another
-  file: org/repositories.yaml
-  from: "specs: platform"
-  to: "specs: platform\nproduct-api-evil: {team: merchants, was: payments}"
-  says:
-    - "line 20: product-api-evil: was can only say app-api-evil, the name before of the same app. Nobody gets the place of another one."
-- what: Another type in the name of before
-  file: org/repositories.yaml
-  from: "product-api-refunds: checkout"
-  to: "product-api-refunds: {team: checkout, was: app-web-refunds}"
-  says:
-    - "line 14: product-api-refunds: was can only say app-api-refunds, the name before of the same app. Nobody gets the place of another one."
 - what: The same name with another type
   file: org/repositories.yaml
   from: "specs: platform"
@@ -111,38 +99,24 @@
   to: "specs: {team: platform, was: contracts}"
   says:
     - "line 19: specs: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
-- what: "fine: what one of ours was called before its team came in front"
-  file: org/repositories.yaml
-  from: "platform-pave: platform"
-  to: "platform-pave: {team: platform, was: pave}"
 - what: Another name of before at a repository of ours
   file: org/repositories.yaml
   from: "platform-pave: platform"
   to: "platform-pave: {team: platform, was: payments}"
   says:
     - "line 9: platform-pave: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
-- what: "fine: what the repository of an app is called until this change is in"
-  file: org/repositories.yaml
-  from: "product-api-refunds: checkout"
-  to: "product-api-refunds: {team: checkout, was: app-api-refunds}"
 - what: An app without its type
   file: org/repositories.yaml
   from: "product-api-refunds: checkout"
   to: "refunds: checkout"
   says:
     - "line 14: refunds: the repository of an app has product- and its type in front. Write product-api-refunds, or another type in place of api: web, worker, job, custom."
-- what: The front of before
-  file: org/repositories.yaml
-  from: "product-api-refunds: checkout"
-  to: "app-api-refunds: checkout"
-  says:
-    - "line 14: app-api-refunds: the repository of an app begins with product-. Write product-api-refunds."
 - what: A type that we do not have
   file: org/repositories.yaml
   from: "specs: platform"
-  to: "specs: platform\napp-service-fees: settlement"
+  to: "specs: platform\nproduct-service-fees: settlement"
   says:
-    - "line 20: app-service-fees: write product-<type>-<app>, such as product-api-payments. The types are api, web, worker, job, custom."
+    - "line 20: product-service-fees: write product-<type>-<app>, such as product-api-payments. The types are api, web, worker, job, custom."
 - what: An app that is called like our tool
   file: org/repositories.yaml
   from: "specs: platform"

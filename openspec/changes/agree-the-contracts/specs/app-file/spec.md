@@ -71,7 +71,7 @@ A name (lower case, digits, hyphens, at most 20) and a type SHALL never change. 
 
 ### Requirement: An app has one name, and its repository is called after it
 
-The repository of an app SHALL be called `product-<type>-<app>`, such as `product-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. The names of before, `app-api-payments` and `payments`, SHALL be understood too, because images and signatures from then carry them.
+The repository of an app SHALL be called `product-<type>-<app>`, such as `product-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. Each name that the repository had before SHALL be understood too, because images and signatures from then carry it.
 
 #### Scenario: The file in product-api-payments says payments
 
@@ -86,7 +86,7 @@ The repository of an app SHALL be called `product-<type>-<app>`, such as `produc
 #### Scenario: An image from before
 
 - **WHEN** a program asks under which names something of `product-api-payments` can stand
-- **THEN** the answers are product-api-payments, app-api-payments and payments, the newest first
+- **THEN** the answers are product-api-payments and each name that it had before, the newest first
 
 ### Requirement: Nothing of ours is ever read as an app
 
@@ -94,8 +94,8 @@ No app SHALL be called like a word, a repository or a program of ours, or begin 
 
 #### Scenario: Which app lives here?
 
-- **WHEN** a program asks which app lives in `product-web-merchant-app`, in `app-api-payments`, in `payments` and in `product-api-pave`
-- **THEN** the answers are merchant-app, payments, payments and nothing, because no app is called like our tool
+- **WHEN** a program asks which app lives in `product-web-merchant-app`, in the repository of payments under a name of before, and in `product-api-pave`
+- **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool
 
 ### Requirement: The list in org ties an app to its repository
 
@@ -106,10 +106,10 @@ No app SHALL be called like a word, a repository or a program of ours, or begin 
 - **WHEN** Merchants writes `loyalty: merchants`
 - **THEN** the check refuses: "loyalty: the repository of an app has product- and its type in front. Write product-api-loyalty, or another type in place of api: web, worker, job, custom."
 
-#### Scenario: The front of before
+#### Scenario: Another word in front
 
-- **WHEN** Merchants writes `app-api-loyalty: merchants`
-- **THEN** the check refuses: "app-api-loyalty: the repository of an app begins with product-. Write product-api-loyalty."
+- **WHEN** Merchants puts the word in front that we used before
+- **THEN** the check refuses: "the repository of an app begins with product-. Write product-api-loyalty."
 
 #### Scenario: The same name with another type
 
@@ -123,11 +123,11 @@ No app SHALL be called like a word, a repository or a program of ours, or begin 
 
 ### Requirement: A repository says what it was called before
 
-A repository gets another name only when the front changes: `product-api-payments: {team: checkout, was: app-api-payments}`. `was` SHALL name the same app with the same type, and may go with the next change. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
+A repository gets another name only when the front changes: `{team: checkout, was: its name until now}`. `was` SHALL name the same app with the same type, and may go with the next change. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
 
 #### Scenario: One app gets its new repository
 
-- **WHEN** the line of practice-letters says `product-api-practice-letters: {team: checkout, was: app-api-practice-letters}`, and its file still lies in `app-api-practice-letters`
+- **WHEN** the line of practice-letters has a new name and says with `was` the one until now, and its file still lies under that one
 - **THEN** nothing is wrong, and the five others may wait
 
 #### Scenario: All six at once
@@ -137,8 +137,8 @@ A repository gets another name only when the front changes: `product-api-payment
 
 #### Scenario: A line that just goes
 
-- **WHEN** `product-api-payments: checkout` takes the place of `app-api-payments: checkout`
-- **THEN** the check refuses: "product-api-payments: say what it was called before. Write {team: checkout, was: app-api-payments}."
+- **WHEN** `product-api-payments: checkout` takes the place of the line with the name until now
+- **THEN** the check refuses: "product-api-payments: say what it was called before", and writes the line as it has to be
 
 #### Scenario: GitHub has the new name
 
@@ -148,7 +148,7 @@ A repository gets another name only when the front changes: `product-api-payment
 #### Scenario: An app in the place of another
 
 - **WHEN** somebody writes `product-api-evil: {team: merchants, was: payments}`
-- **THEN** the check refuses: "product-api-evil: was can only say app-api-evil, the name before of the same app. Nobody gets the place of another one."
+- **THEN** the check refuses, because `was` can only say a name that the same app had: "Nobody gets the place of another one."
 
 ### Requirement: An app is found while its repository gets the new name
 
@@ -156,5 +156,5 @@ org writes the new name first, and GitHub has it about a minute later. Until the
 
 #### Scenario: The minute before GitHub knows the new name
 
-- **WHEN** somebody asks for a check while `product-api-payments` is still called `app-api-payments` at GitHub
+- **WHEN** somebody asks for a check while GitHub still calls `product-api-payments` by its name until now
 - **THEN** the file of payments is found there, and the check says nothing of it
