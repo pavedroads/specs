@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What one app runs with in one place, every value filled in: `platform-deployments/apps/<app>/<environment>.yaml`. Pave writes it (`platform-deployments/cells`). Whoever says yes to a release, `security-guardrails`, `platform-clusters` and `security-porthos` read it.
+What one app runs with in one place, every value filled in: `platform-deployments/apps/<app>/<environment>.yaml`. Pave writes it (`platform-deployments/cells`). Whoever says yes to a release, `security-guardrails`, `platform-clusters` and `security-scanning` read it.
 
 ## ADDED Requirements
 

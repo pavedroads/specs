@@ -46,7 +46,7 @@ describe('today', () => {
     const files = calm, treasury = files['org/teams/settlement.yaml'].replace('name: settlement', 'name: treasury'), { [list]: lines, ...rest } = files
     const answer = checkChange(files, { ...rest, 'org/teams/treasury.yaml': treasury, [list]: `${lines}team-treasury: treasury\n` }, { today })
     assert.deepEqual(answer.problems.filter(problem => problem.file === list), [])
-    const without = { ...files, [list]: lines.replace('security-porthos-results: security\n', '') }
+    const without = { ...files, [list]: lines.replace('security-scanning-results: security\n', '') }
     assert.notEqual(without[list], lines)
     assert.deepEqual(inOrg(without, lines), none)
   })
