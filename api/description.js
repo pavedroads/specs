@@ -43,8 +43,8 @@ export function callFor(method, path) {
   }
 }
 
-/** Everything that is wrong with what somebody sent, as sentences for them. An empty list: it fits. @param {Call} call @param {unknown} body @returns {string[]} */
-export function wrongWithAsk({ operation }, body) {
+/** Everything that is wrong with what somebody sent, as sentences for them. An empty list: it fits. A plan does without some words: nothing sealed has to travel for it. @param {Call} call @param {unknown} body @param {{ plan?: boolean }} [how] @returns {string[]} */
+export function wrongWithAsk({ operation }, body, { plan = false } = {}) {
   const wanted = operation.requestBody
   if (!wanted) return []
   if (body === undefined) return wanted.required ? ['Say in JSON what you ask for.'] : []
@@ -52,6 +52,7 @@ export function wrongWithAsk({ operation }, body) {
   /** @type {string[]} */
   const wrong = []
   checkSchema({ data: body, say: (_, message) => { if (!wrong.includes(message)) wrong.push(message) } }, formOf(nameOfForm(wanted.content['application/json'].schema)))
+  if (!plan) for (const word of operation['x-not-for-a-plan'] ?? []) if (!Object.hasOwn(body, word)) wrong.push(`${word} is missing.`)
   for (const word of ['reason', 'purpose', 'protects']) {
     const value = /** @type {any} */ (body)[word], found = typeof value === 'string' ? tooMuchIn(value) : undefined
     if (found) wrong.push(found)

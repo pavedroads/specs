@@ -69,7 +69,7 @@ export const address = 'pavedroads.localhost:7080'
 
 /**
  * Every name in front of the address, and where it leads. `clusters` compares its files with this list.
- * `tls`: the door only passes it on. `closed`: nothing answers there until a sign-in stands before it.
+ * `tls`: the door only passes it on. `closed`: nothing answers there yet.
  * @type {Record<string, { to: 'door' | 'platform' | 'nonprod' | 'production' | 'files' | 'approval', port?: number, tls?: true, closed?: true, what: string }>}
  */
 export const addresses = {
@@ -88,9 +88,9 @@ export const addresses = {
   '<app>.development': { to: 'nonprod', port: 30080, what: 'an app in development' },
   '<app>.staging': { to: 'nonprod', port: 30080, what: 'an app in staging' },
   '<app>.production': { to: 'production', port: 30080, what: 'an app in production' },
-  '<app>.staff.development': { to: 'nonprod', port: 30081, closed: true, what: 'a page for our own people' },
-  '<app>.staff.staging': { to: 'nonprod', port: 30081, closed: true, what: 'a page for our own people' },
-  '<app>.staff.production': { to: 'production', port: 30081, closed: true, what: 'a page for our own people' }
+  '<app>.staff.development': { to: 'nonprod', port: 30081, what: 'a page for our own people, behind the sign-in' },
+  '<app>.staff.staging': { to: 'nonprod', port: 30081, what: 'a page for our own people, behind the sign-in' },
+  '<app>.staff.production': { to: 'production', port: 30081, what: 'a page for our own people, behind the sign-in' }
 }
 
 /** Where images lie. Cells take them from `signed` only. */

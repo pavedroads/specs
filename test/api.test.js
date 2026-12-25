@@ -92,5 +92,12 @@ describe('an ask that does not fit gets a sentence', () => {
     ['nothing at all', undefined, ['Say in JSON what you ask for.']], ['a list', [], ['An ask is JSON with keys and values.']]
   ])) test(what, () => assert.deepEqual(wrongWithAsk(create, body && !Array.isArray(body) ? JSON.parse(JSON.stringify(body)) : body), says))
   test('two things about a person at once', () => assert.deepEqual(wrongWithAsk(people, { person: 'owen-price', role: 'engineer', leaves: true }), ['Say one thing about them: role, to, away or leaves.']))
+  test('a plan needs no sealed value, so nothing sealed travels for it', () => {
+    const secret = /** @type {any} */ (calls.find(call => call.operation.operationId === 'setSecret')), { sealed, ...ask } = secret.operation.requestBody.content['application/json'].examples.staging.value
+    assert.deepEqual(wrongWithAsk(secret, ask, { plan: true }), [])
+    assert.deepEqual(wrongWithAsk(secret, ask), ['sealed is missing.'])
+    assert.deepEqual(wrongWithAsk(secret, { ...ask, sealed }), [])
+    assert.equal(wrongWithAsk(secret, { ...ask, sealed: 'hunter2' }, { plan: true })[0], 'sealed: this is no sealed value. Update the command, then try again: pave secret set.')
+  })
   test('nothing about a person', () => assert.deepEqual(wrongWithAsk(people, { person: 'owen-price' }), ['Say one thing about them: role, to, away or leaves.']))
 })

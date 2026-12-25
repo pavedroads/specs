@@ -114,6 +114,9 @@ test('payouts moves to Checkout', () => {
   const k = story()
   assert.deepEqual(k.change([P, 'owner: settlement', 'owner: checkout']), refused(`${P} line 4: org says payouts belongs to settlement. Use pave app move.`), 'only the owner line, by hand')
   assert.deepEqual(k.change([P, 'owner: settlement', 'owner: checkout'], [O, 'payouts: settlement', 'payouts: checkout']), fine, 'pave app move payouts --to checkout')
+  const two = story()
+  assert.deepEqual(two.change([O, 'payouts: settlement', 'payouts: checkout']), noted(`${P} line 4: The line in org goes first. Write the same team here next.`), 'they stand in two repositories, so one goes first')
+  assert.deepEqual(two.change([P, 'owner: settlement', 'owner: checkout']), fine, 'and then the app follows')
 })
 
 test('a new partner calls us', () => {

@@ -68,7 +68,7 @@ export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
 export declare const address = "pavedroads.localhost:7080";
 /**
  * Every name in front of the address, and where it leads. `clusters` compares its files with this list.
- * `tls`: the door only passes it on. `closed`: nothing answers there until a sign-in stands before it.
+ * `tls`: the door only passes it on. `closed`: nothing answers there yet.
  * @type {Record<string, { to: 'door' | 'platform' | 'nonprod' | 'production' | 'files' | 'approval', port?: number, tls?: true, closed?: true, what: string }>}
  */
 export declare const addresses: Record<string, {
