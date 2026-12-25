@@ -136,7 +136,7 @@ function checkDoors(doc, name, openTo, callers, company) {
       if (!company?.knows('Partner')) continue
       const partner = company.one('Partner', who.slice(8)), ask = tell`Ask with pave partner request ${who.slice(8)}.`
       if (!partner) doc.say(place, tell`There is no partner ${who.slice(8)}. ` + ask)
-      else if (!partner.broken && !listOf(partner.data.calls).includes(app)) doc.say(place, tell`${who.slice(8)} may not call ${app}. ` + ask)
+      else if (!partner.broken && !listOf(partner.data.calls).includes(app)) doc.say(place, tell`${who.slice(8)} may not call ${app}. Ask with pave partner request ${who.slice(8)} --answers.`)
     } else if (!['public', 'staff', 'agents'].includes(who)) {
       if (callers.has(who)) doc.say(place, tell`${who} already has a way in, at ${callers.get(who)}.`)
       callers.set(who, name)

@@ -97,7 +97,7 @@
   from: "      partner/card-processor: [reply]"
   to: "      partner/bank: [reply]"
   says:
-    - "line 13: bank may not call refunds. Ask with pave partner request bank."
+    - "line 13: bank may not call refunds. Ask with pave partner request bank --answers."
 - what: a door for an app that does not exist
   file: refunds/app.yaml
   from: "      merchant-app: [ask, read]"
