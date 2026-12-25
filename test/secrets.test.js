@@ -67,3 +67,7 @@ test('what is private is found however somebody writes it, and a sentence about 
   for (const says of ['the password is hunter2hunter2', 'password hunter2hunter2', 'token=abcd1234']) assert.equal(privateIn(says), 'a password', says)
   for (const fine of ['The password is slow to change', 'A new token for the letterbox', 'INC-209', 'v1.2.0 of 2027-09-06, 12:40', 'Customers can ask for 120 days instead of 90', 'The bearer of the news']) assert.equal(privateIn(fine), undefined, fine)
 })
+test('the number of a trace or a commit is no account at a bank, whatever it begins with', () => {
+  for (const number of ['ea68539007547034', 'bf12c3d4e5f60718', 'ab12cd34ef56ab78cd90ef12ab34cd56', 'cd34'.padEnd(40, 'e'), 'de89'.padEnd(64, 'a')]) assert.equal(privateIn(`trace ${number} ended`), undefined, number)
+  for (const account of ['BE68 5390 0754 7034', 'be68539007547034']) assert.equal(privateIn(`pay ${account}`), 'an account at a bank', account)
+})

@@ -20,10 +20,18 @@ const isCard = digits => {
   return sum % 10 === 0
 }
 
+/**
+ * The number of a trace, a call, a commit or a digest: 16, 32, 40 or 64 hex digits, made by chance. One of eighteen begins with two letters and two digits, as an account does.
+ * An account in Belgium has 16 signs and can look the same. Its two check digits follow from all the others, so those numbers stay found.
+ * @param {string} word
+ */
+const isNumberOfAThing = word => [16, 32, 40, 64].includes(word.length) && !(/^BE\d{14}$/i.test(word) && BigInt(`${word.slice(4)}1114${word.slice(2, 4)}`) % 97n === 1n)
+
 /** What stands in a text that must not be kept: "a card number", or nothing. The text itself is never repeated. @param {string} text @returns {string | undefined} */
 export function privateIn(text) {
   for (const [run] of text.matchAll(/\d(?:[\s./\u2010-\u2015-]?\d){12,18}/g)) if (isCard(run.replace(/\D/g, ''))) return 'a card number'
-  return forms.find(([form]) => form.test(text))?.[1]
+  const others = text.replace(/\b[0-9a-f]{16,64}\b/gi, word => isNumberOfAThing(word) ? '#' : word)
+  return forms.find(([form, what]) => form.test(what === 'an account at a bank' ? others : text))?.[1]
 }
 
 /** The sentence for whoever wrote it. @param {string} text @returns {string | undefined} */

@@ -15,7 +15,7 @@
   "agreed": [],
   "reason": "4 in 100 calls failed since 02:36",
   "ended": "2027-09-15T02:31:00Z",
-  "page": "https://pavedroads.dev/alarms/calls-fail/",
+  "page": "https://pavedroads.github.io/handbook/alarms/calls-fail/",
   "entries": [
     {
       "n": 1,
