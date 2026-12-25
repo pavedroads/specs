@@ -817,6 +817,27 @@ paths:
           description: It is over
           content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. Nothing waits for a yes.', page: 'https://pavedroads.dev/no/already-under-way/'}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/records/{record}/take-back:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: takeBack
+      tags: [records]
+      summary: I asked for this, and I don't want it any more. It ends before anybody says yes, and nothing of it stays behind.
+      x-command: pave refuse R-1077 --take-back
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
+      responses:
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {R-1077: {value: {would: [the ask ends, nobody has to answer it any more]}}}}}}
+        '202': {description: Written down, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {R-1077: {value: {record: R-1077, page: 'http://portal.pavedroads.localhost:7080/records/R-1077', waitsFor: nobody, usually: at once}}}}}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403':
+          description: Somebody else asked
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Security}}, not-yours: {x-when: {who: owen-price, record: R-1077}, value: {message: 'Leila asked for this, so only Leila can take it back.', page: 'https://pavedroads.dev/no/not-your-role/', ask: Leila}}}}}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409':
+          description: It is over, or the yes is there
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. There is nothing to take back.', page: 'https://pavedroads.dev/no/already-under-way/'}}}}}
+        '503': {$ref: '#/components/responses/OurTurn'}
   /v1/records/{record}/not-me:
     parameters: [{$ref: '#/components/parameters/Record'}]
     post:
