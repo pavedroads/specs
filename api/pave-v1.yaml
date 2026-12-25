@@ -966,6 +966,21 @@ paths:
                     - {record: R-1094, kind: look, app: refunds, team: checkout, person: yuki-tanaka, text: 'Yuki Tanaka asks to look into refunds in production for 60 minutes: INC-209, stuck refunds', environment: production, minutes: 60}
                     - {record: R-1103, kind: run, app: payouts, team: settlement, person: chloe-dubois, text: 'Chloe Dubois asks for one more run of payouts/payout-file: The bank asked for it again', environment: production}
                     - {record: R-1107, kind: secret, app: refunds, team: checkout, person: leila-haddad, text: 'Leila Haddad sets CARD_PROCESSOR_KEY of refunds/sender in production', environment: production, secret: sender/CARD_PROCESSOR_KEY, sealed: 'sha256:8c1f03a97be24d5600aa11bb22cc33dd44ee55ff66007711882299aa33bb44cc'}
+                a-version-of-a-tool:
+                  value:
+                    - record: R-1130
+                      kind: version
+                      app: workflows
+                      team: platform
+                      person: mateo-ruiz
+                      text: Mateo Ruiz asks to bring out workflows v1.2.0
+                      version: v1.2.0
+                      since: v1.1.4
+                      commit: 3f9c1a7e0b52d48c6a1f7e2d9b3c5a8e4f60d172
+                      changes: ['Give Maven the patience that its store asks for (#11; written by elin-berg)']
+                      images: []
+                      files: [{name: workflows.tgz, digest: 'sha256:6b0c5f1f2d3e4a5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f'}]
+                      uses: [Apps and tools may build with it once Security adds it to the list in guardrails]
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotAPerson'}
         '503': {$ref: '#/components/responses/OurTurn'}
@@ -1853,7 +1868,7 @@ components:
         required: [record, kind, app, person, text]
         properties:
           record: {$ref: '#/components/schemas/Record', description: The ask.}
-          kind: {enum: [look, secret, run, go-on, retire, move], description: What is asked.}
+          kind: {enum: [look, secret, run, go-on, retire, move, version], description: 'What is asked. version: a new version of one of our own tools.'}
           app: {$ref: '#/components/schemas/Name', description: The app.}
           team: {$ref: '#/components/schemas/Name', description: Its team.}
           person: {$ref: '#/components/schemas/Person', description: 'Who asks, and so never the one who agrees.'}
@@ -1862,6 +1877,14 @@ components:
           minutes: {type: integer, description: 'Only with look: how long.'}
           secret: {type: string, pattern: '^[a-z][a-z0-9-]*/[A-Z][A-Z0-9_]*$', description: 'Only with secret: component and name.'}
           sealed: {$ref: '#/components/schemas/Digest', description: 'Only with secret: the digest of the sealed value.'}
+          version: {$ref: '#/components/schemas/Version', description: 'Only with version: the number that waits for its yes.'}
+          since: {$ref: '#/components/schemas/Version', description: 'Only with version: the version that is out now.'}
+          commit: {type: string, pattern: '^[0-9a-f]{40}$', description: 'Only with version: the commit it was built from. The tag will stand there, and nowhere else.'}
+          changes: {type: array, items: {type: string}, description: 'Only with version: what is new, in the words of its draft.'}
+          images: {type: array, items: {$ref: '#/components/schemas/Signed'}, description: 'Only with version: each image, as Pave found it in the registry.'}
+          files: {type: array, items: {$ref: '#/components/schemas/Signed'}, description: 'Only with version: each file, as Pave found it at the draft.'}
+          uses: {type: array, items: {type: string}, description: 'Only with version: what will use it.'}
+    Signed: {type: object, additionalProperties: false, required: [name, digest], properties: {name: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$', description: Its name.}, digest: {$ref: '#/components/schemas/Digest', description: 'What it is, byte for byte.'}}}
     RecordsSince: {type: array, maxItems: 500, items: {type: object, required: [record, ask, state, last], properties: {record: {$ref: '#/components/schemas/Record', description: Its number.}, last: {$ref: '#/components/schemas/Digest', description: The digest of its last entry.}}, description: A run record without its entries.}}
     Letters:
       type: array
