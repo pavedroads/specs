@@ -3,6 +3,10 @@ export type Known = import('./company.js').Known;
 export type Place = import('./read.js').Place;
 /** @param {any} value @returns {Record<string, any>} */
 export declare const mapOf: (value: any) => Record<string, any>;
+/** Did somebody write this key? Never ask with `in`: every map has a `constructor`, although nobody wrote one. @param {any} map @param {string} key */
+export declare const has: (map: any, key: string) => boolean;
+/** What somebody wrote under a key. @param {any} map @param {string} key */
+export declare const under: (map: any, key: string) => any;
 /** @param {any} value @returns {string[]} */
 export declare const listOf: (value: any) => string[];
 /** An app's own file. Without the company we check only what stands in it. @param {Known} doc @param {Company} [company] */

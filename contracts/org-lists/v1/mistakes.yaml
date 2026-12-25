@@ -18,6 +18,12 @@
   to: "github: {platform: a-real-account, security: a-real-account}"
   says:
     - "line 2: github: one person can't stand on both sides. Write: no second person."
+- what: One person on both sides, with two accounts
+  file: org/strong-accounts.yaml
+  from: "github: {platform: a-real-account, security: no second person}"
+  to: "github: {platform: a-real-account, security: a-second-account}"
+  says:
+    - "line 2: github: one person can't stand on both sides. Write: no second person."
 - what: A guest for half a year
   file: org/guests.yaml
   from: "2027-04-02"
@@ -36,6 +42,13 @@
   to: "{first: yuki-tanaka, second: yuki-tanaka}"
   says:
     - "line 3: yuki-tanaka can't be the second call too."
+- what: On call twice, with two accounts
+  file: org/rota.yaml
+  from: "{first: yuki-tanaka, second: mateo-ruiz}"
+  to: "{first: a-real-account, second: a-second-account}"
+  says:
+    - "line 3: a-real-account can't be the second call too."
+    - "line 3: a-second-account is in no team, so nobody can call them."
 - what: Somebody that nobody knows is on call
   file: org/rota.yaml
   from: "second: tom-okafor"

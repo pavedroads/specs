@@ -14,6 +14,8 @@ export declare function kindOfPlace(file: string): {
     kind: Kind | List;
     name: string;
 } | undefined;
+/** Every kind of file that stands in here, by its place. @param {Files} files @returns {Set<Kind | List>} */
+export declare const kindsIn: (files: Files) => Set<Kind | List>;
 /** Does this file belong to us at all? By its place, or because it begins with our apiVersion. @param {string} file @param {string} text */
 export declare const isOurs: (file: string, text: string) => boolean;
 export declare class Company {
@@ -30,6 +32,8 @@ export declare class Company {
     one(kind: Kind | List, name: string): Known | undefined;
     /** A plain list of org or guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
     list(kind: List): Record<string, any> | undefined;
+    /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
+    ended(app: string): string | undefined;
     /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
     knows(kind: Kind | List): boolean;
 }

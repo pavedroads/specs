@@ -1,7 +1,7 @@
 // The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
 import { contractOf } from './pages.js'
-import { checkApp, checkBothSides, checkStandIn } from './app.js'
-import { Company, checkBegin, kindOfPlace } from './company.js'
+import { checkApp, checkBothSides, checkStandIn, has, mapOf, under } from './app.js'
+import { Company, checkBegin, kindOfPlace, kindsIn } from './company.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
 import { checkSchema } from './schema.js'
@@ -85,11 +85,13 @@ export function checkFile(file, text, { today = now() } = {}) {
  * @param {Files} before all files as they are on main @param {Files} after the same files with the change @param {Options} [options] @returns {Answer}
  */
 export function checkChange(before, after, { today = now() } = {}) {
+  after = withoutRetired(before, after)
   // Both are asked with the same eyes. Else the first app of the company would bring to light old troubles of others, and pay for them.
-  const fresh = companyOf(after, today), old = companyOf(before, today, fresh.byKind.keys())
+  // And whoever takes away the last partner would hear nothing, because nobody could say any more which partners there are.
+  const kinds = new Set([...kindsIn(before), ...kindsIn(after)]), fresh = companyOf(after, today, kinds), old = companyOf(before, today, kinds)
   const known = new Set(said(old, 'problems').map(same)), waiting = new Set(said(old, 'notes').map(same))
   const all = said(fresh, 'problems'), added = all.filter(problem => !known.has(same(problem)))
-  const problems = [...plain(causesOnly(added)), ...forGood(before, after)]
+  const problems = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
   const notes = [
     ...causesOnly(said(fresh, 'notes').filter(note => !waiting.has(same(note))), added),
     ...causesOnly(all.filter(problem => known.has(same(problem)))).map(problem => ({ ...problem, message: `This was wrong before, so it holds nothing up: ${problem.message}` })),
@@ -113,15 +115,26 @@ function appsInBoth(before, after) {
 /** A type is for good: OpenRiti gives a thing its type once. @param {Files} before @param {Files} after @returns {Remark[]} */
 function forGood(before, after) {
   return appsInBoth(before, after).flatMap(([, old, fresh]) => ['components', 'resources'].flatMap(part => Object.entries(old.data[part] ?? {}).flatMap(([name, thing]) => {
-    const now = fresh.data[part]?.[name], was = /** @type {any} */ (thing)?.type
+    const now = under(fresh.data[part], name), was = /** @type {any} */ (thing)?.type
     if (!now || typeof now.type !== 'string' || typeof was !== 'string' || now.type === was) return []
     const message = `${name} was a ${was}. A type is for good. Add a new ${part === 'components' ? 'component' : 'resource'}, then take this one out.`
     return [{ file: fresh.file, line: fresh.line([part, name, 'type']), message, page: contractOf('App') }]
   })))
 }
 
+/** The plain lists that everybody reads. Without one of them nobody could say no any more, so none can go. @param {Files} before @param {Files} after @returns {Remark[]} */
+const listsGone = (before, after) => Object.keys(before).filter(file => !Object.hasOwn(after, file) && lists.has(kindOfPlace(file)?.kind))
+  .map(file => ({ file, line: 1, message: `${file} is gone, and others read it. Bring it back.`, page: contractOf(kindOfPlace(file)?.kind) }))
+const lists = new Set(/** @type {(string | undefined)[]} */ (['accounts', 'strong-accounts', 'guests', 'rota', 'repositories', 'build-versions', 'blocked', 'versions']))
+
+/** An app that this change retires in org keeps its last files, in a repository that nobody can write to any more. They count as gone. @param {Files} before @param {Files} after @returns {Files} */
+function withoutRetired(before, after) {
+  const org = new Company('org/repositories.yaml' in after ? { 'org/repositories.yaml': after['org/repositories.yaml'] } : {})
+  return Object.fromEntries(Object.entries(after).filter(([file, text]) => !(kindOfPlace(file)?.kind === 'App' && org.ended(file.split('/')[0]) && before[file] === text)))
+}
+
 /** What would be gone with everything in it. Pave stops there, shows it, and an approver has to agree. @param {Files} before @param {Files} after @returns {Remark[]} */
 function lost(before, after) {
-  return appsInBoth(before, after).flatMap(([, old, fresh]) => Object.keys(old.data.resources ?? {}).filter(name => !(name in (fresh.data.resources ?? {})))
+  return appsInBoth(before, after).flatMap(([, old, fresh]) => Object.keys(mapOf(old.data.resources)).filter(name => !has(fresh.data.resources, name))
     .map(name => ({ file: fresh.file, line: fresh.line(['resources']), message: `${name} goes, with everything in it`, page: contractOf('App') })))
 }
