@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import { checkFile } from '../index.js'
 import { company, today } from './company.js'
 
-const file = 'app-api-refunds/app.yaml', goals = 'objectives: {availability: 99.9%, within: 500 ms}\n'
+const file = 'product-api-refunds/app.yaml', goals = 'objectives: {availability: 99.9%, within: 500 ms}\n'
 /** What the check says about one more line in the app file. @param {string} line @param {string} after the line it stands behind */
 const said = (line, after) => {
   assert.ok(company[file].includes(after))

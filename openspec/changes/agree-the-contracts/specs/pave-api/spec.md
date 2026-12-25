@@ -68,7 +68,7 @@ A workflow of ours SHALL ask by leaving `pave-request.json` in its run: `apiVers
 
 #### Scenario: A run says it is somebody else
 
-- **WHEN** a run in `app-api-payouts` leaves a file with `repository: app-api-refunds`
+- **WHEN** a run in `product-api-payouts` leaves a file with `repository: product-api-refunds`
 - **THEN** Pave refuses it: "repository is not a key. Leave it out, Pave asks GitHub."
 
 ### Requirement: An old version keeps working

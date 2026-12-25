@@ -387,8 +387,8 @@
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=merchants",
     "wiki": "https://github.com/pavedroads/team-merchants/wiki",
-    "runbook": "https://github.com/pavedroads/app-web-merchant-app/blob/main/docs/runbook.md",
-    "code": "https://github.com/pavedroads/app-web-merchant-app"
+    "runbook": "https://github.com/pavedroads/product-web-merchant-app/blob/main/docs/runbook.md",
+    "code": "https://github.com/pavedroads/product-web-merchant-app"
   },
   "logs": {
     "no": "Logs of merchant-app are for Merchants and who is on call"

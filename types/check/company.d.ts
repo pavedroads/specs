@@ -15,8 +15,6 @@ export type Line = {
     team?: string;
     retired?: string;
 };
-/** The name behind app-<type>- in a repository's name: payments for app-api-payments, and for payments. `appOf` says whether an app can be called so. Here a wrong name comes out too, because the answer has to name it. @param {string} repository */
-export declare function nameIn(repository: string): string;
 /** What kind of file stands at a place, and the name it gives: for the file of an app the name of the app, whatever its repository is called. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
 export declare function kindOfPlace(file: string): {
     kind: Kind | List;

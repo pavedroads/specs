@@ -1,8 +1,8 @@
-// All files of the company that we check, sorted by kind and name. A key is a repository and a path: "app-api-refunds/app.yaml", "org/teams/checkout.yaml".
+// All files of the company that we check, sorted by kind and name. A key is a repository and a path: "product-api-refunds/app.yaml", "org/teams/checkout.yaml".
 import { tell } from './hints.js'
 import { mapOf } from './maps.js'
 import { Doc } from './read.js'
-import { apiVersion, appRepository, componentTypes, kinds, sharedFileOf } from '../words.js'
+import { apiVersion, kinds, sharedFileOf, withoutFront } from '../words.js'
 
 /** @typedef {Record<string, string>} Files  repository and path, then the text */
 /** @typedef {keyof typeof kinds} Kind */
@@ -37,19 +37,13 @@ const places = [
 /** Two lists are often empty, and then they hold only a comment. @type {Record<string, any>} */
 const mayBeEmpty = { guests: {}, blocked: [] }
 
-/** The name behind app-<type>- in a repository's name: payments for app-api-payments, and for payments. `appOf` says whether an app can be called so. Here a wrong name comes out too, because the answer has to name it. @param {string} repository */
-export function nameIn(repository) {
-  const front = componentTypes.map(type => appRepository(type, '')).find(front => repository.startsWith(front)) ?? ''
-  return repository.slice(front.length) || repository
-}
-
 /** What kind of file stands at a place, and the name it gives: for the file of an app the name of the app, whatever its repository is called. A name that ends in .yml counts too: the check says that nobody reads it. @param {string} file @returns {{ kind: Kind | List, name: string } | undefined} */
 export function kindOfPlace(file) {
   for (const [kind, form] of places) {
     const hit = form.exec(file)
     if (!hit) continue
     const [first = '', ...rest] = hit.slice(1).filter(Boolean)
-    return { kind, name: [kind === 'App' || kind === 'stand-in' ? nameIn(first) : first, ...rest].join('/') }
+    return { kind, name: [kind === 'App' || kind === 'stand-in' ? withoutFront(first) : first, ...rest].join('/') }
   }
 }
 
@@ -63,7 +57,7 @@ export function isSameFile(a, b) {
 export function appsOf(list) {
   const apps = new Map()
   for (const [repository, line] of Object.entries(mapOf(list))) {
-    const app = nameIn(repository), { was, retired } = mapOf(line)
+    const app = withoutFront(repository), { was, retired } = mapOf(line)
     if (sharedFileOf(repository) === 'app.yml' && !apps.has(app)) apps.set(app, { repository, was, team: teamOfLine(line), retired })
   }
   return apps

@@ -15,10 +15,10 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-This checks the example company in [`company/`](company): five apps, five teams, their partners, images, rules and an agent. Now write `openFor:` instead of `openTo:` in `company/app-api-refunds/app.yaml`, and run it again:
+This checks the example company in [`company/`](company): five apps, five teams, their partners, images, rules and an agent. Now write `openFor:` instead of `openTo:` in `company/product-api-refunds/app.yaml`, and run it again:
 
 ```
-app-api-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
+product-api-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
   More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
 35 files, 1 problem, 0 notes
@@ -50,9 +50,9 @@ npm install --save-exact "github:pavedroads/specs#<commit>"
 ```js
 import { checkChange, checkFile, checkRepository, words } from '@pavedroads/specs'
 
-checkFile('app-api-refunds/app.yaml', text)                  // one file by itself
+checkFile('product-api-refunds/app.yaml', text)                  // one file by itself
 checkChange(filesOnMain, filesAfterwards)                    // refused only for a problem that the change adds
-checkRepository(filesOnMain, 'app-api-refunds', itsFiles)    // the same, for one repository in place of what main has of it
+checkRepository(filesOnMain, 'product-api-refunds', itsFiles)    // the same, for one repository in place of what main has of it
 ```
 
 All of them answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret. A password made of plain words is a word too, so change every password that ever stood in a file.
@@ -61,24 +61,25 @@ All of them answer `{ ok, files, problems, notes }`. Each problem has `file`, `l
 
 ## An app has one name, and its repository another
 
-People type `payments`, and so do all files, addresses and versions. The repository has the type of the app in front, `app-api-payments`, and so has everything that GitHub names after it. `org/repositories.yaml` is the only list that ties the two together:
+People type `payments`, and so do all files, addresses and versions. The repository says whose it is and what it is, `product-api-payments`: an app of a product team, and an API. So does everything that GitHub names after it. `org/repositories.yaml` is the only list that ties the two together:
 
 ```yaml
-app-api-loyalty: merchants                           # a new app
-app-api-payments: {team: checkout, was: payments}    # its repository was called payments before
+product-api-loyalty: merchants     # a new app
+product-api-payments: checkout     # the home of payments
 ```
 
 ```js
-import { appOf, appRepository } from '@pavedroads/specs/words'
+import { appOf, appRepository, namesOf } from '@pavedroads/specs/words'
 
-appRepository('api', 'payments')   // app-api-payments
-appOf('app-api-payments')          // payments, and the same for 'payments', the form of before
-appOf('app-api-pave')              // undefined: no app is called like something of ours
+appRepository('api', 'payments')    // product-api-payments
+appOf('product-api-payments')       // payments
+appOf('product-api-pave')           // undefined: no app is called like something of ours
+namesOf('product-api-payments')     // the same, then app-api-payments and payments: what was built under these names still runs
 ```
 
 Our own repositories say whose they are: `platform-pave` belongs to Platform, `security-porthos` to Security. What lives in them keeps its short name, so the command is `pave`, and no app can be called `pave` either.
 
-Never compare a repository's name with an app's name, and never cut the front off yourself. A line of before without the type is still right, but a new one is refused. So is a line that goes, and a `was` that names another app: whoever gets the old name of an app would get its links and its images too.
+Never compare a repository's name with an app's name, and never cut the front off yourself. A line that just goes is refused, and so is a `was` that names another app: whoever gets the old name of an app would get its links and its images too.
 
 ## Does the real Pave keep its description?
 

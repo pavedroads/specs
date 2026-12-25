@@ -7,7 +7,7 @@ import { has, mapOf, under } from './maps.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
 import { checkSchema } from './schema.js'
-import { appOf, componentTypes, kinds } from '../words.js'
+import { appOf, kinds, namesOf } from '../words.js'
 
 /** @typedef {import('./company.js').Files} Files */
 /** @typedef {import('./company.js').Known} Known */
@@ -76,7 +76,7 @@ function answerOf(company) {
 /** All files of the company at once, each against all others. @param {Files} files @param {Options} [options] @returns {Answer} */
 export const checkCompany = (files, { today = now() } = {}) => answerOf(companyOf(files, today))
 
-/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as app-api-refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
+/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as product-api-refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
 export function checkFile(file, text, { today = now() } = {}) {
   const company = new Company({ [file]: text })
   for (const doc of company.docs) checkOne(doc, undefined, today)
@@ -153,27 +153,21 @@ function forGood(before, after) {
 }
 
 /**
- * The lines of the apps in org, before and after. A repository gets another name once: app-<type>- comes in front, and `was` says how it was called.
- * So nobody else ever gets a name that led to an app, and whoever has an old link, an old image or an old yes still finds the right one.
- * A line of before without its type stays right until somebody changes it, so it holds nothing up. @param {Company} old @param {Company} fresh @returns {Said[]}
+ * The lines of the apps in org, before and after. None just goes: a name that led to an app is never free again. A repository gets another name only when the front
+ * changes and the type and the app stay. Then `was` says how GitHub calls it until that minute, and goes with the next change. @param {Company} old @param {Company} fresh @returns {Said[]}
  */
 function linesOfApps(old, fresh) {
   const [list, before] = [fresh, old].map(company => [...company.all('repositories').values()][0]), problems = /** @type {Said[]} */ ([])
   if (!list || list.broken || !before || before.broken) return []      // a list that nobody could read tells us nothing about what is new
   const say = (/** @type {string[]} */ at, /** @type {string} */ message) => problems.push({ file: list.file, line: list.line(at), message, page: contractOf('repositories') })
   for (const [app, { repository, team, was }] of old.apps) {
-    const now = fresh.apps.get(app)
-    if (!now) say([], tell`The line of ${repository} is gone. A repository is retired, never forgotten: ${repository}: {team: ${team}, ` + (was ? tell`was: ${was}, ` : '') + 'retired: the day}.')
-    else if (now.repository !== repository && repository !== app) say([now.repository], tell`${repository} keeps its name for good. Bring its line back.`)
-    else if (now.repository !== repository && now.was === undefined) say([now.repository], tell`${now.repository}: say what it was called before. Write {team: ${now.team}, was: ${repository}}.`)
-    else if (now.repository === repository && was !== undefined && now.was === undefined) say([repository], tell`${repository}: was: ${was} is gone. It stays for good, so that nobody else ever gets this name. Bring it back.`)
-    else if (now.repository === repository && was === undefined && now.was === app) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
+    const now = fresh.apps.get(app), [name, ...older] = namesOf(now?.repository ?? '')
+    if (!now) say([], tell`The line of ${repository} is gone. A repository is retired, never forgotten: ${repository}: {team: ${team}, retired: the day}.`)
+    else if (now.repository !== repository && (now.repository !== name || !older.includes(repository))) say([now.repository], tell`${repository} keeps its name for good. Bring its line back.`)
+    else if (now.repository !== repository && now.was !== repository) say([now.repository], tell`${now.repository}: say what it was called before. Write {team: ${now.team}, was: ${repository}}.`)
+    else if (now.repository === repository && was === undefined && now.was !== undefined) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
   }
-  for (const [app, { repository, was }] of fresh.apps) {
-    if (old.apps.has(app)) continue
-    if (repository === app) say([repository], tell`${repository}: the repository of a new app has its type in front. Write app-api-${app}, or another type in place of api: ` + `${componentTypes.slice(1).join(', ')}.`)
-    else if (was === app) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
-  }
+  for (const [app, { repository, was }] of fresh.apps) if (!old.apps.has(app) && namesOf(repository).slice(1).includes(was ?? '')) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
   return problems
 }
 

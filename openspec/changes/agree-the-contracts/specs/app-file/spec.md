@@ -31,7 +31,7 @@ A component SHALL say its `type`, and may say `openTo`, `calls`, `uses`, `settin
 #### Scenario: A call to a closed door
 
 - **WHEN** Leila lets refunds call payouts
-- **THEN** the check refuses: "payouts is not open to refunds. Ask settlement to add 'refunds: [...]' under openTo in app-api-payouts/app.yaml."
+- **THEN** the check refuses: "payouts is not open to refunds. Ask settlement to add 'refunds: [...]' under openTo in product-api-payouts/app.yaml."
 
 ### Requirement: Only three things differ between environments
 
@@ -71,54 +71,64 @@ A name (lower case, digits, hyphens, at most 20) and a type SHALL never change. 
 
 ### Requirement: An app has one name, and its repository is called after it
 
-The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. A repository that has only the name of the app, the form of before, SHALL be understood too.
+The repository of an app SHALL be called `product-<type>-<app>`, such as `product-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. At most 20 letters are for that name, not for the repository. The names of before, `app-api-payments` and `payments`, SHALL be understood too, because images and signatures from then carry them.
 
-#### Scenario: The file in app-api-payments says payments
+#### Scenario: The file in product-api-payments says payments
 
-- **WHEN** refunds calls payments, and they live in `app-api-refunds` and `app-api-payments`
+- **WHEN** refunds calls payments, and they live in `product-api-refunds` and `product-api-payments`
 - **THEN** both files use the short names, and nothing is wrong
 
 #### Scenario: The repository of an app under calls
 
-- **WHEN** Leila writes `calls: [app-api-payments]`
-- **THEN** the check refuses: "There is no app app-api-payments. Did you mean payments?"
+- **WHEN** Leila writes `calls: [product-api-payments]`
+- **THEN** the check refuses: "There is no app product-api-payments. Did you mean payments?"
+
+#### Scenario: An image from before
+
+- **WHEN** a program asks under which names something of `product-api-payments` can stand
+- **THEN** the answers are product-api-payments, app-api-payments and payments, the newest first
 
 ### Requirement: Nothing of ours is ever read as an app
 
-No app SHALL be called like a word, a repository or a program of ours, or begin with `app-`. A repository that names one of them behind its type SHALL lead to no app. Our own store keeps the image of an app under the app's name, so it would lie in the place of our tool.
+No app SHALL be called like a word, a repository or a program of ours, or begin with `product-` or `app-`. A repository that names one of them behind its type SHALL lead to no app. Our own store keeps the image of an app under the app's name, so it would lie in the place of our tool.
 
 #### Scenario: Which app lives here?
 
-- **WHEN** a program asks which app lives in `app-web-merchant-app`, in `payments` and in `app-api-pave`
-- **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool
+- **WHEN** a program asks which app lives in `product-web-merchant-app`, in `app-api-payments`, in `payments` and in `product-api-pave`
+- **THEN** the answers are merchant-app, payments, payments and nothing, because no app is called like our tool
 
 ### Requirement: The list in org ties an app to its repository
 
-`org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. A new line SHALL have the type in front: `app-api-loyalty: merchants`. A line of before without it holds nothing up.
+`org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. Each line SHALL have `product-` and the type in front: `product-api-loyalty: merchants`.
 
-#### Scenario: A new app without its type
+#### Scenario: An app without its type
 
 - **WHEN** Merchants writes `loyalty: merchants`
-- **THEN** the check refuses: "loyalty: the repository of a new app has its type in front. Write app-api-loyalty, or another type in place of api: web, worker, job, custom."
+- **THEN** the check refuses: "loyalty: the repository of an app has product- and its type in front. Write product-api-loyalty, or another type in place of api: web, worker, job, custom."
+
+#### Scenario: The front of before
+
+- **WHEN** Merchants writes `app-api-loyalty: merchants`
+- **THEN** the check refuses: "app-api-loyalty: the repository of an app begins with product-. Write product-api-loyalty."
 
 #### Scenario: The same name with another type
 
-- **WHEN** Merchants writes `app-web-payments: merchants`
-- **THEN** the check refuses: "app-web-payments: there is an app payments already, in app-api-payments. A name is given once, whatever the type."
+- **WHEN** Merchants writes `product-web-payments: merchants`
+- **THEN** the check refuses: "product-web-payments: there is an app payments already, in product-api-payments. A name is given once, whatever the type."
 
 #### Scenario: A new app in a repository that org calls otherwise
 
-- **WHEN** the file of loyalty lies in `app-web-loyalty`, and org says `app-api-loyalty: merchants`
-- **THEN** the check refuses: "org says loyalty lives in app-api-loyalty, and this repository is called app-web-loyalty. pave app create gives a repository its name."
+- **WHEN** the file of loyalty lies in `product-web-loyalty`, and org says `product-api-loyalty: merchants`
+- **THEN** the check refuses: "org says loyalty lives in product-api-loyalty, and this repository is called product-web-loyalty. pave app create gives a repository its name."
 
 ### Requirement: A repository says what it was called before
 
-A repository gets another name once, when the type comes in front: `app-api-payments: {team: checkout, was: payments}`. `was` SHALL name the same app, and never change or go. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
+A repository gets another name only when the front changes: `product-api-payments: {team: checkout, was: app-api-payments}`. `was` SHALL name the same app with the same type, and may go with the next change. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
 
 #### Scenario: One app gets its new repository
 
-- **WHEN** the line of practice-letters says `app-api-practice-letters: {team: checkout, was: practice-letters}`, and its file still lies in `practice-letters`
-- **THEN** nothing is wrong, and five others wait in the form of before
+- **WHEN** the line of practice-letters says `product-api-practice-letters: {team: checkout, was: app-api-practice-letters}`, and its file still lies in `app-api-practice-letters`
+- **THEN** nothing is wrong, and the five others may wait
 
 #### Scenario: All six at once
 
@@ -127,13 +137,18 @@ A repository gets another name once, when the type comes in front: `app-api-paym
 
 #### Scenario: A line that just goes
 
-- **WHEN** `app-api-payments: checkout` takes the place of `payments: checkout`
-- **THEN** the check refuses: "app-api-payments: say what it was called before. Write {team: checkout, was: payments}."
+- **WHEN** `product-api-payments: checkout` takes the place of `app-api-payments: checkout`
+- **THEN** the check refuses: "product-api-payments: say what it was called before. Write {team: checkout, was: app-api-payments}."
+
+#### Scenario: GitHub has the new name
+
+- **WHEN** the next change takes `was` out of the line
+- **THEN** nothing is wrong, and nobody has to know the name of before
 
 #### Scenario: An app in the place of another
 
-- **WHEN** somebody writes `app-api-evil: {team: merchants, was: payments}`
-- **THEN** the check refuses: "app-api-evil: was can only say evil, the name of the same app. Nobody gets the place of another one."
+- **WHEN** somebody writes `product-api-evil: {team: merchants, was: payments}`
+- **THEN** the check refuses: "product-api-evil: was can only say app-api-evil, the name before of the same app. Nobody gets the place of another one."
 
 ### Requirement: An app is found while its repository gets the new name
 
@@ -141,5 +156,5 @@ org writes the new name first, and GitHub has it about a minute later. Until the
 
 #### Scenario: The minute before GitHub knows the new name
 
-- **WHEN** somebody asks for a check while `app-api-payments` is still called payments at GitHub
+- **WHEN** somebody asks for a check while `product-api-payments` is still called `app-api-payments` at GitHub
 - **THEN** the file of payments is found there, and the check says nothing of it

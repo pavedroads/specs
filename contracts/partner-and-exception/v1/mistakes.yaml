@@ -25,7 +25,7 @@
   says:
     - "line 8: addresses: *.bank.example is no full host name of a partner."
 - what: Another app wants it too
-  file: app-api-payouts/app.yaml
+  file: product-api-payouts/app.yaml
   from: "partner/bank]"
   to: "partner/bank, partner/card-processor]"
   says:

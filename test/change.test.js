@@ -39,18 +39,18 @@ components:
     type: job
     schedule: "0 7 1 * *"
 `
-const [L, R, P, M, O, S] = ['app-api-ledger/app.yaml', 'app-api-refunds/app.yaml', 'app-api-payouts/app.yaml', 'app-web-merchant-app/app.yaml', 'org/repositories.yaml', 'app-job-statements/app.yaml']
+const [L, R, P, M, O, S] = ['product-api-ledger/app.yaml', 'product-api-refunds/app.yaml', 'product-api-payouts/app.yaml', 'product-web-merchant-app/app.yaml', 'org/repositories.yaml', 'product-job-statements/app.yaml']
 const doorOfLedger = /** @type {const} */ ([L, '      payouts: [read, write]\n', '      payouts: [read, write]\n      statements: [read]\n'])
 const callOfStatements = /** @type {const} */ ([S, '    schedule: "0 7 1 * *"\n', '    schedule: "0 7 1 * *"\n    calls: [ledger]\n'])
 
 test('a new app that calls ledger, and the end of that call', () => {
   const k = story()
   assert.deepEqual(k.change([...doorOfLedger]), refused(`${L} line 15: There is no app statements. Is it planned? Make it first with pave app create statements, or take this out until it is there.`), 'ledger opens to an app that does not exist')
-  assert.deepEqual(k.change([S, null, statements], [O, 'specs: platform\n', 'specs: platform\napp-job-statements: settlement\n']), fine, 'pave app create statements --type job')
-  assert.deepEqual(k.change([...callOfStatements]), refused(`${S} line 12: ledger is not open to statements. Ask settlement to add 'statements: [...]' under openTo in app-api-ledger/app.yaml.`), 'it calls before the door is open')
+  assert.deepEqual(k.change([S, null, statements], [O, 'specs: platform\n', 'specs: platform\nproduct-job-statements: settlement\n']), fine, 'pave app create statements --type job')
+  assert.deepEqual(k.change([...callOfStatements]), refused(`${S} line 12: ledger is not open to statements. Ask settlement to add 'statements: [...]' under openTo in product-api-ledger/app.yaml.`), 'it calls before the door is open')
   assert.deepEqual(k.change([...doorOfLedger]), noted(`${L} line 15: statements does not call ledger yet. Nothing is open until it does.`), 'ledger opens')
   assert.deepEqual(k.change([...callOfStatements]), fine, 'statements calls')
-  assert.deepEqual(k.change([L, '      statements: [read]\n', '']), refused(`${S} line 12: ledger is not open to statements. Ask settlement to add 'statements: [...]' under openTo in app-api-ledger/app.yaml.`), 'ledger closes a door that is still in use')
+  assert.deepEqual(k.change([L, '      statements: [read]\n', '']), refused(`${S} line 12: ledger is not open to statements. Ask settlement to add 'statements: [...]' under openTo in product-api-ledger/app.yaml.`), 'ledger closes a door that is still in use')
   assert.deepEqual(k.change([S, '    calls: [ledger]\n', '']), noted(`${L} line 15: statements does not call ledger yet. Nothing is open until it does.`), 'statements stops calling')
   assert.deepEqual(k.change([L, '      statements: [read]\n', '']), fine, 'ledger closes the door')
 })
@@ -61,7 +61,7 @@ test('refunds is retired', () => {
   assert.ok(early.problems.includes(`${M} line 12: There is no app refunds. Is it planned? Make it first with pave app create refunds, or take this out until it is there.`), JSON.stringify(early.problems))
   assert.deepEqual(k.change([M, '    calls: [payments, refunds, payouts, partner', '    calls: [payments, payouts, partner'], [M, '    calls: [payments, refunds, payouts]', '    calls: [payments, payouts]']),
     noted(`${R} line 12: merchant-app does not call refunds yet. Nothing is open until it does.`), 'first merchant-app stops calling')
-  assert.deepEqual(k.change([R, null, null], [L, '      refunds: [write]\n', ''], ['app-api-payments/app.yaml', '      refunds: [read]\n', ''],
+  assert.deepEqual(k.change([R, null, null], [L, '      refunds: [write]\n', ''], ['product-api-payments/app.yaml', '      refunds: [read]\n', ''],
     ['security-guardrails/partners/card-processor.yaml', '  refunds:\n    sends: [amount, token]\n    ends: 2027-12-24\n    record: P-4\ncalls: [refunds]\n', ''],
     ['platform-deployments/apps/refunds/development.yaml', null, null], ['platform-deployments/apps/refunds/staging.yaml', null, null], ['platform-deployments/apps/refunds/production.yaml', null, null]), fine, 'then it goes, with every line that names it')
 })
@@ -73,7 +73,7 @@ test('Pave retires refunds: the line in org changes, and the last file still sta
   k.change(['platform-deployments/apps/refunds/development.yaml', null, null], ['platform-deployments/apps/refunds/staging.yaml', null, null], ['platform-deployments/apps/refunds/production.yaml', null, null])
   const over = k.change([...line])
   assert.deepEqual(over.problems, [], 'then the line changes')
-  assert.deepEqual(over.notes, [`${L} line 13: refunds was retired. Take this line out.`, 'app-api-payments/app.yaml line 14: refunds was retired. Take this line out.',
+  assert.deepEqual(over.notes, [`${L} line 13: refunds was retired. Take this line out.`, 'product-api-payments/app.yaml line 14: refunds was retired. Take this line out.',
     'security-guardrails/partners/card-processor.yaml line 14: refunds was retired. Take this line out.', 'security-guardrails/partners/card-processor.yaml line 18: refunds was retired. Take this line out.'], 'an open door for an app that never comes again holds nothing up')
   const again = checkChange({ ...k.files, [R]: '' }, { ...k.files, [R]: company[R].replace('tier: critical', 'tier: low') }, { today })
   assert.ok(linesOf(again.problems).includes('line 3: refunds was retired on 2027-03-10, and its name is never given again. Pick another.'), JSON.stringify(again.problems))
@@ -95,11 +95,11 @@ describe('nobody makes room by taking everything away', () => {
 
 describe('a word that JavaScript finds in every map opens nothing', () => {
   const called = '[payments, ledger, partner/bank, partner/card-processor]', app = (/** @type {string} */ name) => statements.replace('name: statements', `name: ${name}`).replace('    schedule: "0 7 1 * *"\n', `    schedule: "0 7 1 * *"\n    calls: ${called}\n    uses: [toString]\n`)
-  const said = (/** @type {string} */ name) => checkChange(company, withChange({ ...company, [`app-job-${name}/app.yaml`]: app(name) }, O, 'specs: platform\n', `specs: platform\napp-job-${name}: settlement\n`), { today }).problems.map(p => p.message.replaceAll(name, 'NAME'))
+  const said = (/** @type {string} */ name) => checkChange(company, withChange({ ...company, [`product-job-${name}/app.yaml`]: app(name) }, O, 'specs: platform\n', `specs: platform\nproduct-job-${name}: settlement\n`), { today }).problems.map(p => p.message.replaceAll(name, 'NAME'))
   test('an app called constructor gets the same answers as any other, and its name is taken', () => {
     assert.equal(said('fees').length, 5)
     const taken = 'NAME is taken: it is a word or a repository of ours.'
-    assert.deepEqual(said('constructor'), [taken, ...said('fees'), taken], 'its own file says it, and the line in org')
+    assert.deepEqual(said('constructor'), [taken, taken, ...said('fees')], 'the line in org says it, and its own file')
   })
   test('a kind, a role and a key with that name', () => {
     assert.match(checkCompany({ 'fees.yaml': 'apiVersion: pavedroads.dev/v1\nkind: constructor\n' }, { today }).problems[0].message, /^kind: constructor does not exist\. Use App, /)
@@ -112,7 +112,7 @@ describe('a word that JavaScript finds in every map opens nothing', () => {
 })
 
 test('payouts moves to Checkout', () => {
-  const k = story(), org = /** @type {const} */ ([O, '{team: settlement, was: payouts}', '{team: checkout, was: payouts}'])
+  const k = story(), org = /** @type {const} */ ([O, 'product-api-payouts: settlement', 'product-api-payouts: checkout'])
   assert.deepEqual(k.change([P, 'owner: settlement', 'owner: checkout']), refused(`${P} line 4: org says payouts belongs to settlement. Use pave app move.`), 'only the owner line, by hand')
   assert.deepEqual(k.change([P, 'owner: settlement', 'owner: checkout'], [...org]), fine, 'pave app move payouts --to checkout')
   const two = story()
@@ -177,7 +177,7 @@ describe('a pull request is refused only for a problem that it adds', () => {
   })
   test('an old problem in ledger does not hide a new call to its closed door', () => {
     const answer = checkChange(old, withChange(old, M, 'calls: [payments, refunds, payouts, partner', 'calls: [payments, refunds, payouts, ledger, partner'), { today })
-    assert.deepEqual(linesOf(answer.problems), ["line 12: ledger is not open to merchant-app. Ask settlement to add 'merchant-app: [...]' under openTo in app-api-ledger/app.yaml."])
+    assert.deepEqual(linesOf(answer.problems), ["line 12: ledger is not open to merchant-app. Ask settlement to add 'merchant-app: [...]' under openTo in product-api-ledger/app.yaml."])
   })
   test('an old password among the settings makes no room for a second one', () => {
     const setting = '    settings: {REFUND_WINDOW_DAYS: 120', secrets = '    secrets: [CARD_PROCESSOR_KEY]\n', main = withChange(company, R, setting, `${setting}, MAIL_PASSWORD: x`), says = 'MAIL_PASSWORD looks like a secret. Write only its name, under secrets, and give the value to pave secret set.'
