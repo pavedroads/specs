@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { calls, description, examplesOf, follow, nameOfForm, wrongWithAsk } from '../api/description.js'
-import { exitCodes, noWords, schemas, site } from '../index.js'
+import { exitCodes, handbook, noWords, schemas } from '../index.js'
 
 /** A field that the description does not name is a typing mistake in our own example, so here nothing else may stand there. @param {any} part @returns {any} */
 const strict = part => {
@@ -67,7 +67,7 @@ describe('the description is whole', () => {
   })
   test('every no names a page that the handbook makes', () => {
     for (const { operation } of calls) for (const { status, value } of examplesOf(operation)) if (status >= 400) {
-      const [, folder, word] = new RegExp(`^${site}/(no|rules|schemas)/([a-z0-9-]+)/`).exec(value.page) ?? []
+      const [, folder, word] = new RegExp(`^${handbook}/(no|rules|schemas)/([a-z0-9-]+)/`).exec(value.page) ?? []
       assert.ok(folder, value.page)
       if (folder === 'no') assert.ok(/** @type {readonly string[]} */ (noWords).includes(word), `${word} is no page`)
       if (folder === 'rules') assert.equal(word, value.rule.toLowerCase())

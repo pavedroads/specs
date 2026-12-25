@@ -58,7 +58,7 @@ export function sharedFileOf(repository) {
 }
 
 /** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
-export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor', 'k3s'])
+export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor', 'k3s', 'door'])
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export const takenEndings = /** @type {const} */ (['-next', '-rw', '-ro', '-r'])
 
@@ -112,12 +112,12 @@ export const noWords = /** @type {const} */ ([
   'not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret',
   'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes',
   'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'a-key-got-out',
-  'our-turn', 'not-ready-yet'
+  'our-turn', 'not-ready-yet', 'too-many-calls', 'not-looked'
 ])
 /** Words for an alarm: /alarms/<word>/. */
 export const alarmWords = /** @type {const} */ ([
   'calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls',
-  'commit-came-past-us', 'timed-run-missing', 'strong-account-used'
+  'commit-came-past-us', 'timed-run-missing', 'strong-account-used', 'blocked-image-runs', 'blocked-list-not-read', 'nobody-looks'
 ])
 /** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
 export const pageOf = {
