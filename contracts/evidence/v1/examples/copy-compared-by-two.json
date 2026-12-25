@@ -1,0 +1,25 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "ghcr.io/pavedroads/images/nats-box",
+      "digest": {
+        "sha256": "5162fca0f56ebe6f78e612e1ded143ce978e088393476033020e6251358dba6f"
+      }
+    }
+  ],
+  "predicateType": "https://pavedroads.dev/evidence/copy/v1",
+  "predicate": {
+    "name": "nats-box",
+    "use": "tool",
+    "copyOf": "docker.io/natsio/nats-box:0.20.2@sha256:5162fca0f56ebe6f78e612e1ded143ce978e088393476033020e6251358dba6f",
+    "maker": {
+      "comparedBy": {
+        "elin-berg": "5162fca0f56e",
+        "daniel-cho": "5162fca0f56e"
+      },
+      "rehearsal": true
+    },
+    "timestamp": "2027-03-01T05:14:00Z"
+  }
+}

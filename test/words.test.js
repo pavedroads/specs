@@ -35,11 +35,26 @@ test('every key has one sentence that explains it, because the handbook makes it
     }
   }
 })
+test('a branch in a schema asks only for what the check can follow, or the wrong sentence comes out', () => {
+  /** @param {any} condition @param {string} at */
+  const known = (condition, at) => {
+    for (const key of Object.keys(condition)) assert.ok(['type', 'required', 'properties', 'anyOf'].includes(key), `${at}: ${key}`)
+    for (const one of condition.anyOf ?? []) known(one, at)
+    for (const [key, part] of Object.entries(condition.properties ?? {})) assert.match(Object.keys(/** @type {any} */ (part)).sort().join(' '), /^(const|enum|pattern)( type)?$/, `${at}.${key}`)
+  }
+  /** @param {any} part @param {string} at */
+  const look = (part, at) => {
+    if (typeof part !== 'object' || part === null) return
+    if (part.if && (part.then || part.else)) known(part.if, at)
+    for (const [key, one] of Object.entries(part)) look(one, `${at}.${key}`)
+  }
+  for (const [name, schema] of Object.entries(schemas)) look(schema, name)
+})
 test("a kind's page is the page of its contract", () => {
-  assert.equal(contractOf('App'), 'https://pavedroads.dev/schemas/app-file/v1/')
-  assert.equal(contractOf('blocked'), 'https://pavedroads.dev/schemas/guardrails-lists/v1/')
+  assert.equal(contractOf('App'), `${words.handbook}/schemas/app-file/v1/`)
+  assert.equal(contractOf('blocked'), `${words.handbook}/schemas/guardrails-lists/v1/`)
   for (const [kind, contract] of Object.entries(words.kinds)) assert.equal(contractOf(kind), pageOf.contract(contract))
-  assert.equal(pageOf.rule('SEC-04'), 'https://pavedroads.dev/rules/sec-04/')
+  assert.equal(pageOf.rule('SEC-04'), `${words.handbook}/rules/sec-04/`)
 })
 
 describe('repositories', () => {

@@ -15,7 +15,7 @@ const at = (/** @type {string} */ time) => new Date(time)
 for (const file of readdirSync(folder)) test(`a good example: ${file}`, () => {
   const said = example(file.replace('.json', '')), statement = said.predicateType.split('/').at(-2)
   assert.deepEqual(wrongWith(said, { statement, digest: digestOf(said), now: at(said.predicate.timestamp), deciding: true }), [])
-  assert.deepEqual(statementOf({ name: said.subject[0].name.split('/').at(-1), digest: digestOf(said), statement, predicate: said.predicate }), said)
+  assert.deepEqual(statementOf({ name: said.subject[0].name.replace('ghcr.io/pavedroads/', ''), digest: digestOf(said), statement, predicate: said.predicate }), said)
 })
 
 describe('it is about one digest', () => {
@@ -71,11 +71,11 @@ describe('a permit names the place', () => {
     assert.deepEqual(wrongWith(none, { statement: 'permit', digest }), ['record is missing.'])
     assert.deepEqual(wrongWith(with_('permit-app-while-pave-was-down', { approvedBy: ['sofia-marques', 'sofia-marques'] }), { statement: 'permit', digest }), ['approvedBy: without a run record it takes the names of two people.'])
   })
-  test('a package that only blocks an image needs one person from Security while Pave is down', () => {
-    const only = example('permit-package-that-only-blocks')
+  for (const [what, file] of [['blocks an image', 'permit-package-that-only-blocks'], ['closes a partner', 'permit-package-that-only-closes-a-partner']]) test(`a package that only ${what} needs one person from Security while Pave is down`, () => {
+    const only = example(file)
     assert.equal(kindOfPermit(only.predicate), 'package')
     assert.deepEqual(wrongWith(only, { statement: 'permit', digest: digestOf(only) }), [])
-    const { blocks, ...more } = only.predicate
+    const { blocks, closes, ...more } = only.predicate
     assert.deepEqual(wrongWith({ ...only, predicate: more }, { statement: 'permit', digest: digestOf(only) }), ['approvedBy: without a run record it takes the names of two people.'])
   })
 })
@@ -101,6 +101,14 @@ test('Whose Java is this? A copy says whose it is, and how we knew', () => {
   const said = example('copy'), digest = digestOf(said)
   assert.match(said.predicate.copyOf, /^gcr\.io\/distroless\/java25/)
   assert.deepEqual(wrongWith(with_('copy', { maker: {} }), { statement: 'copy', digest }), ['maker: signer and issuer, or key, or sameAs, or comparedBy.'])
+})
+test('Two people compared it: with twelve letters each, and a rehearsal says so', () => {
+  const said = example('copy-compared-by-two'), digest = digestOf(said), wrong = ['maker: signer and issuer, or key, or sameAs, or comparedBy.']
+  assert.equal(said.predicate.maker.rehearsal, true)
+  for (const maker of [{ comparedBy: { 'elin-berg': '5162fca0f56e' } }, { comparedBy: { 'elin-berg': 'c669', 'daniel-cho': 'c669' } }, { key: 'https://example.org/key.pub' }, { sameAs: 'gcr.io/other', rehearsal: true }]) {
+    assert.deepEqual(wrongWith(with_('copy-compared-by-two', { maker }), { statement: 'copy', digest }), wrong)
+  }
+  assert.deepEqual(wrongWith(with_('copy-compared-by-two', { maker: { key: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE' } }), { statement: 'copy', digest }), [])
 })
 test('we sign nothing that would not count', () => {
   const { predicate } = example('permit-app')

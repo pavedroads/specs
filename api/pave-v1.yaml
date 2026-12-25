@@ -766,7 +766,6 @@ paths:
       operationId: record
       tags: [records]
       summary: One run record. While it is open, it also says what it waits for, since when, and how long that usually takes.
-      x-command: pave why R-1077
       x-who: [person, guest]
       responses:
         '200':

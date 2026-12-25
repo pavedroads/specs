@@ -20,7 +20,7 @@ This checks the example company in [`company/`](company): five apps, five teams,
 ```
 refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
-  More: https://pavedroads.dev/schemas/app-file/v1/
+  More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
 35 files, 1 problem, 0 notes
 ```
 

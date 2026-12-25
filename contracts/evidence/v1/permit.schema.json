@@ -169,6 +169,17 @@
           "description": "Only when nothing else is new in the package: the images that it blocks. While Pave is down one person from Security is enough for that.",
           "say": "blocks: a list of images by their digest."
         },
+        "closes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$"
+          },
+          "description": "Only when nothing else is new in the package: the partners that it closes, for all (identity-check) or for one app (identity-check/refunds). While Pave is down one person from Security is enough for that.",
+          "say": "closes: a list of partners, such as identity-check, or identity-check/refunds for one app."
+        },
         "timestamp": {
           "$ref": "../../common/v1/common.schema.json#/$defs/moment",
           "description": "When it was signed."
@@ -198,8 +209,17 @@
       },
       "then": {
         "if": {
-          "required": [
-            "blocks"
+          "anyOf": [
+            {
+              "required": [
+                "blocks"
+              ]
+            },
+            {
+              "required": [
+                "closes"
+              ]
+            }
           ]
         },
         "then": {

@@ -90,13 +90,15 @@ export declare const addressOf: (name: string, at?: string) => string;
 export declare const appAddress: (app: string, environment: string, at?: string) => string;
 /** The page for a yes: of a run record, or of a pull request. @param {string} recordOrRepository @param {number} [number] @param {string} [at] */
 export declare const requestPage: (recordOrRepository: string, number?: number, at?: string) => string;
-/** The public site. Every no, every alarm and every signed statement names a page there. */
+/** Our name on the internet. The types of signed statements and the `$id` of each schema begin with it, for good: nobody has to open them. */
 export declare const site = "https://pavedroads.dev";
+/** Where people open the handbook. Every no, every alarm and every signed statement names a page there. Write `site` here on the day the owner has set the name records of pavedroads.dev. */
+export declare const handbook = "https://pavedroads.github.io/handbook";
 /** Words for a no that is no rule: /no/<word>/. */
 export declare const noWords: readonly ['not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret', 'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes', 'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'our-turn', 'not-ready-yet'];
 /** Words for an alarm: /alarms/<word>/. */
 export declare const alarmWords: readonly ['calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls', 'commit-came-past-us', 'timed-run-missing', 'strong-account-used'];
-/** The page for people: pageOf.rule('SEC-04') is https://pavedroads.dev/rules/sec-04/. */
+/** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
 export declare const pageOf: {
     /** @param {string} rule */ rule: (rule: string) => string;
     /** @param {string} word one of noWords */ no: (word: string) => string;
@@ -335,6 +337,7 @@ export declare const words: {
         readonly images: 'images:5000';
     };
     site: string;
+    handbook: string;
     noWords: readonly ["not-a-word", "name-is-taken", "name-does-not-fit", "not-found", "already-under-way", "door-is-closed", "still-called", "type-is-for-good", "looks-like-a-secret", "sign-in-again", "not-your-role", "nobody-else-read-it", "an-agent-never-says-yes", "over-the-budget", "not-healthy-yet", "nobody-looked-at-it", "calls-an-app-that-is-not-there", "too-old-to-go-back-to", "would-be-lost", "something-private", "base-not-ours", "action-without-commit", "our-turn", "not-ready-yet"];
     alarmWords: readonly ["calls-fail", "calls-are-slow", "no-copy-ready", "page-does-not-open", "message-waits", "job-did-not-end", "no-figures", "pave-is-silent", "start-without-permit-worked", "many-blocked-calls", "commit-came-past-us", "timed-run-missing", "strong-account-used"];
     signIn: {

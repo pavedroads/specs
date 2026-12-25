@@ -9,7 +9,7 @@ import { createServer } from 'node:http'
 import { realpathSync } from 'node:fs'
 import { calls, callFor, examplesOf, wrongWithAsk } from '../api/description.js'
 import { nextEntry, sorted } from '../check/record.js'
-import { address, pageOf, title } from '../words.js'
+import { address, handbook, pageOf, site, title } from '../words.js'
 
 /** @typedef {import('../api/description.js').Call} Call */
 /** @typedef {{ method: string, path: string, headers?: Record<string, string | string[] | undefined>, body?: any }} Asked */
@@ -45,8 +45,10 @@ export class StandIn {
 
   /** @param {Asked} asked @returns {Answer} */
   answer(asked) {
-    const answer = this.#answer(asked)
-    return { ...answer, headers: { 'content-type': 'application/json; charset=utf-8', ...(this.until ? { sunset: new Date(`${this.until}T23:59:59Z`).toUTCString() } : {}) } }
+    const { status, body } = this.#answer(asked)
+    // The examples tell a story of 2027. A page is named where people can open it today.
+    const page = typeof body?.page === 'string' ? { page: body.page.replace(site, handbook) } : undefined
+    return { status, body: page ? { ...body, ...page } : body, headers: { ...json, ...(this.until ? { sunset: new Date(`${this.until}T23:59:59Z`).toUTCString() } : {}) } }
   }
 
   /** @param {Asked} asked @returns {Answer} */
@@ -188,13 +190,12 @@ export class StandIn {
     const server = createServer(async (ask, answer) => {
       let text = ''
       for await (const piece of ask) text += piece
-      /** @type {Answer} */
+      /** @type {Answer | undefined} */
       let said
-      try { said = this.answer({ method: ask.method ?? 'GET', path: ask.url ?? '/', headers: ask.headers, body: text ? JSON.parse(text) : undefined }) } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error
-        said = no(400, 'This is not JSON.', 'not-a-word')
-      }
-      answer.writeHead(said.status, said.headers).end(JSON.stringify(said.body))
+      let body
+      try { body = text ? JSON.parse(text) : undefined } catch { said = no(400, 'This is not JSON.', 'not-a-word') }
+      said ??= this.answer({ method: ask.method ?? 'GET', path: ask.url ?? '/', headers: ask.headers, body })
+      answer.writeHead(said.status, { ...json, ...said.headers }).end(JSON.stringify(said.body))
     })
     await new Promise((done, failed) => server.once('error', failed).listen(port, '127.0.0.1', () => done(undefined)))
     const own = /** @type {import('node:net').AddressInfo} */ (server.address()).port
@@ -209,6 +210,7 @@ function fits(when, values) {
   return Object.entries(when).every(([key, value]) => String(values[key]) === String(value)) ? Object.keys(when).length : -1
 }
 
+const json = { 'content-type': 'application/json; charset=utf-8' }
 /** @param {number} status @param {string} message @param {string} word @returns {Answer} */
 const no = (status, message, word) => ({ status, body: { message, page: pageOf.no(word) } })
 

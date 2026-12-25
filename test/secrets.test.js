@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { checkChange, checkCompany, checkFile } from '../index.js'
+import { addSchema, checkSchema } from '../check/schema.js'
 import { company, today, withChange } from './company.js'
 
 const password = 'hunter2-Correct.Horse'
@@ -28,4 +29,11 @@ for (const [where, file, from, to] of places) test(`a password ${where} is refus
     assert.equal(answer.ok, false)
     assert.ok(!JSON.stringify(answer).includes(password.slice(0, 7)), JSON.stringify(answer.problems))
   }
+})
+test('also a schema that asks for the value does not get it', () => {
+  const schema = addSchema({ $id: 'https://example.org/asks-for-the-value', type: 'object', properties: { secrets: { enum: ['MAIL_PASSWORD'] }, sealed: { type: 'string', pattern: '^x$', say: 'sealed: {value} is not locked.' } } })
+  /** @type {string[]} */
+  const said = []
+  checkSchema({ data: { secrets: password, sealed: password }, say: (/** @type {any} */ _, /** @type {string} */ message) => { said.push(message) } }, schema)
+  assert.deepEqual(said, ['secrets: this value does not exist. Use MAIL_PASSWORD.', 'sealed: this value is not locked.'])
 })

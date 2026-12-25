@@ -103,8 +103,10 @@ export const appAddress = (app, environment, at = address) => addressOf(`${app}.
 /** The page for a yes: of a run record, or of a pull request. @param {string} recordOrRepository @param {number} [number] @param {string} [at] */
 export const requestPage = (recordOrRepository, number, at = address) => `${addressOf('approve', at)}/requests/${recordOrRepository}${number ? `/${number}` : ''}`
 
-/** The public site. Every no, every alarm and every signed statement names a page there. */
+/** Our name on the internet. The types of signed statements and the `$id` of each schema begin with it, for good: nobody has to open them. */
 export const site = 'https://pavedroads.dev'
+/** Where people open the handbook. Every no, every alarm and every signed statement names a page there. Write `site` here on the day the owner has set the name records of pavedroads.dev. */
+export const handbook = 'https://pavedroads.github.io/handbook'
 /** Words for a no that is no rule: /no/<word>/. */
 export const noWords = /** @type {const} */ ([
   'not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret',
@@ -117,13 +119,13 @@ export const alarmWords = /** @type {const} */ ([
   'calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls',
   'commit-came-past-us', 'timed-run-missing', 'strong-account-used'
 ])
-/** The page for people: pageOf.rule('SEC-04') is https://pavedroads.dev/rules/sec-04/. */
+/** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
 export const pageOf = {
-  /** @param {string} rule */ rule: rule => `${site}/rules/${rule.toLowerCase()}/`,
-  /** @param {string} word one of noWords */ no: word => `${site}/no/${word}/`,
-  /** @param {string} word one of alarmWords */ alarm: word => `${site}/alarms/${word}/`,
-  /** @param {string} path */ path: path => `${site}/paths/${path}/`,
-  /** @param {string} contract a folder of contracts/ */ contract: contract => `${site}/schemas/${contract}/v1/`
+  /** @param {string} rule */ rule: rule => `${handbook}/rules/${rule.toLowerCase()}/`,
+  /** @param {string} word one of noWords */ no: word => `${handbook}/no/${word}/`,
+  /** @param {string} word one of alarmWords */ alarm: word => `${handbook}/alarms/${word}/`,
+  /** @param {string} path */ path: path => `${handbook}/paths/${path}/`,
+  /** @param {string} contract a folder of contracts/ */ contract: contract => `${handbook}/schemas/${contract}/v1/`
 }
 
 export const signIn = /** @type {const} */ ({
@@ -213,7 +215,7 @@ export const title = name => name.charAt(0).toUpperCase() + name.slice(1)
 
 export const words = {
   apiVersion, organisation, kinds, environments, tiers, dataWords, componentTypes, resourceTypes, sizes, everybodyWords, longestName, roles, rolesOfOneTeam, defaults, imageUses, rulePlaces,
-  agentLevels, agentMay, noSecondPerson, tools, plain, takenWords, takenEndings, address, addresses, stores, site, noWords, alarmWords, signIn, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
+  agentLevels, agentMay, noSecondPerson, tools, plain, takenWords, takenEndings, address, addresses, stores, site, handbook, noWords, alarmWords, signIn, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
   request, release, clusterLabels, recordStates, recordNotes, recordPrefixes, exitCodes, failures, statements
 }
 
