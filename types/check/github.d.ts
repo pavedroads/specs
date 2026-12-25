@@ -6,6 +6,6 @@ export declare class Unreadable extends Error {
 export declare function unpack(packed: Uint8Array): Files;
 /**
  * Everything on main that a check compares with: teams, partners, rules, images, agents, paths, cells and every app.yaml.
- * @param {typeof fetch} [ask] @returns {Promise<Files>}
+ * @param {typeof fetch} [ask] @param {number[]} [waits] @returns {Promise<Files>}
  */
-export declare function companyOnMain(ask?: typeof fetch): Promise<Files>;
+export declare function companyOnMain(ask?: typeof fetch, waits?: number[]): Promise<Files>;
