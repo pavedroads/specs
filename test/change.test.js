@@ -119,7 +119,7 @@ test('payouts moves to Checkout', () => {
 test('a new partner calls us', () => {
   const k = story()
   const door = /** @type {const} */ ([R, '      partner/card-processor: [reply]\n', '      partner/card-processor: [reply]\n      partner/bank: [reply]\n'])
-  assert.deepEqual(k.change([...door]), refused(`${R} line 14: bank may not call refunds. Ask with pave partner request bank.`), 'nobody asked Security')
+  assert.deepEqual(k.change([...door]), refused(`${R} line 14: bank may not call refunds. Ask with pave partner request bank --answers.`), 'nobody asked Security')
   assert.deepEqual(k.change(['guardrails/partners/bank.yaml', '    record: P-5\n', '    record: P-5\ncalls: [refunds]\n']), noted('guardrails/partners/bank.yaml line 14: refunds is not open to bank yet. Nothing is open until it is.'), "the bank's file first")
   assert.deepEqual(k.change([...door]), fine, 'then refunds opens')
 })

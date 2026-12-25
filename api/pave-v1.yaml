@@ -520,13 +520,13 @@ paths:
     post:
       operationId: partner
       tags: [company]
-      summary: Ask that an app may call a partner, and say which data leaves us. Security and the team agree.
+      summary: Ask that an app may call a partner, and say which data leaves us. Security agrees.
       x-command: pave partner request identity-check --app merchant-app --reason "Check a business is real" --sends "name, address, company-number"
       x-who: [team]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewPartner'}, examples: {identity-check: {value: {partner: identity-check, app: merchant-app, reason: Check a business is real, sends: [name, address, company-number]}}}}}}
       responses:
-        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {identity-check: {value: {would: [merchant-app may call identity-check until 2028-02-29, 'name, address and company-number leave us', needs a yes from Security and from Sofia or Yuki]}}}}}}
+        '200': {description: What would happen, content: {application/json: {schema: {$ref: '#/components/schemas/Would'}, examples: {identity-check: {value: {would: [merchant-app may call identity-check until 2028-02-29, 'name, address and company-number leave us', needs a yes from Security]}}}}}}
         '202': {description: Sent to Security, content: {application/json: {schema: {$ref: '#/components/schemas/Accepted'}, examples: {identity-check: {value: {record: P-17, page: 'http://approve.pavedroads.localhost:7080/requests/P-17', waitsFor: Security, usually: 1 working day, asked: [Amara, Daniel]}}}}}}
         '400': {$ref: '#/components/responses/DoesNotFit'}
         '401': {$ref: '#/components/responses/SignIn'}
@@ -1211,6 +1211,7 @@ components:
         app: {$ref: '#/components/schemas/Name', description: The app that wants to call them.}
         reason: {$ref: '#/components/schemas/Sentence', description: What for.}
         sends: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/components/schemas/Name'}, say: 'sends takes a list of the data that leaves us, such as [amount, token].', description: 'The data that leaves us, one word for each kind.'}
+        answers: {type: boolean, description: 'They may call this app back, each time with a signed call.'}
         ends: {$ref: '#/components/schemas/Day', description: 'The last day, 364 days from now at most.'}
         purpose: {$ref: '#/components/schemas/Sentence', description: 'Only for a new partner: what they do for us.'}
         addresses: {type: object, description: 'Only for a new partner: its hosts in each environment.', additionalProperties: {type: array, minItems: 1, items: {type: string}}}
