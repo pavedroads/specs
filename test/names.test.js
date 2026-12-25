@@ -116,7 +116,7 @@ describe('A new app without its type', () => {
   test('is refused in org, today and later', () => {
     for (const files of [calm, main(apps, apps)]) assert.deepEqual(inOrg(files, `${files[list]}loyalty: merchants\n`), { ...none, problems: [`org/repositories.yaml line ${files[list].split('\n').length}: ${says}`] })
   })
-  test('is refused with the front of before', () => {
+  test('another word in front is refused', () => {
     assert.deepEqual(inOrg(calm, `${calm[list]}app-api-loyalty: merchants\n`), { ...none, problems: [`org/repositories.yaml line ${calm[list].split('\n').length}: app-api-loyalty: the repository of an app begins with product-. Write product-api-loyalty.`] })
   })
   test('is right with it', () => assert.deepEqual(inOrg(calm, `${calm[list]}product-api-loyalty: merchants\n`), none))
@@ -144,7 +144,7 @@ describe('the name of before', () => {
   })
   test('does not come back, and names nobody else', () => {
     assert.deepEqual(inOrg(calm, calm[list].replace(later('payments'), now('payments'))).problems, [`org/repositories.yaml line ${line}: product-api-payments never had another name. Leave was out.`])
-    assert.deepEqual(inOrg(files, files[list].replace('was: app-api-payments', 'was: app-api-payment')).problems, [`org/repositories.yaml line ${line}: product-api-payments: was can only say app-api-payments, the name before of the same app. Nobody gets the place of another one.`])
+    for (const wrong of ['app-api-payment', 'app-web-payments', 'payouts']) assert.deepEqual(inOrg(files, files[list].replace('was: app-api-payments', `was: ${wrong}`)).problems, [`org/repositories.yaml line ${line}: product-api-payments: was can only say app-api-payments, the name before of the same app. Nobody gets the place of another one.`])
   })
   test('may stay when the app moves to another team, and when it ends', () => {
     assert.deepEqual(inOrg(files, files[list].replace(now('practice-letters'), 'product-api-practice-letters: {team: merchants, was: app-api-practice-letters}')).problems, [])

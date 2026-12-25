@@ -15,7 +15,7 @@
       "string",
       "object"
     ],
-    "say": "{name}: write the team that owns it, or {team: checkout, was: app-api-refunds}.",
+    "say": "{name}: write the team that owns it, or {team: checkout, was: its name until now}.",
     "description": "The team that owns it. The longer form also says how the repository was called before, that an app was retired, or who may see the repository.",
     "if": {
       "type": "object"
@@ -37,7 +37,7 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
           "say": "{value}: use lower case, digits and hyphens.",
-          "description": "How GitHub calls the repository until this change is in: app-api-payments for product-api-payments, and pave for platform-pave. It goes with the next change."
+          "description": "How GitHub calls the repository until this change is in. It goes with the next change."
         },
         "visibility": {
           "enum": [

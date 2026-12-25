@@ -74,7 +74,7 @@ import { appOf, appRepository, namesOf } from '@pavedroads/specs/words'
 appRepository('api', 'payments')    // product-api-payments
 appOf('product-api-payments')       // payments
 appOf('product-api-pave')           // undefined: no app is called like something of ours
-namesOf('product-api-payments')     // the same, then app-api-payments and payments: what was built under these names still runs
+namesOf('product-api-payments')     // the same, then each name that it had before: what was built under those still runs
 ```
 
 Our own repositories say whose they are: `platform-pave` belongs to Platform, `security-scanning` to Security. What lives in them keeps its short name, so the command is `pave`, and no app can be called `pave` either.
