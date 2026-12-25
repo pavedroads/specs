@@ -117,7 +117,7 @@ export const noWords = /** @type {const} */ ([
 /** Words for an alarm: /alarms/<word>/. */
 export const alarmWords = /** @type {const} */ ([
   'calls-fail', 'calls-are-slow', 'no-copy-ready', 'page-does-not-open', 'message-waits', 'job-did-not-end', 'no-figures', 'pave-is-silent', 'start-without-permit-worked', 'many-blocked-calls',
-  'commit-came-past-us', 'timed-run-missing', 'strong-account-used', 'blocked-image-runs', 'blocked-list-not-read', 'nobody-looks'
+  'commit-came-past-us', 'timed-run-missing', 'strong-account-used', 'blocked-image-runs', 'blocked-list-not-read', 'nobody-looks', 'copies-stopped'
 ])
 /** The page for people: pageOf.rule('SEC-04') is <handbook>/rules/sec-04/. */
 export const pageOf = {

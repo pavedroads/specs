@@ -1728,6 +1728,8 @@ components:
         github: {$ref: '#/components/schemas/TimeOrNever', description: News from GitHub. Every minute.}
         releases: {$ref: '#/components/schemas/TimeOrNever', description: How releases go. Every 5 seconds.}
         clock: {$ref: '#/components/schemas/TimeOrNever', description: What starts at a time. Every minute.}
+        papers: {$ref: '#/components/schemas/TimeOrNever', description: The orders that end a sign-in. Every 5 seconds.}
+        outside: {$ref: '#/components/schemas/TimeOrNever', description: The copy of the run records outside. Every 5 seconds.}
         database: {$ref: '#/components/schemas/TimeOrNever', description: The records can be read.}
     TimeOrNever: {type: [string, 'null'], pattern: '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$', description: 'A time in UTC, or null.'}
     Me:
