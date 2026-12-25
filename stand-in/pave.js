@@ -73,7 +73,10 @@ export class StandIn {
     const may = this.#may(call, caller, values), enough = may ? 2 : 1
     const own = examples.find(example => example.status === 403 && fits(example.when, { ...values, who: caller.kind === 'agent' ? 'agent' : caller.name }) >= enough)
     if (own) return { status: 403, body: this.#named(own, values) }
-    if (!may) return this.#example(examples, ['for-a-program', 'not-your-role'], values)
+    if (!may) {
+      const refusal = /** @type {import('../api/description.js').Example} */ (examples.find(example => example.status === 403 && example.when === undefined))
+      return { status: 403, body: this.#named(refusal, values) }
+    }
 
     const wrong = wrongWithAsk(call, asked.body)[0]
     if (wrong) return no(400, wrong, wrong.startsWith('This looks like') ? 'something-private' : 'not-a-word')
