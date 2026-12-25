@@ -2,7 +2,7 @@
 # and `stand-in/pave.js` plays Pave from the examples in here. Four words of ours beside those of OpenAPI:
 #   x-who      who may ask: everybody, person, guest, team (an engineer or an approver of the team), on-call, approver, security, agent,
 #              pave-approval, letterbox, task (the program that works on this one task of an agent), agents-place (makes a place for each
-#              task), model-door (counts what the model costs)
+#              task), model-door (counts what the model costs), look-door (starts a look in its own cluster)
 #   x-command  the command that makes this call
 #   x-again    in production Pave wants the second factor once more, after the ask
 #   x-not-for-a-plan  words that the real ask needs, and a plan does without
@@ -44,7 +44,7 @@ tags:
   - {name: apps, description: 'Start an app, put it live, stop it, take it back, and end it.'}
   - {name: company, description: 'Partners, exceptions, teams, people and secrets.'}
   - {name: records, description: 'What was asked, who agreed, and what came out.'}
-  - {name: programs, description: 'Only for the approval machine and the letterboxes.'}
+  - {name: programs, description: 'Only for the approval machine, the letterboxes and the doors for looks.'}
 paths:
   /health:
     get:
@@ -562,7 +562,7 @@ paths:
     post:
       operationId: access
       tags: [company]
-      summary: Ask to look inside a running app for an hour at most. Somebody else agrees, and every line that is typed goes into the record.
+      summary: Ask to look inside a running app for an hour at most. In production somebody else agrees, and every word that is typed goes into the record.
       x-command: pave access request refunds --reason "INC-209, stuck refunds"
       x-who: [team, on-call]
       parameters: [{$ref: '#/components/parameters/Key'}, {$ref: '#/components/parameters/Plan'}]
@@ -576,6 +576,50 @@ paths:
         '404': {$ref: '#/components/responses/NotThere'}
         '409': {$ref: '#/components/responses/UnderWay'}
         '422': {$ref: '#/components/responses/ALimit'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/access/{record}:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    get:
+      operationId: look
+      tags: [company]
+      summary: How a look stands, only for the person who asked for it. The lines stay until the next word, and never go into the record.
+      x-command: pave access request refunds --reason "INC-209, stuck refunds"
+      x-who: [person]
+      responses:
+        '200':
+          description: The look
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Look'}
+              examples:
+                open: {value: {record: R-1094, app: refunds, environment: production, component: api, state: open, until: '2027-03-10T15:12:00Z', words: [{number: 1, word: health, lines: [/health says 200 after 3 ms, /ready says 200 after 2 ms]}]}}
+                waits: {x-when: never, value: {record: R-1094, app: refunds, environment: production, component: api, state: waits, words: []}}
+                over: {x-when: never, value: {record: R-1094, app: refunds, environment: production, component: api, state: over, until: '2027-03-10T15:12:00Z', words: [], says: 'The look is over: its time has come'}}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403':
+          description: Somebody else asked for this look
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.dev/no/not-your-role/', owner: yuki-tanaka}}}}}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/access/{record}/words:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: word
+      tags: [company]
+      summary: One word for the tool of an open look. It stands in the record before it goes there.
+      x-command: pave access request refunds --reason "INC-209, stuck refunds"
+      x-who: [person]
+      parameters: [{$ref: '#/components/parameters/Key'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewWord'}, examples: {health: {value: {word: health}}}}}}
+      responses:
+        '200': {description: It stands in the record and goes to the tool, content: {application/json: {schema: {$ref: '#/components/schemas/WordTaken'}, examples: {health: {value: {record: R-1094, number: 1}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403':
+          description: Somebody else asked for this look
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.dev/no/not-your-role/', owner: yuki-tanaka}}}}}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '409': {$ref: '#/components/responses/UnderWay'}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/secrets:
     get:
@@ -1258,6 +1302,38 @@ paths:
         '403': {$ref: '#/components/responses/NotForThisAgent'}
         '404': {$ref: '#/components/responses/NotThere'}
         '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/looks:
+    get:
+      operationId: looks
+      tags: [programs]
+      summary: The looks of one cluster, each with its permit and the words that have no answer yet. Only the door for looks in that cluster gets them.
+      x-who: [look-door]
+      responses:
+        '200':
+          description: The looks. Each one carries its permit, and the door checks it.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Looks'}
+              examples:
+                one: {value: [{record: R-1094, app: refunds, environment: production, component: api, person: yuki-tanaka, permit: {}, words: [{number: 1, word: health}]}]}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '503': {$ref: '#/components/responses/OurTurn'}
+  /v1/looks/{record}:
+    parameters: [{$ref: '#/components/parameters/Record'}]
+    post:
+      operationId: answerLook
+      tags: [programs]
+      summary: The tool runs, it was refused, it answered a word, or the look is over. The lines go to the person who asked, and never into the record.
+      x-who: [look-door]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LookAnswer'}, examples: {open: {value: {open: true, until: '2027-03-10T15:12:00Z'}}, refused: {value: {refused: 'Nobody agreed to this look. Ask once more: pave access request refunds --env production'}}, lines: {value: {number: 1, lines: [/health says 200 after 3 ms, /ready says 200 after 2 ms]}}, over: {value: {over: time}}}}}}
+      responses:
+        '200': {description: Taken, content: {application/json: {schema: {$ref: '#/components/schemas/Stored'}, examples: {taken: {value: {record: R-1094}}}}}}
+        '400': {$ref: '#/components/responses/DoesNotFit'}
+        '401': {$ref: '#/components/responses/SignIn'}
+        '403': {$ref: '#/components/responses/NotAPerson'}
+        '404': {$ref: '#/components/responses/NotThere'}
+        '503': {$ref: '#/components/responses/OurTurn'}
 
 components:
   securitySchemes:
@@ -1462,8 +1538,29 @@ components:
       properties:
         app: {$ref: '#/components/schemas/Name', description: The app.}
         environment: {$ref: '#/components/schemas/Environment', description: 'Where. Without it: production.'}
+        component: {$ref: '#/components/schemas/Name', description: 'Which component. Without it: api, or web, or the first one.'}
         minutes: {type: integer, minimum: 5, maximum: 60, say: 'minutes: 60 at most.', description: 'How long. Without it: 60.'}
         reason: {$ref: '#/components/schemas/Sentence', description: 'Why, such as INC-209.'}
+    LookWord: {enum: [state, health, memory, connections, files, settings, lines, end], description: 'A word that the tool knows. `state` is all of them at once, `end` ends the look.'}
+    NewWord:
+      type: object
+      additionalProperties: false
+      required: [word]
+      properties:
+        word: {$ref: '#/components/schemas/LookWord', description: What you want to see.}
+    LookAnswer:
+      type: object
+      additionalProperties: false
+      say: 'Write one of these: open, refused, lines, over.'
+      oneOf: [{required: [open, until]}, {required: [refused]}, {required: [number, lines]}, {required: [over]}]
+      properties:
+        open: {const: true, description: The tool runs beside the app.}
+        until: {$ref: '#/components/schemas/Time', description: 'When it ends, from the permit.'}
+        refused: {type: string, minLength: 3, maxLength: 300, description: 'Why there is no look, for the person who asked.'}
+        number: {type: integer, minimum: 1, description: The word that is answered.}
+        lines: {type: array, maxItems: 400, items: {$ref: '#/components/schemas/PlainLine'}, description: What the tool said.}
+        over: {enum: [time, end, gone, silence], description: 'Why it ended: its time, the word `end`, the copy of the app stopped, or Pave was silent for a minute.'}
+    PlainLine: {type: string, maxLength: 400, pattern: '^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$', say: '{key}: plain text only, without a sign that moves a cursor.', description: 'One line of plain text, without a sign that moves a cursor or turns the words round.'}
     NewSecret:
       type: object
       additionalProperties: false
@@ -1886,6 +1983,42 @@ components:
           uses: {type: array, items: {type: string}, description: 'Only with version: what will use it.'}
     Signed: {type: object, additionalProperties: false, required: [name, digest], properties: {name: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$', description: Its name.}, digest: {$ref: '#/components/schemas/Digest', description: 'What it is, byte for byte.'}}}
     RecordsSince: {type: array, maxItems: 500, items: {type: object, required: [record, ask, state, last], properties: {record: {$ref: '#/components/schemas/Record', description: Its number.}, last: {$ref: '#/components/schemas/Digest', description: The digest of its last entry.}}, description: A run record without its entries.}}
+    Look:
+      type: object
+      required: [record, app, environment, component, state, words]
+      properties:
+        record: {$ref: '#/components/schemas/Record', description: The ask.}
+        app: {$ref: '#/components/schemas/Name', description: The app.}
+        environment: {$ref: '#/components/schemas/Environment', description: Where.}
+        component: {$ref: '#/components/schemas/Name', description: 'The component, one copy of it.'}
+        state: {enum: [waits, open, over], description: 'It waits for the yes or for the tool, it is open, or it is over.'}
+        until: {$ref: '#/components/schemas/Time', description: 'When it ends by itself.'}
+        waitsFor: {type: string, description: What it waits for.}
+        says: {type: string, description: Why it is over.}
+        words:
+          type: array
+          description: 'The words that were typed. The newest one has its lines, as soon as the tool has answered.'
+          items:
+            type: object
+            required: [number, word]
+            properties:
+              number: {type: integer, minimum: 1, description: Its number in this look.}
+              word: {$ref: '#/components/schemas/LookWord', description: The word.}
+              lines: {type: array, maxItems: 400, items: {$ref: '#/components/schemas/PlainLine'}, description: What the tool said.}
+    WordTaken: {type: object, required: [record, number], properties: {record: {$ref: '#/components/schemas/Record', description: The look.}, number: {type: integer, minimum: 1, description: The number of this word in the look.}}}
+    Looks:
+      type: array
+      items:
+        type: object
+        required: [record, app, environment, component, person, permit, words]
+        properties:
+          record: {$ref: '#/components/schemas/Record', description: The ask.}
+          app: {$ref: '#/components/schemas/Name', description: The app.}
+          environment: {$ref: '#/components/schemas/Environment', description: Where.}
+          component: {$ref: '#/components/schemas/Name', description: The component.}
+          person: {$ref: '#/components/schemas/Person', description: Who looks.}
+          permit: {type: object, description: 'The signed permit, as a whole Sigstore bundle.'}
+          words: {type: array, description: 'What was typed and has no answer yet, in order.', items: {type: object, required: [number, word], properties: {number: {type: integer, minimum: 1, description: Its number.}, word: {$ref: '#/components/schemas/LookWord', description: The word.}}}}
     Letters:
       type: array
       items:
