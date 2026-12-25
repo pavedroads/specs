@@ -70,24 +70,24 @@
         "kind": "update",
         "app": "ledger",
         "what": "an update waited 14 days",
-        "link": "https://github.com/pavedroads/ledger/pull/73"
+        "link": "https://github.com/pavedroads/app-api-ledger/pull/73"
       },
       {
         "kind": "finding",
         "app": "payouts",
         "what": "SEC-04, last day 17 September 2027",
-        "link": "https://github.com/pavedroads/payouts/pull/41"
+        "link": "https://github.com/pavedroads/app-api-payouts/pull/41"
       },
       {
         "kind": "merged",
         "app": "payouts",
         "what": "2 small updates",
-        "link": "https://github.com/pavedroads/payouts/pull/44"
+        "link": "https://github.com/pavedroads/app-api-payouts/pull/44"
       }
     ]
   },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects",
-    "wiki": "https://github.com/pavedroads/settlement/wiki"
+    "wiki": "https://github.com/pavedroads/team-settlement/wiki"
   }
 }

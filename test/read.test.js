@@ -40,7 +40,7 @@ test('a file with none of our words is not ours', () => {
 })
 test('the first two lines say how to read the rest', () => {
   const [head, ...rest] = ['apiVersion: pavedroads.dev/v2', 'kind: App', 'name: refunds', 'owner: checkout', 'purpose: x', 'tier: low', 'data: public', 'components: {api: {type: api}}']
-  assert.deepEqual(linesOf(checkFile('refunds/app.yaml', [head, ...rest].join('\n')).problems), ['line 1: apiVersion: we do not know this version of the form. Write pavedroads.dev/v1.'])
-  assert.deepEqual(linesOf(checkFile('refunds/app.yaml', rest.join('\n')).problems), ['line 1: apiVersion is missing. Write pavedroads.dev/v1.'])
-  assert.deepEqual(linesOf(checkFile('refunds/app.yaml', ['apiVersion: pavedroads.dev/v1', 'kind: Team', ...rest.slice(1)].join('\n')).problems), ['line 2: kind: Team does not belong here. Write App.'])
+  assert.deepEqual(linesOf(checkFile('app-api-refunds/app.yaml', [head, ...rest].join('\n')).problems), ['line 1: apiVersion: we do not know this version of the form. Write pavedroads.dev/v1.'])
+  assert.deepEqual(linesOf(checkFile('app-api-refunds/app.yaml', rest.join('\n')).problems), ['line 1: apiVersion is missing. Write pavedroads.dev/v1.'])
+  assert.deepEqual(linesOf(checkFile('app-api-refunds/app.yaml', ['apiVersion: pavedroads.dev/v1', 'kind: Team', ...rest.slice(1)].join('\n')).problems), ['line 2: kind: Team does not belong here. Write App.'])
 })

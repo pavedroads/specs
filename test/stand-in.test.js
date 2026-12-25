@@ -146,8 +146,30 @@ describe('Asking twice does it once', () => {
   test('?plan=yes needs no key, and does nothing', () => {
     const pave = new StandIn(), { status, body } = ask(pave, 'leila-haddad', 'POST /v1/apps?plan=yes', hello, { 'idempotency-key': '' })
     assert.equal(status, 200)
-    assert.deepEqual(body.would.slice(0, 2), ['repository pavedroads/hello', 'owner checkout (approvers: Sofia, Yuki)'])
+    assert.deepEqual(body.would.slice(0, 2), ['repository pavedroads/app-api-hello', 'owner checkout (approvers: Sofia, Yuki)'])
     assert.equal(ask(pave, 'leila-haddad', 'GET /v1/apps/hello').status, 404)
+  })
+})
+
+describe('A new app gets a repository with its type in front', () => {
+  const linksOf = (/** @type {string} */ team, /** @type {string} */ home) => ({
+    board: `https://github.com/orgs/pavedroads/projects?query=${team}`, wiki: `https://github.com/pavedroads/team-${team}/wiki`,
+    runbook: `https://github.com/pavedroads/${home}/blob/main/docs/runbook.md`, code: `https://github.com/pavedroads/${home}`
+  })
+  test('in the plan, and in its links afterwards', () => {
+    const pave = new StandIn(), web = { ...hello, type: 'web' }
+    assert.equal(ask(pave, 'leila-haddad', 'POST /v1/apps?plan=yes', web).body.would[0], 'repository pavedroads/app-web-hello')
+    assert.equal(ask(pave, 'leila-haddad', 'POST /v1/apps', web).status, 202)
+    const { body } = ask(pave, 'leila-haddad', 'GET /v1/apps/hello')
+    assert.deepEqual(body.links, linksOf('checkout', 'app-web-hello'))
+    assert.doesNotMatch(JSON.stringify(body), /refunds/, 'and nothing speaks of the app in the example any more')
+    assert.equal(ask(pave, 'ines-carvalho', 'POST /v1/apps', { ...hello, name: 'loyalty', team: 'merchants' }).status, 202)
+    assert.deepEqual(ask(pave, 'ines-carvalho', 'GET /v1/apps/loyalty').body.links, linksOf('merchants', 'app-api-loyalty'))
+  })
+  test('and the apps that are there keep theirs', () => {
+    for (const [app, team, home] of [['refunds', 'checkout', 'app-api-refunds'], ['merchant-app', 'merchants', 'app-web-merchant-app'], ['ledger', 'settlement', 'app-api-ledger']]) {
+      assert.deepEqual(ask(new StandIn(), 'leila-haddad', `GET /v1/apps/${app}`).body.links, linksOf(team, home), app)
+    }
   })
 })
 

@@ -13,7 +13,7 @@
       "live": "2027-09-13T13:10:00Z",
       "share": 100,
       "record": "R-1088",
-      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.2.0"
+      "page": "https://github.com/pavedroads/app-api-refunds/releases/tag/v1.2.0"
     },
     {
       "version": "v1.1.0",
@@ -27,7 +27,7 @@
       "live": "2027-09-06T13:40:00Z",
       "share": 100,
       "record": "R-1077",
-      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.1.0"
+      "page": "https://github.com/pavedroads/app-api-refunds/releases/tag/v1.1.0"
     },
     {
       "version": "v1.0.0",
@@ -41,7 +41,7 @@
       "live": "2027-03-05T10:20:00Z",
       "share": 100,
       "record": "R-1058",
-      "page": "https://github.com/pavedroads/refunds/releases/tag/v1.0.0"
+      "page": "https://github.com/pavedroads/app-api-refunds/releases/tag/v1.0.0"
     }
   ]
 }

@@ -1,5 +1,5 @@
 // What no schema can say about an app: it needs other lines, other files, or some arithmetic.
-import { componentTypes, longestName, plain, takenEndings, takenWords, tools } from '../words.js'
+import { componentTypes, isTakenForApps, longestName, programs, takenEndings, takenWords } from '../words.js'
 import { didYouMean, minutes, noApp, shown, tell } from './hints.js'
 import { has, isMap, listOf, mapOf, under } from './maps.js'
 
@@ -35,14 +35,20 @@ export function checkApp(doc, company) {
   }
 }
 
+/** Why no app can be called so, or nothing. @param {string} name */
+export function taken(name) {
+  if (name.startsWith('team-')) return tell`${name} is taken: every team has a repository with such a name.`
+  if (name.startsWith('app-')) return tell`${name} is taken: the repositories of apps begin with app-, and the apps do not.`
+  if (/** @type {readonly string[]} */ (programs).includes(name)) return tell`${name} is taken: a program of ours is called so.`
+  return isTakenForApps(name) ? tell`${name} is taken: it is a word or a repository of ours.` : undefined
+}
+
 /** @param {Known} doc */
 function checkNames(doc) {
   const { name } = doc.data
-  const taken = [...takenWords, ...tools, ...plain]
-  if (typeof name === 'string') {
-    if (taken.includes(name)) doc.say(['name'], tell`${name} is taken: it is a word or a repository of ours.`)
-    else if (name.startsWith('team-')) doc.say(['name'], tell`${name} is taken: every team has a repository with such a name.`)
-  }
+  // A file that says another name than its place has heard already which one belongs there.
+  const why = typeof name === 'string' && (!doc.home || name === doc.name) ? taken(name) : undefined
+  if (why) doc.say(['name'], why)
   const seen = new Set()
   for (const part of ['components', 'resources']) for (const own of Object.keys(mapOf(doc.data[part]))) {
     const at = [part, own]
@@ -55,20 +61,30 @@ function checkNames(doc) {
   }
 }
 
+/** Which app this is. Its place says it, and a file that says another name has an answer already. @param {Known} doc @returns {string} */
+const nameOf = doc => (doc.home ? doc.name : doc.data.name)
+
 /** @param {Known} doc @param {Company} company */
 function checkOwner(doc, company) {
-  const { name, owner } = doc.data
+  const { owner } = doc.data, name = nameOf(doc), first = company.one('App', name)
+  if (doc.home && first && first !== doc) return doc.say([], tell`${name} has a file in ${folderOf(first)} already. An app lives in one repository.`)
   if (typeof owner !== 'string' || !company.knows('Team')) return
-  const lines = company.list('repositories'), line = under(lines, name), home = teamOfLine(line)
+  const line = company.apps.get(name), follows = 'org/repositories.yaml'
   if (!hasTeam(company, owner)) doc.say(['owner'], tell`There is no team ${owner}.`)
-  else if (!lines || doc.file.startsWith('golden-paths/')) return // a practice app has no line there
-  else if (line === undefined) doc.say(['owner'], tell`org does not know ${name}. Use pave app create.`)
-  else if (company.ended(name)) doc.say(['name'], tell`${name} was retired on ${company.ended(name)}, and its name is never given again. Pick another.`)
-  else if (home && !sameTeam(company, home, owner)) doc.say(['owner'], tell`org says ${name} belongs to ${home}. Use pave app move.`, { follows: 'org/repositories.yaml' })
+  else if (!company.list('repositories') || doc.file.startsWith('golden-paths/')) return // a practice app has no line there
+  else if (!line) doc.say(['owner'], tell`org does not know ${name}. Use pave app create.`, { follows })
+  else if (line.retired) doc.say(['name'], tell`${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
+  else if (doc.home && !livesIn(line, name, folderOf(doc))) doc.say(['name'], tell`org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })
+  else if (line.team && !sameTeam(company, line.team, owner)) doc.say(['owner'], tell`org says ${name} belongs to ${line.team}. Use pave app move.`, { follows })
 }
 
-/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
-export const teamOfLine = line => (typeof line === 'string' ? line : mapOf(line).team)
+/** The repository in which a file lies. @param {Known} doc */
+const folderOf = doc => doc.file.split('/')[0]
+/**
+ * May the file of an app lie here? In the repository that org names, and where it lay before: org writes the new name first, and the repository gets it a minute later.
+ * While org still has the form of before, app-<type>- may stand in front already. @param {import('./company.js').Line} line @param {string} app @param {string} folder
+ */
+const livesIn = (line, app, folder) => folder === line.repository || folder === line.was || line.repository === app
 
 /** A team by its name, or by the name it had before. @param {Company} company @param {string} name */
 export const teamOf = (company, name) => company.one('Team', name) ?? [...company.all('Team').values()].find(team => team.data?.was === name)
@@ -126,7 +142,7 @@ function checkDifferences(doc, at, part) {
 
 /** Who may come in at an api. @param {Known} doc @param {string} name @param {Record<string, any>} openTo @param {Map<string, string>} callers @param {Company} [company] */
 function checkDoors(doc, name, openTo, callers, company) {
-  const at = ['components', name, 'openTo'], app = doc.data.name
+  const at = ['components', name, 'openTo'], app = nameOf(doc)
   if (has(openTo, 'agents') && Object.keys(openTo).length > 1) doc.say([...at, 'agents'], 'Agents get a component of their own, because it speaks another language to them.')
   for (const who of Object.keys(openTo)) {
     const place = [...at, who]
@@ -232,7 +248,7 @@ function checkCall(doc, at, called, app, company) {
     const own = has(doc.data.components, called) || has(doc.data.resources, called)
     doc.say(at, own ? tell`${called} is in this app: put it in uses.` : noApp(called, company.all('App').keys()))
   } else if (!other.broken && !opensTo(other, app)) {
-    doc.say(at, tell`${called} is not open to ${app}. Ask ${other.data.owner} to add '${app}: [...]' under openTo in ${called}/app.yaml.`, { follows: other.file })
+    doc.say(at, tell`${called} is not open to ${app}. Ask ${other.data.owner} to add '${app}: [...]' under openTo in ${folderOf(other)}/app.yaml.`, { follows: other.file })
   }
 }
 

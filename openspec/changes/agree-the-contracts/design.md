@@ -8,7 +8,7 @@ Thirteen repositories have a specification of their own. What several of them sh
 
 **Goals:** a mistake is found on the pull request, with its line. Nobody has to know a schema. A new version breaks nobody overnight.
 
-**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`workflows/base-lock`). Plain lists, which their owners describe: `repositories`, `accounts`, `strong-accounts`, `guests` and `rota` in `org`, `build-versions` and `blocked` in `guardrails`, `turned-down` in `images`.
+**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`workflows/base-lock`). Plain lists, which their owners describe: `repositories` (but for the lines of apps, which stand in `app-file`), `accounts`, `strong-accounts`, `guests` and `rota` in `org`, `build-versions` and `blocked` in `guardrails`, `turned-down` in `images`.
 
 ## Decisions
 
@@ -21,6 +21,8 @@ Thirteen repositories have a specification of their own. What several of them sh
 **The program is JavaScript, with its types in comments.** Our other programs are TypeScript. But Node refuses to run TypeScript that comes as a package (tried with 24 and 26), and we want no build step here. It leans on two packages: `yaml`, which knows the line of every word, and `ajv`, which checks schemas.
 
 **Examples are the tests.** The good files are one example company, in `company/`. Beside it stand bad files with the line and the words expected, and changes with the answer expected. The contracts quote those words, so a hint can't change unseen.
+
+**An app has one name, and its repository another.** `app-api-payments` says in GitHub's list what it is, as `team-checkout` does. `payments` stays what people type, and what stands in files, addresses and clusters. One list ties the two together, `org/repositories.yaml`, with `was` for the name before. Both forms of a line are right, and only a change that adds a new one without the type is refused. So no repository waits for another one, and nothing turns red on the day when a repository gets its new name. Looked at: the long name everywhere. Then all apps would start anew, and each version from before would belong to nobody. And a list of all old names of a repository: it gets another one once, so one word is enough.
 
 **One folder for each contract and version:** `contracts/app-file/v1/`. Schema and a page for people lie together, and the public site shows them at `pavedroads.dev/schemas/app-file/v1/`. A v2 stands beside it, and v1 goes when its last user has gone.
 

@@ -60,11 +60,13 @@ export declare const tools: readonly ['pave', 'golden-paths', 'workflows', 'clus
 export declare const plain: readonly ['.github', 'deployments', 'handbook', 'images', 'org', 'specs', 'porthos-results'];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
+/** Programs of ours whose image is not called like its repository: `images:` in the tool.yaml of pave and clusters, and those of guardrails and porthos. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
+export declare const programs: readonly ['agents-place', 'blocked', 'by-hand', 'last-check-test', 'letterbox', 'look', 'look-door', 'outward', 'pave-approval', 'people', 'portal', 'porthos-test', 'staff-door'];
 /** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
 export declare const takenWords: readonly string[];
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
-/** Can no app be called so? It is a word or a repository of ours, or begins like one. @param {string} name */
+/** Can no app be called so? It is a word, a repository or a program of ours, or begins like a repository. @param {string} name */
 export declare const isTakenForApps: (name: string) => boolean;
 /** The repository of an app: app-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
 export declare const appRepository: (type: string, app: string) => string;
@@ -342,6 +344,7 @@ export declare const words: {
     noSecondPerson: string;
     tools: readonly ["pave", "golden-paths", "workflows", "clusters", "guardrails", "porthos", "agents"];
     plain: readonly [".github", "deployments", "handbook", "images", "org", "specs", "porthos-results"];
+    programs: readonly ["agents-place", "blocked", "by-hand", "last-check-test", "letterbox", "look", "look-door", "outward", "pave-approval", "people", "portal", "porthos-test", "staff-door"];
     takenWords: readonly string[];
     takenEndings: readonly ["-next", "-rw", "-ro", "-r"];
     address: string;

@@ -57,12 +57,15 @@ export function sharedFileOf(repository) {
   return /** @type {readonly string[]} */ (plain).includes(repository) || repository.startsWith('team-') ? 'repository.yml' : 'app.yml'
 }
 
+/** Programs of ours whose image is not called like its repository: `images:` in the tool.yaml of pave and clusters, and those of guardrails and porthos. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
+export const programs = /** @type {const} */ (['agents-place', 'blocked', 'by-hand', 'last-check-test', 'letterbox', 'look', 'look-door', 'outward', 'pave-approval', 'people', 'portal', 'porthos-test', 'staff-door'])
+
 /** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
 export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor', 'k3s', 'door'])
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export const takenEndings = /** @type {const} */ (['-next', '-rw', '-ro', '-r'])
-/** Can no app be called so? It is a word or a repository of ours, or begins like one. @param {string} name */
-export const isTakenForApps = name => [...takenWords, ...tools, ...plain].includes(name) || /^(team|app)-/.test(name)
+/** Can no app be called so? It is a word, a repository or a program of ours, or begins like a repository. @param {string} name */
+export const isTakenForApps = name => [...takenWords, ...tools, ...plain, ...programs].includes(name) || /^(team|app)-/.test(name)
 
 /** The repository of an app: app-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
 export const appRepository = (type, app) => `app-${type}-${app}`
@@ -235,7 +238,7 @@ export const title = name => name.charAt(0).toUpperCase() + name.slice(1)
 
 export const words = {
   apiVersion, organisation, kinds, environments, tiers, dataWords, componentTypes, resourceTypes, sizes, everybodyWords, longestName, roles, rolesOfOneTeam, defaults, imageUses, rulePlaces,
-  agentLevels, agentMay, noSecondPerson, tools, plain, takenWords, takenEndings, address, addresses, stores, site, handbook, noWords, alarmWords, signIn, groups, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
+  agentLevels, agentMay, noSecondPerson, tools, plain, programs, takenWords, takenEndings, address, addresses, stores, site, handbook, noWords, alarmWords, signIn, groups, namespaces, githubApps, approvalCheck, ownChecks, labels, releaseWords, events, lines, asks,
   request, release, clusterLabels, recordStates, recordNotes, recordPrefixes, exitCodes, failures, statements
 }
 

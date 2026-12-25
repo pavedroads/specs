@@ -25,6 +25,7 @@ A task gets its tick when its whole test has passed. Each open one says what is 
 - [x] 2.4 Bring over the 42 mistakes and the 5 correct lines, each mistake with its line and its words. A test compares the answers letter for letter.
 - [x] 2.5 Add what the trial program lets through: an exception for SEC-03 or for 60 days, an agent with `approve`, with level 4 or without a lead, a cell with a tag for an image, a path with exit code 7, a team without a buddy, `was: security` in another team, the role `security` in Checkout, a partner at `10.0.0.7`, an image that names itself in `sameAs`, has one name in `comparedBy`, or two names beside the digest of last month. Each is refused with the words of its contract, and a real old name in `was` passes.
 - [x] 2.6 Bring over the 20 later changes, such as the end of a call and a move to another team. The test shows the expected answer after each step.
+- [x] 2.7 Let `org/repositories.yaml` tie each app to its repository: `was`, one line for each app, the type in front of a new one. The files on `main` of all repositories pass as they are, with one new name, and with all six, before and after GitHub knows them. An app in the place of another one is refused, and so is a line that just goes.
 
 ## 3. The program
 

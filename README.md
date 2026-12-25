@@ -15,10 +15,10 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-This checks the example company in [`company/`](company): five apps, five teams, their partners, images, rules and an agent. Now write `openFor:` instead of `openTo:` in `company/refunds/app.yaml`, and run it again:
+This checks the example company in [`company/`](company): five apps, five teams, their partners, images, rules and an agent. Now write `openFor:` instead of `openTo:` in `company/app-api-refunds/app.yaml`, and run it again:
 
 ```
-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
+app-api-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
   More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
 35 files, 1 problem, 0 notes
@@ -48,15 +48,35 @@ npm install --save-exact "github:pavedroads/specs#<commit>"
 ```
 
 ```js
-import { checkChange, checkFile, words } from '@pavedroads/specs'
+import { checkChange, checkFile, checkRepository, words } from '@pavedroads/specs'
 
-checkFile('refunds/app.yaml', text)         // one file by itself
-checkChange(filesOnMain, filesAfterwards)   // refused only for a problem that the change adds
+checkFile('app-api-refunds/app.yaml', text)                  // one file by itself
+checkChange(filesOnMain, filesAfterwards)                    // refused only for a problem that the change adds
+checkRepository(filesOnMain, 'app-api-refunds', itsFiles)    // the same, for one repository in place of what main has of it
 ```
 
-Both answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret. A password made of plain words is a word too, so change every password that ever stood in a file.
+All of them answer `{ ok, files, problems, notes }`. Each problem has `file`, `line`, `message` and `page`. An answer repeats what looks like a word or a name, because that helps. Everything else in it is "this value", because it may be a secret. A password made of plain words is a word too, so change every password that ever stood in a file.
 
 `./node_modules/.bin/pavedroads-check . --main github` compares one repository with all others as they are on `main`. Type the whole path, and not `npx`: in a folder without our package, `npx` fetches and runs whatever somebody has published on npm under that name.
+
+## An app has one name, and its repository another
+
+People type `payments`, and so do all files, addresses and versions. The repository has the type of the app in front, `app-api-payments`, and so has everything that GitHub names after it. `org/repositories.yaml` is the only list that ties the two together:
+
+```yaml
+app-api-loyalty: merchants                           # a new app
+app-api-payments: {team: checkout, was: payments}    # its repository was called payments before
+```
+
+```js
+import { appOf, appRepository } from '@pavedroads/specs/words'
+
+appRepository('api', 'payments')   // app-api-payments
+appOf('app-api-payments')          // payments, and the same for 'payments', the form of before
+appOf('app-api-pave')              // undefined: no app is called like something of ours
+```
+
+Never compare a repository's name with an app's name, and never cut the front off yourself. A line of before without the type is still right, but a new one is refused. So is a line that goes, and a `was` that names another app: whoever gets the old name of an app would get its links and its images too.
 
 ## Does the real Pave keep its description?
 

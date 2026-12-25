@@ -3,7 +3,7 @@
 import { gunzipSync } from 'node:zlib'
 import { read } from './read.js'
 import { kindOfPlace } from './company.js'
-import { organisation, sharedFileOf } from '../words.js'
+import { appOf, organisation, sharedFileOf } from '../words.js'
 
 /** @typedef {import('./company.js').Files} Files */
 
@@ -74,9 +74,15 @@ export async function companyOnMain(ask = fetch, waits = WAITS) {
   }))
   const list = read(files['org/repositories.yaml'] ?? '').data
   if (!list) throw unread('org/repositories.yaml', 'it is not there, or nobody can read it')
-  await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([app]) => {
-    const commit = await newest(app, ask, waits), text = commit && await get(`https://raw.githubusercontent.com/${organisation}/${app}/${commit}/app.yaml`, ask, String, waits)
-    if (text !== undefined) files[`${app}/app.yaml`] = text
+  await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([name, line]) => {
+    // org writes a new name first, and GitHub has it about a minute later. Until then the app lies where it lay.
+    for (const repository of line?.was && appOf(line.was) === appOf(name) ? [name, line.was] : [name]) {
+      const commit = await newest(repository, ask, waits)
+      if (!commit) continue
+      const text = await get(`https://raw.githubusercontent.com/${organisation}/${repository}/${commit}/app.yaml`, ask, String, waits)
+      if (text !== undefined) files[`${repository}/app.yaml`] = text
+      return
+    }
   }))
   return files
 }

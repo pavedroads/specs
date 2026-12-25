@@ -9,7 +9,7 @@ export declare const tell: (parts: TemplateStringsArray, ...values: unknown[]) =
 export declare function meant(word: string, known: Record<string, readonly string[]>): string;
 /** " Did you mean copies?", or " Leave it out, the platform does it.", or nothing. @param {string} word @param {Record<string, readonly string[]>} known @param {readonly string[]} [leaveOut] */
 export declare function didYouMean(word: string, known: Record<string, readonly string[]>, leaveOut?: readonly string[]): string;
-/** Nobody knows this app: a guess when it is only a slip of the pen, and otherwise what to do now. @param {string} who @param {Iterable<string>} apps */
+/** Nobody knows this app: a guess when it is only a slip of the pen or the name of its repository, and otherwise what to do now. @param {string} who @param {Iterable<string>} apps */
 export declare function noApp(who: string, apps: Iterable<string>): string;
 /** The nearest name, if it is near enough. @param {string} word @param {readonly string[]} names */
 export declare function near(word: string, names: readonly string[]): string;

@@ -23,11 +23,11 @@ const data = (/** @type {string} */ file) => /** @type {any} */ (read(company[fi
 
 test('Nine lines are enough', () => {
   assert.equal(smallest.trim().split('\n').length, 9)
-  const files = withChange({ ...company, 'hello/app.yaml': smallest }, 'org/repositories.yaml', 'images: platform\n', 'hello: checkout\nimages: platform\n')
+  const files = withChange({ ...company, 'app-api-hello/app.yaml': smallest }, 'org/repositories.yaml', 'images: platform\n', 'app-api-hello: checkout\nimages: platform\n')
   assert.deepEqual(checkCompany(files, { today }).problems, [])
 })
 test('Two copies that nobody asked for', () => {
-  assert.equal(data('refunds/app.yaml').components.sender.environments, undefined)
+  assert.equal(data('app-api-refunds/app.yaml').components.sender.environments, undefined)
   const { copies, size } = data('deployments/apps/refunds/production.yaml').components.sender
   assert.deepEqual([copies, size], ['2', 'small'])
 })
@@ -71,7 +71,7 @@ test('an app of type custom', () => {
     type: custom
     openTo: {staff: [read]}
     objectives: {within: 2 s}`)
-  assert.deepEqual(checkFile('hello/app.yaml', custom).problems, [])
+  assert.deepEqual(checkFile('app-custom-hello/app.yaml', custom).problems, [])
 })
 test('a team can not take the name of a group that opens doors', () => {
   for (const name of ['everyone', 'on-call', 'guests', 'me-leila-haddad', 'all', 'staff', 'public', 'constructor', ...roles.map(role => `checkout-${role}`)]) {
@@ -93,27 +93,27 @@ describe('what lies in a folder', () => {
   const says = (/** @type {Record<string, string>} */ files) => checkCompany(files, { today }).problems.map(problem => `${problem.file}: ${problem.message}`)
 
   test('app.yml: a file that nobody reads is refused, and not passed over', t => {
-    const files = readCompany(folderWith(t, { 'refunds/app.yml': company['refunds/app.yaml'], 'org/repositories.yml': 'refunds: checkout\n' }))
-    assert.deepEqual(says(files).sort(), ['org/repositories.yml: Nobody reads repositories.yml. Its name has to end in .yaml.', 'refunds/app.yml: Nobody reads app.yml. Its name has to end in .yaml.'])
+    const files = readCompany(folderWith(t, { 'app-api-refunds/app.yml': company['app-api-refunds/app.yaml'], 'org/repositories.yml': 'refunds: checkout\n' }))
+    assert.deepEqual(says(files).sort(), ['app-api-refunds/app.yml: Nobody reads app.yml. Its name has to end in .yaml.', 'org/repositories.yml: Nobody reads repositories.yml. Its name has to end in .yaml.'])
   })
   test('a link in place of a file', t => {
-    const folder = folderWith(t, { 'refunds/other.yaml': company['refunds/app.yaml'] })
-    symlinkSync('other.yaml', join(folder, 'refunds/app.yaml'))
-    assert.deepEqual(says(readCompany(folder)), ['refunds/app.yaml: This is a link, and nobody follows it. Write the file itself.'])
-    assert.deepEqual(says(readRepository(join(folder, 'refunds'), 'refunds')), ['refunds/app.yaml: This is a link, and nobody follows it. Write the file itself.'])
+    const folder = folderWith(t, { 'app-api-refunds/other.yaml': company['app-api-refunds/app.yaml'] })
+    symlinkSync('other.yaml', join(folder, 'app-api-refunds/app.yaml'))
+    assert.deepEqual(says(readCompany(folder)), ['app-api-refunds/app.yaml: This is a link, and nobody follows it. Write the file itself.'])
+    assert.deepEqual(says(readRepository(join(folder, 'app-api-refunds'), 'app-api-refunds')), ['app-api-refunds/app.yaml: This is a link, and nobody follows it. Write the file itself.'])
   })
   test('an app called test, tests or examples is read like any other', t => {
     const cell = company['deployments/apps/refunds/production.yaml']
     for (const name of ['test', 'tests', 'examples', 'dist', 'stand-in', 'openspec']) assert.deepEqual(Object.keys(readCompany(folderWith(t, { [`deployments/apps/${name}/production.yaml`]: cell }))), [`deployments/apps/${name}/production.yaml`])
   })
   test('starter code, an example and a store of packages are nobody\'s files', t => {
-    const app = company['refunds/app.yaml']
-    assert.deepEqual(readCompany(folderWith(t, { 'golden-paths/start/node/types/api/app.yaml': app, 'refunds/docs/app.yaml': app, 'refunds/node_modules/app.yaml': app, 'refunds/readme.yml': 'a: 1\n', 'refunds/tests/fixtures/pave-request.json': '{}' })), {})
+    const app = company['app-api-refunds/app.yaml']
+    assert.deepEqual(readCompany(folderWith(t, { 'golden-paths/start/node/types/api/app.yaml': app, 'app-api-refunds/docs/app.yaml': app, 'app-api-refunds/node_modules/app.yaml': app, 'app-api-refunds/readme.yml': 'a: 1\n', 'app-api-refunds/tests/fixtures/pave-request.json': '{}' })), {})
   })
 })
 
 test('a .json file is JSON: what only YAML can read is refused, because our programs read JSON', () => {
-  const file = 'refunds/tests/stand-ins/payments.json', good = JSON.stringify([{ method: 'POST', path: '/charges/{charge}/refunds', answer: { status: 201, body: { refund: 're_1' } } }], null, 2), says = 'This is not JSON. A comma too many, a remark or a missing quote is the usual reason.'
+  const file = 'app-api-refunds/tests/stand-ins/payments.json', good = JSON.stringify([{ method: 'POST', path: '/charges/{charge}/refunds', answer: { status: 201, body: { refund: 're_1' } } }], null, 2), says = 'This is not JSON. A comma too many, a remark or a missing quote is the usual reason.'
   /** @type {[string, string, number][]} */
   const tries = [['a remark', good.replace('\n', '\n  // a remark\n'), 2], ['a comma too many', good.replace(/\]$/, ',]'), good.split('\n').length], ['YAML', 'calls:\n  - method: GET\n', 1], ['an empty file', '', 1]]
   for (const [what, text, line] of tries) {

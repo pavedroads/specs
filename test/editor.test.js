@@ -15,7 +15,7 @@ const marked = (file, text) => {
 }
 describe('good files stay unmarked', () => { for (const [file, text] of Object.entries(company)) test(file, () => assert.deepEqual(marked(file, text), [])) })
 test('openFor is marked, and three copies are not', () => {
-  const file = 'refunds/app.yaml', change = (/** @type {string} */ from, /** @type {string} */ to) => { assert.ok(company[file].includes(from)); return company[file].replace(from, to) }
+  const file = 'app-api-refunds/app.yaml', change = (/** @type {string} */ from, /** @type {string} */ to) => { assert.ok(company[file].includes(from)); return company[file].replace(from, to) }
   assert.ok(marked(file, change('    openTo:', '    openFor:'))?.includes('openFor'))
   assert.deepEqual(marked(file, change('    objectives: {availability: 99.9%, within: 500 ms}\n', '    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {copies: 3}}\n')), [])
   assert.ok(marked(file, change('    objectives: {availability: 99.9%, within: 500 ms}\n', '    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {copies: many}}\n'))?.length)

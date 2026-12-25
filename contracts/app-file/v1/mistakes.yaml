@@ -1,49 +1,49 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: open_for instead of openTo
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    openTo:\n      merchant-app"
   to: "    open_for:\n      merchant-app"
   says:
     - "line 11: open_for is not a key. Did you mean openTo?"
 - what: replicas instead of copies
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {replicas: 3}}\n"
   says:
     - "line 18: replicas is not something that may differ between environments. Did you mean copies?"
 - what: copies in the wrong place
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    type: worker\n"
   to: "    type: worker\n    copies: 3\n"
   says:
     - "line 20: copies stands under environments: {production: {copies: 3}}."
 - what: env instead of settings
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    settings: {REFUND"
   to: "    env: {REFUND"
   says:
     - "line 16: env is not a key. Did you mean settings?"
 - what: a port
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    type: worker\n"
   to: "    type: worker\n    port: 8080\n"
   says:
     - "line 20: port is not a key. Leave it out, the platform does it."
 - what: the image in the file
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "tier: critical\n"
   to: "tier: critical\nimage: refunds:latest\n"
   says:
     - "line 7: image is not a key. Leave it out, the platform does it."
 - what: A schedule on a worker
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    type: worker\n"
   to: "    type: worker\n    schedule: \"0 2 * * *\"\n"
   says:
     - "line 20: schedule does not go with the type worker."
 - what: openTo on a worker
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    type: worker\n"
   to: "    type: worker\n    openTo: {ledger: [read]}\n"
   says:
@@ -51,140 +51,158 @@
   notes:
     - "line 20: ledger does not call refunds yet. Nothing is open until it does."
 - what: type cron
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "type: worker"
   to: "type: cron"
   says:
     - "line 19: type: cron does not exist. Did you mean job?"
 - what: type background-worker
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "type: worker"
   to: "type: background-worker"
   says:
     - "line 19: type: background-worker does not exist. Did you mean worker?"
 - what: type postgres
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "type: database"
   to: "type: postgres"
   says:
     - "line 26: type: postgres does not exist. Use database, topic, files."
 - what: an app that does not exist
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: [payment]"
   says:
     - "line 14: There is no app payment. Did you mean payments?"
+- what: the repository of an app under calls
+  file: app-api-refunds/app.yaml
+  from: "calls: [payments]"
+  to: "calls: [app-api-payments]"
+  says:
+    - "line 14: There is no app app-api-payments. Did you mean payments?"
+- what: the repository of an app under openTo
+  file: app-api-refunds/app.yaml
+  from: "      merchant-app: [ask, read]"
+  to: "      app-web-merchant-app: [ask, read]"
+  says:
+    - "line 12: There is no app app-web-merchant-app. Did you mean merchant-app?"
+- what: The name of the repository in place of the name of the app
+  file: app-api-refunds/app.yaml
+  from: "name: refunds"
+  to: "name: app-api-refunds"
+  says:
+    - "line 3: name: this file belongs to refunds. Write refunds."
 - what: A call to a closed door
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: [payments, payouts]"
   says:
-    - "line 14: payouts is not open to refunds. Ask settlement to add 'refunds: [...]' under openTo in payouts/app.yaml."
+    - "line 14: payouts is not open to refunds. Ask settlement to add 'refunds: [...]' under openTo in app-api-payouts/app.yaml."
 - what: a call written without brackets
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: payments"
   says:
     - "line 14: calls takes a list: [payments]."
 - what: a partner without a yes
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "partner/card-processor]"
   to: "partner/bank]"
   says:
     - "line 20: bank is not open to refunds. Ask with pave partner request bank."
 - what: a door for a partner nobody asked about
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "      partner/card-processor: [reply]"
   to: "      partner/bank: [reply]"
   says:
     - "line 13: bank may not call refunds. Ask with pave partner request bank --answers."
 - what: a door for an app that does not exist
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "      merchant-app: [ask, read]"
   to: "      merchant-shop: [ask, read]"
   says:
     - "line 12: There is no app merchant-shop. Did you mean merchant-app?"
 - what: another app's topic
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    uses: [db, refund-asked]\n    secrets"
   to: "    uses: [db, payments/payment-made]\n    secrets"
   says:
     - "line 21: payments/payment-made belongs to payments, and only payments can use it. Call payments, or ask checkout for a worker that calls refunds."
     - "line 18: sender uses no topic, so nothing starts it. Add its topic to uses. If the clock or a person starts it, it is a job."
 - what: a worker without its topic
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    uses: [db, refund-asked]\n    secrets"
   to: "    uses: [db]\n    secrets"
   says:
     - "line 18: sender uses no topic, so nothing starts it. Add its topic to uses. If the clock or a person starts it, it is a job."
 - what: a secret with its value
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "secrets: [CARD_PROCESSOR_KEY]"
   to: "secrets: [sk_live_51H]"
   says:
     - "line 22: secrets takes names only, in capitals. The value never stands here."
 - what: A password among the settings
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "{REFUND_WINDOW_DAYS: 120}"
   to: "{REFUND_WINDOW_DAYS: 120, MAIL_PASSWORD: hunter2}"
   says:
     - "line 16: MAIL_PASSWORD looks like a secret. Write only its name, under secrets, and give the value to pave secret set."
 - what: an address among the settings
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "{REFUND_WINDOW_DAYS: 120}"
   to: "{REFUND_WINDOW_DAYS: 120, LEDGER: https://ledger.example}"
   says:
     - "line 16: LEDGER: addresses come from Pave. Name the app or the partner under calls."
 - what: another type in one environment
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {type: worker}}\n"
   says:
     - "line 18: type is not something that may differ between environments. Known: copies, settings, size."
 - what: A call only in production
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {calls: [payouts]}}\n"
   says:
     - "line 18: calls is not something that may differ between environments. Known: copies, settings, size."
 - what: lots of copies
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {copies: lots}}\n"
   says:
     - "line 18: copies takes a number up to 20. 0 means: not here yet."
 - what: a size nobody made
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "{size: medium}"
   to: "{size: huge}"
   says:
     - "line 29: size: huge does not exist. Use small, medium, large."
 - what: an environment nobody made
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {prod: {copies: 3}}\n"
   says:
     - "line 18: There is no environment prod. Did you mean production?"
 - what: a time without a space
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "within: 500 ms"
   to: "within: 500ms"
   says:
     - "line 17: within: write 500 ms."
 - what: a time in plain English
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "within: 5 minutes"
   to: "within: 30 seconds"
   says:
     - "line 23: within: write 30 s."
 - what: availability on a worker
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "objectives: {within: 5 minutes}"
   to: "objectives: {availability: 99%}"
   says:
     - "line 23: availability is not an objective of the type worker. Known: within."
 - what: two things with one name
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "  refund-asked: {type: topic}"
   to: "  sender: {type: topic}"
   says:
@@ -194,67 +212,67 @@
     - "line 18: sender uses no topic, so nothing starts it. Add its topic to uses. If the clock or a person starts it, it is a job."
     - "line 30: Nothing uses sender."
 - what: a component called public
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "  sender:"
   to: "  public:"
   says:
     - "line 18: public is taken: it is a word or a repository of ours."
 - what: a name of 34 letters
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "  sender:"
   to: "  sender-of-money-back-to-customers:"
   says:
     - "line 18: sender-of-money-back-to-customers: use lower case, digits and hyphens, at most 20."
 - what: no purpose on a database
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    purpose: Remembers every refund\n"
   to: ""
   says:
     - "line 25: db does not say why it exists."
 - what: a comma in a short sentence
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "  refund-asked: {type: topic}"
   to: "  refund-asked: {type: topic, purpose: Asked for, not sent yet}"
   says:
     - "line 30: A comma inside {...} starts a new key, here 'not sent yet'. Put the sentence on a line of its own."
 - what: an owner that is no team
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "owner: checkout"
   to: "owner: check-out"
   says:
     - "line 4: There is no team check-out."
 - what: an owner changed by hand
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "owner: checkout"
   to: "owner: settlement"
   says:
     - "line 4: org says refunds belongs to checkout. Use pave app move."
 - what: a tier that does not exist
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "tier: critical"
   to: "tier: high"
   says:
     - "line 6: tier: high does not exist. Use critical, standard, low."
 - what: a job that lost its schedule
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "    schedule: \"30 2 * * 1-5\"\n"
   to: ""
   says:
     - "line 18: payout-file has no schedule. Write the five fields of cron, in quotes, or: by hand."
 - what: half past two at hour 26
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "\"30 2 * * 1-5\""
   to: "\"30 26 * * 1-5\""
   says:
     - "line 20: schedule: 26 is no such time."
 - what: a job every minute
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "\"30 2 * * 1-5\""
   to: "\"* * * * *\""
   says:
     - "line 20: A job may start every 5 minutes at most. Is this a worker?"
 - what: agents and apps at one api
-  file: merchant-app/app.yaml
+  file: app-web-merchant-app/app.yaml
   from: "      agents: [read]\n"
   to: "      agents: [read]\n      payouts: [read]\n"
   says:
@@ -262,88 +280,88 @@
   notes:
     - "line 19: payouts does not call merchant-app yet. Nothing is open until it does."
 - what: "fine: a job by hand"
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "\"30 2 * * 1-5\""
   to: "by hand"
 - what: "fine: kept for months"
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "keep: 5 years"
   to: "keep: 6 months"
 - what: "fine: a bigger worker"
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {within: 5 minutes}\n"
   to: "    objectives: {within: 5 minutes}\n    environments: {production: {size: large, copies: 4}}\n"
 - what: "fine: not in production yet"
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {production: {copies: 0}}\n"
 - what: "fine: a door nobody uses yet"
-  file: ledger/app.yaml
+  file: app-api-ledger/app.yaml
   from: "      payments: [write]\n"
   to: "      payments: [write]\n      merchant-app: [read]\n"
   notes:
     - "line 13: merchant-app does not call ledger yet. Nothing is open until it does."
 - what: A name that ends like one of the engine's own
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "  sender:"
   to: "  sender-next:"
   says:
     - "line 18: sender-next: take a name that does not end in -next, -rw, -ro, -r. The platform uses these endings."
 - what: A setting that starts another program
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "{REFUND_WINDOW_DAYS: 120}"
   to: "{REFUND_WINDOW_DAYS: 120, NODE_OPTIONS: --inspect}"
   says:
     - "line 16: NODE_OPTIONS changes how the program starts. Leave it out."
 - what: A setting only in one place
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    objectives: {availability: 99.9%, within: 500 ms}\n"
   to: "    objectives: {availability: 99.9%, within: 500 ms}\n    environments: {staging: {settings: {SLOW: 1}}}\n"
   says:
     - "line 18: SLOW exists only in staging. Say it once for all first."
 - what: An app that calls itself
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: [refunds]"
   says:
     - "line 14: An app does not call itself. Use uses."
 - what: Its own database under calls
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "calls: [payments]"
   to: "calls: [payments, db]"
   says:
     - "line 14: db is in this app: put it in uses."
 - what: A worker with two topics
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "resources:\n"
   to: "  mailer: {type: worker, uses: [refund-asked, refund-paid]}\nresources:\n  refund-paid: {type: topic}\n"
   says:
     - "line 24: mailer uses 2 topics. A worker takes its work from one. Make a worker for each."
 - what: A job that is slower than its clock
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "\"30 2 * * 1-5\""
   to: "\"*/30 * * * *\""
   says:
     - "line 20: payout-file may take 45 minutes, and starts every 30 minutes. A run never starts while one is going. Is this a worker?"
 - what: A door for a team that is not there
-  file: payouts/app.yaml
+  file: app-api-payouts/app.yaml
   from: "[team/settlement]"
   to: "[team/accounts]"
   says:
     - "line 16: There is no team accounts."
 - what: The keys of the cluster among the settings
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "settings: {REFUND_WINDOW_DAYS: 120}"
   to: "settings: {REFUND_WINDOW_DAYS: 120, CALLER_KEYS: none}"
   says:
     - "line 16: CALLER_KEYS comes from Pave, for every component that others may call. Leave it out."
 - what: A component that asks the worker beside it
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    uses: [db, refund-asked]\n    settings"
   to: "    uses: [db, refund-asked, sender]\n    settings"
   says:
     - "line 15: sender answers nobody. Give it work through a topic."
 - what: "fine: a component that asks the api beside it"
-  file: refunds/app.yaml
+  file: app-api-refunds/app.yaml
   from: "    uses: [db, refund-asked]\n    secrets"
   to: "    uses: [db, refund-asked, api]\n    secrets"

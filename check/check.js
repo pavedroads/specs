@@ -1,13 +1,13 @@
 // The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
 import { contractOf } from './pages.js'
 import { checkApp, checkBothSides, checkStandIn } from './app.js'
-import { Company, checkBegin, kindOfPlace, kindsIn } from './company.js'
+import { Company, checkBegin, isSameFile, kindOfPlace, kindsIn } from './company.js'
 import { tell } from './hints.js'
 import { has, mapOf, under } from './maps.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
 import { checkSchema } from './schema.js'
-import { kinds } from '../words.js'
+import { appOf, componentTypes, kinds } from '../words.js'
 
 /** @typedef {import('./company.js').Files} Files */
 /** @typedef {import('./company.js').Known} Known */
@@ -76,7 +76,7 @@ function answerOf(company) {
 /** All files of the company at once, each against all others. @param {Files} files @param {Options} [options] @returns {Answer} */
 export const checkCompany = (files, { today = now() } = {}) => answerOf(companyOf(files, today))
 
-/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
+/** One file by itself: what stands in it, and nothing about the others. @param {string} file where it lies, such as app-api-refunds/app.yaml @param {string} text @param {Options} [options] @returns {Answer} */
 export function checkFile(file, text, { today = now() } = {}) {
   const company = new Company({ [file]: text })
   for (const doc of company.docs) checkOne(doc, undefined, today)
@@ -93,8 +93,9 @@ export function checkChange(before, after, { today = now() } = {}) {
   // Both are asked with the same eyes. Else the first app of the company would bring to light old troubles of others, and pay for them.
   // And whoever takes away the last partner would hear nothing, because nobody could say any more which partners there are.
   const kinds = new Set([...kindsIn(before), ...kindsIn(after)]), fresh = companyOf(after, today, kinds), old = companyOf(before, today, kinds)
-  const problems = said(fresh, 'problems'), known = standing(said(old, 'problems'), problems), follows = problems.filter(problem => !known.has(problem) && isSecondHalf(problem, before, after)), added = problems.filter(problem => !known.has(problem) && !follows.includes(problem))
+  const problems = said(fresh, 'problems'), known = standing(said(old, 'problems'), problems), follows = problems.filter(problem => !known.has(problem) && isSecondHalf(problem, before, after, fresh)), added = problems.filter(problem => !known.has(problem) && !follows.includes(problem))
   const notes = said(fresh, 'notes'), waiting = standing(said(old, 'notes'), notes)
+  added.push(...linesOfApps(old, fresh))
   const refused = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
   const told = [
     ...causesOnly(notes.filter(note => !waiting.has(note)), added),
@@ -105,8 +106,18 @@ export function checkChange(before, after, { today = now() } = {}) {
   return { ok: refused.length === 0, files: fresh.docs.length, problems: refused, notes: plain(told) }
 }
 
-/** An app moves to another team in two repositories, so one half is always first. It is the line in org: it needs a yes from outside the team. The other way round stays refused. @param {Said} problem @param {Files} before @param {Files} after */
-const isSecondHalf = ({ file, place }, before, after) => place === '["owner"]' && before[file] === after[file] && before['org/repositories.yaml'] !== after['org/repositories.yaml']
+/**
+ * One repository as somebody wants to have it, against all others as they are on main. Of the same app nothing else may lie beside it:
+ * for a minute main still has it under the name of before, or already under the new one.
+ * @param {Files} main @param {string} repository @param {Files} files  what lies in it now, each file as repository and path @param {Options} [options] @returns {Answer}
+ */
+export function checkRepository(main, repository, files, options) {
+  const app = appOf(repository), others = Object.entries(main).filter(([file]) => { const [home] = file.split('/'); return home !== repository && !(app && appOf(home) === app) })
+  return checkChange(main, { ...Object.fromEntries(others), ...files }, options)
+}
+
+/** An app moves to another team in two repositories, so one half is always first. It is the line in org: it needs a yes from outside the team. The other way round stays refused, and so does a line that is gone. @param {Said} problem @param {Files} before @param {Files} after @param {Company} fresh */
+const isSecondHalf = ({ file, place }, before, after, fresh) => place === '["owner"]' && fresh.apps.has(String(kindOfPlace(file)?.name)) && before[file] === after[file] && before['org/repositories.yaml'] !== after['org/repositories.yaml']
 
 /**
  * What stood there before, whatever its line is now. The same words count only as often as they stood there, first at their own place:
@@ -115,7 +126,7 @@ const isSecondHalf = ({ file, place }, before, after) => place === '["owner"]' &
 function standing(old, fresh) {
   const left = [...old], found = /** @type {Set<Said>} */ (new Set())
   for (const place of [true, false]) for (const remark of fresh) {
-    const i = found.has(remark) ? -1 : left.findIndex(one => one.file === remark.file && one.message === remark.message && (!place || one.place === remark.place))
+    const i = found.has(remark) ? -1 : left.findIndex(one => one.message === remark.message && isSameFile(one.file, remark.file) && (!place || one.place === remark.place))
     if (i >= 0) { left.splice(i, 1); found.add(remark) }
   }
   return found
@@ -141,6 +152,31 @@ function forGood(before, after) {
   })))
 }
 
+/**
+ * The lines of the apps in org, before and after. A repository gets another name once: app-<type>- comes in front, and `was` says how it was called.
+ * So nobody else ever gets a name that led to an app, and whoever has an old link, an old image or an old yes still finds the right one.
+ * A line of before without its type stays right until somebody changes it, so it holds nothing up. @param {Company} old @param {Company} fresh @returns {Said[]}
+ */
+function linesOfApps(old, fresh) {
+  const [list, before] = [fresh, old].map(company => [...company.all('repositories').values()][0]), problems = /** @type {Said[]} */ ([])
+  if (!list || list.broken || !before || before.broken) return []      // a list that nobody could read tells us nothing about what is new
+  const say = (/** @type {string[]} */ at, /** @type {string} */ message) => problems.push({ file: list.file, line: list.line(at), message, page: contractOf('repositories') })
+  for (const [app, { repository, team, was }] of old.apps) {
+    const now = fresh.apps.get(app)
+    if (!now) say([], tell`The line of ${repository} is gone. A repository is retired, never forgotten: ${repository}: {team: ${team}, ` + (was ? tell`was: ${was}, ` : '') + 'retired: the day}.')
+    else if (now.repository !== repository && repository !== app) say([now.repository], tell`${repository} keeps its name for good. Bring its line back.`)
+    else if (now.repository !== repository && now.was === undefined) say([now.repository], tell`${now.repository}: say what it was called before. Write {team: ${now.team}, was: ${repository}}.`)
+    else if (now.repository === repository && was !== undefined && now.was === undefined) say([repository], tell`${repository}: was: ${was} is gone. It stays for good, so that nobody else ever gets this name. Bring it back.`)
+    else if (now.repository === repository && was === undefined && now.was === app) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
+  }
+  for (const [app, { repository, was }] of fresh.apps) {
+    if (old.apps.has(app)) continue
+    if (repository === app) say([repository], tell`${repository}: the repository of a new app has its type in front. Write app-api-${app}, or another type in place of api: ` + `${componentTypes.slice(1).join(', ')}.`)
+    else if (was === app) say([repository, 'was'], tell`${repository} never had another name. Leave was out.`)
+  }
+  return problems
+}
+
 /** The plain lists that everybody reads. Without one of them nobody could say no any more, so none can go. @param {Files} before @param {Files} after @returns {Remark[]} */
 const listsGone = (before, after) => Object.keys(before).filter(file => !Object.hasOwn(after, file) && lists.has(kindOfPlace(file)?.kind))
   .map(file => ({ file, line: 1, message: `${file} is gone, and others read it. Bring it back.`, page: contractOf(kindOfPlace(file)?.kind) }))
@@ -149,7 +185,7 @@ const lists = new Set(/** @type {(string | undefined)[]} */ (['accounts', 'stron
 /** An app that this change retires in org keeps its last files, in a repository that nobody can write to any more. They count as gone. @param {Files} before @param {Files} after @returns {Files} */
 function withoutRetired(before, after) {
   const org = new Company('org/repositories.yaml' in after ? { 'org/repositories.yaml': after['org/repositories.yaml'] } : {})
-  return Object.fromEntries(Object.entries(after).filter(([file, text]) => !(kindOfPlace(file)?.kind === 'App' && org.ended(file.split('/')[0]) && before[file] === text)))
+  return Object.fromEntries(Object.entries(after).filter(([file, text]) => { const place = kindOfPlace(file); return !(place?.kind === 'App' && org.ended(place.name) && before[file] === text) }))
 }
 
 /** What would be gone with everything in it. Pave stops there, shows it, and an approver has to agree. @param {Files} before @param {Files} after @returns {Remark[]} */

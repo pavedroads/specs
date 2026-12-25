@@ -1,6 +1,7 @@
 // What no schema can say about the other kinds of file.
-import { isTakenForTeams, organisation, rolesOfOneTeam, title, tools, plain } from '../words.js'
-import { hasTeam, teamOf, teamOfLine } from './app.js'
+import { componentTypes, isTakenForTeams, longestName, organisation, rolesOfOneTeam, sharedFileOf, title } from '../words.js'
+import { hasTeam, taken, teamOf } from './app.js'
+import { nameIn, teamOfLine } from './company.js'
 import { minutes, noApp, tell } from './hints.js'
 import { has, listOf, mapOf, under } from './maps.js'
 
@@ -137,7 +138,9 @@ export function checkPath(doc, company) { checkOwner(doc, company) }
 /** @param {Known} doc @param {Company} [company] */
 export function checkCell(doc, company) {
   const { app, environment, components, resources, version } = doc.data, [folder, file] = doc.home ? doc.name.split('/') : [app, environment]
-  if (typeof app === 'string' && folder !== app) doc.say(['app'], tell`app: this file lies in the folder of ${folder}. Write ${folder}.`)
+  if (typeof app === 'string' && folder !== app) doc.say(['app'], nameIn(folder) === app
+    ? tell`app: ${folder} is the repository, and a cell lies in the folder of its app. Move this file to apps/${app}.`
+    : tell`app: this file lies in the folder of ${folder}. Write ${folder}.`)
   if (typeof version === 'string' && version.startsWith('pr-') !== (environment === 'preview')) doc.say(['version'], 'version: a preview has the number of its pull request, such as pr-41, and nothing else has.')
   if (environment === 'preview') doc.home && doc.say(['environment'], 'A preview never stands in Git. It goes by itself.')
   else if (typeof environment === 'string' && file !== environment) doc.say(['environment'], tell`environment: this file is called ${file}. Write ${file}.`)
@@ -195,16 +198,36 @@ export function checkList(doc, company, today) {
       if (!known) doc.say([week, turn], tell`${name} is in no team, so nobody can call them.`)
     }
   }
+  const apps = /** @type {Map<string, string>} */ (new Map())
   if (doc.kind === 'repositories') for (const [repository, line] of Object.entries(list)) {
     const team = teamOfLine(line)
     if (typeof team === 'string' && company?.knows('Team') && !hasTeam(company, team)) doc.say([repository], tell`There is no team ${team}.`)
     if (mapOf(line).visibility === 'private' && repository !== 'porthos-results') doc.say([repository, 'visibility'], tell`${repository}: everything is public here. Only porthos-results is private.`)
     realDay(doc, repository, 'retired')
     if (repository.startsWith('team-') && repository !== `team-${team}`) doc.say([repository], tell`${repository} belongs to the team ${repository.slice(5)}.`)
-    const ours = [...tools, ...plain].some(name => name === repository) || repository.startsWith('team-')
-    if (!ours && (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(repository) || repository.length > 20)) doc.say([repository], tell`${repository}: use lower case, digits and hyphens, at most 20.`)
+    checkHome(doc, repository, mapOf(line).was, apps)
   }
   if (doc.kind === 'blocked') checkBlocked(doc)
+}
+
+/**
+ * The two names in a line of org/repositories.yaml: that of the repository, and `was`, the one before. Both have to lead to the same app, or somebody could take
+ * the images and the history of another one. @param {Known} doc @param {string} repository @param {any} was @param {Map<string, string>} apps  the apps above, each with its repository
+ */
+function checkHome(doc, repository, was, apps) {
+  if (sharedFileOf(repository) !== 'app.yml') {
+    if (was !== undefined) doc.say([repository, 'was'], tell`${repository}: only the repository of an app may have had another name. Leave was out.`)
+    return
+  }
+  const app = nameIn(repository), why = taken(app), above = apps.get(app)
+  if (app.startsWith('app-')) doc.say([repository], tell`${repository}: write app-<type>-<app>, such as app-api-payments. ` + `The types are ${componentTypes.join(', ')}.`)
+  else if (why) doc.say([repository], why)
+  else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(app) || app.length > longestName) doc.say([repository], tell`${app}: use lower case, digits and hyphens, at most ${longestName}.`)
+  else if (above) doc.say([repository], tell`${repository}: there is an app ${app} already, in ${above}. A name is given once, whatever the type.`)
+  else if (was !== undefined && (was !== app || was === repository)) doc.say([repository, 'was'], repository === app
+    ? tell`${repository}: was stands beside the new name only. Write app-<type>-${app}, or leave was out.`
+    : tell`${repository}: was can only say ${app}, the name of the same app. Nobody gets the place of another one.`)
+  if (!above) apps.set(app, repository)
 }
 
 /** One digest and one run record on a line, and no reason, because strangers can read it. @param {Known} doc */

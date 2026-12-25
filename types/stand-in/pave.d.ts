@@ -29,6 +29,8 @@ export declare class StandIn {
     prefer: Record<string, string>;
     /** @type {Record<string, string>} */
     apps: Record<string, string>;
+    /** The repository of each app. A new one gets its name from its type. @type {Record<string, string>} */
+    homes: Record<string, string>;
     /** @type {Map<string, { text: string, answer: Answer }>} */
     keys: Map<string, {
         text: string;

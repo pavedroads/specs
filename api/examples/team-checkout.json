@@ -61,12 +61,12 @@
         "kind": "merged",
         "app": "payments",
         "what": "3 small updates",
-        "link": "https://github.com/pavedroads/payments/pull/88"
+        "link": "https://github.com/pavedroads/app-api-payments/pull/88"
       }
     ]
   },
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects",
-    "wiki": "https://github.com/pavedroads/checkout/wiki"
+    "wiki": "https://github.com/pavedroads/team-checkout/wiki"
   }
 }
