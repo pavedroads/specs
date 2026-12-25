@@ -1,6 +1,6 @@
 # specs
 
-Everything that two repositories have to agree on, defined once: the words, the files that people write, the signed statements, Pave's API, and one program that checks them.
+Everything that two repositories have to agree on, defined once: the words, the files that people write, the signed statements, Pave's API, and one program that checks them. What it promises, and how far it is: [the spec](openspec/changes/agree-the-contracts/proposal.md), and [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md).
 
 A team writes one short file for its app. This is where every word of it is defined. The command, the portal, the workflows, Pave and the approval machine all ask the same program, so they all give the same answer.
 
