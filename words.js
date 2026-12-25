@@ -61,6 +61,20 @@ export function sharedFileOf(repository) {
 export const takenWords = /** @type {readonly string[]} */ ([...everybodyWords, 'partner', 'team', 'all', 'default', ...environments, 'preview', 'constructor', 'k3s', 'door'])
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export const takenEndings = /** @type {const} */ (['-next', '-rw', '-ro', '-r'])
+/** Can no app be called so? It is a word or a repository of ours, or begins like one. @param {string} name */
+export const isTakenForApps = name => [...takenWords, ...tools, ...plain].includes(name) || /^(team|app)-/.test(name)
+
+/** The repository of an app: app-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
+export const appRepository = (type, app) => `app-${type}-${app}`
+const oneApp = new RegExp(`^(?:app-(?:${componentTypes.join('|')})-)?([a-z][a-z0-9]*(?:-[a-z0-9]+)*)$`)
+/**
+ * The app that lives in a repository: payments for app-api-payments, and for payments too, the form of before.
+ * Nothing for a repository of ours, and nothing for a name that no app can have: app-api-pave is not the app pave. @param {string} repository @returns {string | undefined}
+ */
+export function appOf(repository) {
+  const app = oneApp.exec(repository)?.[1]
+  return app && app.length <= longestName && !isTakenForApps(app) ? app : undefined
+}
 
 // ---------------------------------------------------------------- addresses
 

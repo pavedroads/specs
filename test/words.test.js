@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { addressOf, appAddress, contractOf, kindOfPlace, pageOf, requestPage, schemas, sharedFileOf, words } from '../index.js'
+import { addressOf, appAddress, appOf, appRepository, contractOf, kindOfPlace, pageOf, requestPage, schemas, sharedFileOf, words } from '../index.js'
 import { company } from './company.js'
 
 const mine = (/** @type {readonly any[]} */ list) => [...list].map(String).sort()
@@ -61,7 +61,19 @@ describe('repositories', () => {
   test('each repository of ours stands in the list of org, and calls the shared file for its kind', () => {
     const list = Object.fromEntries(company['org/repositories.yaml'].trim().split('\n').map(line => line.split(': ')))
     for (const name of [...words.tools, ...words.plain]) assert.ok(list[name], `${name} has a team`)
-    assert.deepEqual(['pave', 'org', 'team-checkout', 'refunds'].map(sharedFileOf), ['tool.yml', 'repository.yml', 'repository.yml', 'app.yml'])
+    assert.deepEqual(['pave', 'org', 'team-checkout', 'refunds', 'app-api-refunds'].map(sharedFileOf), ['tool.yml', 'repository.yml', 'repository.yml', 'app.yml', 'app.yml'])
+  })
+  test('which app lives here?', () => {
+    assert.deepEqual(['app-web-merchant-app', 'payments', 'app-api-pave'].map(appOf), ['merchant-app', 'payments', undefined])
+  })
+  test('a repository made from a type and an app leads back to that app, for every type', () => {
+    assert.equal(appRepository('api', 'payments'), 'app-api-payments')
+    for (const type of words.componentTypes) for (const app of ['payments', 'merchant-app', 'practice-letters', 'api', 'web-shop', 'app', 'application', 'x'.repeat(20)]) assert.equal(appOf(appRepository(type, app)), app)
+  })
+  test('nothing of ours is an app, and neither is a name that no app can have', () => {
+    for (const ours of [...words.tools, ...words.plain, 'team-checkout', ...words.takenWords]) for (const name of [ours, appRepository('api', ours)]) assert.equal(appOf(name), undefined, name)
+    for (const name of ['', 'app-', 'app-api', 'app-api-', 'app-payments', 'app-service-payments', 'app-api-app-web-payments', 'app-api-team-checkout', 'app-api-Payments', 'app-api-payments/x', ' payments', 'payments\n', 'app-api-9', appRepository('api', 'x'.repeat(21))])
+      assert.equal(appOf(name), undefined, JSON.stringify(name))
   })
 })
 describe('places and addresses', () => {
