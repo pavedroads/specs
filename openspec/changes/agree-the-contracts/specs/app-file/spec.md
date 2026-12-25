@@ -68,3 +68,12 @@ A name (lower case, digits, hyphens, at most 20) and a type SHALL never change. 
 
 - **WHEN** Leila changes the type of sender to job
 - **THEN** the check refuses: "sender was a worker. A type is for good. Add a new component, then take this one out."
+
+### Requirement: An app has one name, and its repository is called after it
+
+The repository of an app SHALL be called `app-<type>-<app>`, such as `app-api-payments`. The type is what the app was made as, and it never changes. Everything else SHALL use the one name of the app: its file, addresses, versions, `calls` and `openTo`. A repository that has only the name of the app, the form of before, SHALL be understood too. No app can be called like a word or a repository of ours, and nothing of ours SHALL ever be read as an app.
+
+#### Scenario: Which app lives here?
+
+- **WHEN** a program asks which app lives in `app-web-merchant-app`, in `payments` and in `app-api-pave`
+- **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool

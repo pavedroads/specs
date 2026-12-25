@@ -64,6 +64,15 @@ export declare function sharedFileOf(repository: string): 'tool.yml' | 'reposito
 export declare const takenWords: readonly string[];
 /** OpenRiti's own objects end like this, so no component or resource can. */
 export declare const takenEndings: readonly ['-next', '-rw', '-ro', '-r'];
+/** Can no app be called so? It is a word or a repository of ours, or begins like one. @param {string} name */
+export declare const isTakenForApps: (name: string) => boolean;
+/** The repository of an app: app-api-payments. @param {string} type one of componentTypes: what the app was made as, for good @param {string} app */
+export declare const appRepository: (type: string, app: string) => string;
+/**
+ * The app that lives in a repository: payments for app-api-payments, and for payments too, the form of before.
+ * Nothing for a repository of ours, and nothing for a name that no app can have: app-api-pave is not the app pave. @param {string} repository @returns {string | undefined}
+ */
+export declare function appOf(repository: string): string | undefined;
 /** The one address of the demo. Everything else is made from it. */
 export declare const address = "pavedroads.localhost:7080";
 /**
