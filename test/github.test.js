@@ -1,5 +1,6 @@
 // The company as it stands on main, from a GitHub that this test plays.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { describe, test } from 'node:test'
 import { gzipSync } from 'node:zlib'
 import { Unreadable, checkChange, companyOnMain } from '../index.js'
@@ -11,12 +12,19 @@ const packed = (path, text) => {
   head.write(path, 0); head.write(body.length.toString(8).padStart(11, '0'), 124); head.write('0', 156)
   return Buffer.concat([head, body, Buffer.alloc((512 - body.length % 512) % 512)])
 }
+/** The newest commit on main of a repository. @param {string} repository */
+const commitOf = repository => createHash('sha1').update(repository).digest('hex')
+/** What Git says about its branches, as GitHub sends it: main stands somewhere in the middle. @param {string} repository */
+const refs = repository => ['001e# service=git-upload-pack', `00000159${commitOf(repository)} HEAD\0multi_ack symref=HEAD:refs/heads/main agent=git/github`,
+  `0044${commitOf('another branch')} refs/heads/a-branch`, `003d${commitOf(repository)} refs/heads/main`, `004a${commitOf('main of somebody')} refs/heads/pave/refs/heads/main`, '0000'].join('\n')
 /** @param {Record<string, string>} files  as they stand on main @param {(address: string) => Response | undefined} [odd] another answer for some addresses */
 const gitHub = (files, odd = () => undefined) => /** @type {typeof fetch} */ (async address => {
   const at = String(address), other = odd(at), [, repository] = /github(?:usercontent)?\.com\/pavedroads\/([^/]+)\//.exec(at) ?? []
   if (other) return other
   const own = Object.entries(files).filter(([file]) => file.startsWith(`${repository}/`)).map(([file, text]) => /** @type {[string, string]} */ ([file.slice(String(repository).length + 1), text]))
-  if (at.endsWith('/main/app.yaml')) { const file = own.find(([path]) => path === 'app.yaml'); return file ? new Response(file[1]) : new Response('404', { status: 404 }) }
+  if (at.endsWith('/info/refs?service=git-upload-pack')) return own.length === 0 ? new Response('Repository not found.', { status: 401 }) : new Response(refs(String(repository)))
+  if (!at.includes(commitOf(String(repository)))) return new Response('a copy of up to five minutes ago')
+  if (at.endsWith('/app.yaml')) { const file = own.find(([path]) => path === 'app.yaml'); return file ? new Response(file[1]) : new Response('404', { status: 404 }) }
   return new Response(gzipSync(Buffer.concat([...own.map(([path, text]) => packed(`${repository}-main/${path}`, text)), Buffer.alloc(1024)])))
 })
 const practice = `apiVersion: pavedroads.dev/v1\nkind: App\nname: practice-app\nowner: platform\npurpose: Shows every night that a release goes out\ntier: low\ndata: internal\ncomponents:\n  api: {type: api}\n`
@@ -24,6 +32,16 @@ const cellOf = (/** @type {string} */ app) => company['deployments/apps/refunds/
 
 test('everything on main is read, and nothing else', async () => {
   assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'golden-paths/start/node/app.yaml': practice })), company)
+})
+test('ledger opened its door a second ago: the check never reads the copy of five minutes ago', async () => {
+  /** @type {string[]} */
+  const asked = [], opened = await companyOnMain(gitHub(company, at => void asked.push(at)))
+  assert.equal(opened['ledger/app.yaml'], company['ledger/app.yaml'])
+  assert.deepEqual(asked.filter(at => /\/(refs\/heads\/)?main(\/|$)/.test(at)), [], 'no address says main: a copy lies behind each of them')
+})
+test('org names an app whose repository is not there yet', async () => {
+  const { 'ledger/app.yaml': _, ...rest } = company
+  assert.deepEqual(await companyOnMain(gitHub(rest)), rest)
 })
 test('the first real app comes, and the cells of our practice apps stand in nobody\'s way', async () => {
   const cell = 'deployments/apps/practice-app/production.yaml'
@@ -46,6 +64,7 @@ describe('unknown is never read as empty', { concurrency: true }, () => {
   /** @type {[string, () => Response, RegExp][]} */
   const answers = [
     ['that it is not there', () => new Response('404', { status: 404 }), /^We could not read pavedroads\/guardrails: GitHub says that it is not there\. It is not you\. Try again in a minute\.$/],
+    ['nothing about main', () => new Response('001e# service=git-upload-pack\n0000'), /GitHub did not answer, or sent only a part/],
     ['503', () => new Response('busy', { status: 503 }), /GitHub answered 503/],
     ['half of it', () => new Response(whole.subarray(0, whole.length >> 1)), /GitHub did not answer, or sent only a part/],
     ['a page for people', () => new Response('<html>busy</html>'), /GitHub did not answer, or sent only a part/]

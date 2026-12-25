@@ -20,7 +20,7 @@ async function get(address, ask, open) {
     await new Promise(done => setTimeout(done, wait))
     try {
       const answer = await ask(address, { signal: AbortSignal.timeout(20_000) })
-      if (answer.status === 404) return undefined
+      if (answer.status === 404 || answer.status === 401) return undefined      // Git says 401 where nothing is, or nothing that everybody may see
       // Opened in here, so half an answer is asked for once more, like no answer at all.
       if (answer.ok) return open(Buffer.from(await answer.arrayBuffer()))
       trouble = `GitHub answered ${answer.status}`
@@ -31,6 +31,17 @@ async function get(address, ask, open) {
 
 /** @param {string} what @param {string} trouble */
 const unread = (what, trouble) => new Unreadable(`We could not read ${what}: ${trouble}. It is not you. Try again in a minute.`)
+
+/**
+ * The newest commit on main. GitHub's file servers hand out what they gave somebody up to five minutes ago, and a check that reads
+ * the door of yesterday sends a team back to the neighbour who has just opened it. Git itself is never old, and a commit never changes.
+ * @param {string} repository @param {typeof fetch} ask
+ */
+const newest = (repository, ask) => get(`https://github.com/${organisation}/${repository}/info/refs?service=git-upload-pack`, ask, bytes => {
+  const commit = /^[0-9a-f]{4}([0-9a-f]{40}) refs\/heads\/main$/m.exec(bytes.toString('latin1'))?.[1]
+  if (!commit) throw new Error('no main in it')
+  return commit
+})
 
 /** The files of a packed repository, without the folder that GitHub puts around them. @param {Uint8Array} packed @returns {Files} */
 export function unpack(packed) {
@@ -54,14 +65,14 @@ export async function companyOnMain(ask = fetch) {
   /** @type {Files} */
   const files = {}
   await Promise.all(shared.map(async repository => {
-    const found = await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/refs/heads/main`, ask, unpack)
+    const commit = await newest(repository, ask), found = commit && await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/${commit}`, ask, unpack)
     if (!found) throw unread(`${organisation}/${repository}`, 'GitHub says that it is not there')
     for (const [path, text] of Object.entries(found)) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
   }))
   const list = read(files['org/repositories.yaml'] ?? '').data
   if (!list) throw unread('org/repositories.yaml', 'it is not there, or nobody can read it')
   await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([app]) => {
-    const text = await get(`https://raw.githubusercontent.com/${organisation}/${app}/main/app.yaml`, ask, String)
+    const commit = await newest(app, ask), text = commit && await get(`https://raw.githubusercontent.com/${organisation}/${app}/${commit}/app.yaml`, ask, String)
     if (text !== undefined) files[`${app}/app.yaml`] = text
   }))
   return files
