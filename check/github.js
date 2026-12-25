@@ -13,10 +13,13 @@ const shared = ['org', 'guardrails', 'images', 'agents', 'golden-paths', 'deploy
 /** GitHub did not answer, or not in the way we know. It is not the fault of whoever asked. */
 export class Unreadable extends Error {}
 
-/** What lies at an address, or nothing when GitHub says that nothing is there. @template T @param {string} address @param {typeof fetch} ask @param {(bytes: Buffer) => T} open @returns {Promise<T | undefined>} */
-async function get(address, ask, open) {
+/** How long we wait before each try. Half a minute together: GitHub is sometimes away for ten seconds, and a red check starts nobody again by itself. */
+const WAITS = [0, 1000, 4000, 10_000, 15_000]
+
+/** What lies at an address, or nothing when GitHub says that nothing is there. @template T @param {string} address @param {typeof fetch} ask @param {(bytes: Buffer) => T} open @param {number[]} waits @returns {Promise<T | undefined>} */
+async function get(address, ask, open, waits) {
   let trouble = ''
-  for (const wait of [0, 1000, 4000]) {
+  for (const wait of waits) {
     await new Promise(done => setTimeout(done, wait))
     try {
       const answer = await ask(address, { signal: AbortSignal.timeout(20_000) })
@@ -35,13 +38,13 @@ const unread = (what, trouble) => new Unreadable(`We could not read ${what}: ${t
 /**
  * The newest commit on main. GitHub's file servers hand out what they gave somebody up to five minutes ago, and a check that reads
  * the door of yesterday sends a team back to the neighbour who has just opened it. Git itself is never old, and a commit never changes.
- * @param {string} repository @param {typeof fetch} ask
+ * @param {string} repository @param {typeof fetch} ask @param {number[]} waits
  */
-const newest = (repository, ask) => get(`https://github.com/${organisation}/${repository}/info/refs?service=git-upload-pack`, ask, bytes => {
+const newest = (repository, ask, waits) => get(`https://github.com/${organisation}/${repository}/info/refs?service=git-upload-pack`, ask, bytes => {
   const commit = /^[0-9a-f]{4}([0-9a-f]{40}) refs\/heads\/main$/m.exec(bytes.toString('latin1'))?.[1]
   if (!commit) throw new Error('no main in it')
   return commit
-})
+}, waits)
 
 /** The files of a packed repository, without the folder that GitHub puts around them. @param {Uint8Array} packed @returns {Files} */
 export function unpack(packed) {
@@ -59,20 +62,20 @@ export function unpack(packed) {
 
 /**
  * Everything on main that a check compares with: teams, partners, rules, images, agents, paths, cells and every app.yaml.
- * @param {typeof fetch} [ask] @returns {Promise<Files>}
+ * @param {typeof fetch} [ask] @param {number[]} [waits] @returns {Promise<Files>}
  */
-export async function companyOnMain(ask = fetch) {
+export async function companyOnMain(ask = fetch, waits = WAITS) {
   /** @type {Files} */
   const files = {}
   await Promise.all(shared.map(async repository => {
-    const commit = await newest(repository, ask), found = commit && await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/${commit}`, ask, unpack)
+    const commit = await newest(repository, ask, waits), found = commit && await get(`https://codeload.github.com/${organisation}/${repository}/tar.gz/${commit}`, ask, unpack, waits)
     if (!found) throw unread(`${organisation}/${repository}`, 'GitHub says that it is not there')
     for (const [path, text] of Object.entries(found)) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
   }))
   const list = read(files['org/repositories.yaml'] ?? '').data
   if (!list) throw unread('org/repositories.yaml', 'it is not there, or nobody can read it')
   await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([app]) => {
-    const commit = await newest(app, ask), text = commit && await get(`https://raw.githubusercontent.com/${organisation}/${app}/${commit}/app.yaml`, ask, String)
+    const commit = await newest(app, ask, waits), text = commit && await get(`https://raw.githubusercontent.com/${organisation}/${app}/${commit}/app.yaml`, ask, String, waits)
     if (text !== undefined) files[`${app}/app.yaml`] = text
   }))
   return files

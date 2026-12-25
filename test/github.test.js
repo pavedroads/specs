@@ -59,6 +59,17 @@ test('a cell that stands there without its app holds up nobody else', async () =
   assert.deepEqual(linesOf(next.notes), ['line 3: This was wrong before, so it holds nothing up: There is no app fees.'])
 })
 
+test('GitHub is away for twenty seconds: the check waits for it, and nobody has to start it again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  const back = Date.now() + 20_000
+  /** @type {import('../index.js').Files | undefined} */
+  let files
+  const reading = companyOnMain(gitHub(company, at => (at.includes('/ledger/') && Date.now() < back ? new Response('busy', { status: 503 }) : undefined))).then(found => { files = found })
+  for (let second = 0; second < 40 && !files; second++) { t.mock.timers.tick(1000); await new Promise(done => setImmediate(done)); await new Promise(done => setImmediate(done)) }
+  await reading
+  assert.equal(files?.['ledger/app.yaml'], company['ledger/app.yaml'])
+})
+
 describe('unknown is never read as empty', { concurrency: true }, () => {
   const whole = gzipSync(Buffer.concat([packed('guardrails-main/partners/bank.yaml', company['guardrails/partners/bank.yaml']), Buffer.alloc(1024)]))
   /** @type {[string, () => Response, RegExp][]} */
@@ -70,7 +81,7 @@ describe('unknown is never read as empty', { concurrency: true }, () => {
     ['a page for people', () => new Response('<html>busy</html>'), /GitHub did not answer, or sent only a part/]
   ]
   for (const [what, answer, says] of answers) test(`GitHub says ${what} for guardrails`, async () => {
-    await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/guardrails/') ? answer() : undefined))), error => error instanceof Unreadable && says.test(error.message))
+    await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/guardrails/') ? answer() : undefined)), [0, 10, 20]), error => error instanceof Unreadable && says.test(error.message))
   })
   test('org has no list of repositories', async () => {
     const { 'org/repositories.yaml': _, ...rest } = company
