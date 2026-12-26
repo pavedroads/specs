@@ -387,7 +387,7 @@
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=merchants",
     "wiki": "https://github.com/pavedroads/team-merchants/wiki",
-    "runbook": "https://github.com/pavedroads/product-web-merchant-app/blob/main/docs/runbook.md",
+    "runbook": "https://github.com/pavedroads/product-web-merchant-app/blob/main/docs/when-it-fails.md",
     "code": "https://github.com/pavedroads/product-web-merchant-app"
   },
   "logs": {

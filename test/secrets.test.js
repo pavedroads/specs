@@ -9,7 +9,7 @@ import { company, today, withChange } from './company.js'
 
 const password = 'hunter2-Correct.Horse'
 const goals = 'objectives: {availability: 99.9%, within: 500 ms}'
-const R = 'product-api-refunds/app.yaml', A = 'platform-agents/upkeep/agent.yaml', T = 'org/teams/checkout.yaml'
+const R = 'product-api-refunds/app.yaml', A = 'platform-agents/upkeep/agent.yaml', T = 'company-org/teams/checkout.yaml'
 /** @type {[string, string, string, string][]} */
 const places = [
   ['among the settings', R, '{REFUND_WINDOW_DAYS: 120}', `{MAIL_PASSWORD: ${password}}`],
@@ -30,7 +30,7 @@ const places = [
   ['as the name of a component', R, '  sender:\n', `  ${password}:\n`],
   ['in place of a schedule', 'product-api-payouts/app.yaml', '    type: job\n    schedule: ', `    type: job\n    schedule: "${password} 1 * * *" #`],
   ['behind a ! that means something else', R, '{REFUND_WINDOW_DAYS: 120}', `{MAIL: !${password} x}`],
-  ['as a repository', 'org/repositories.yaml', 'specs: platform', `specs: platform\n${password}: platform`],
+  ['as a repository', 'company-org/repositories.yaml', 'security-scanning-results: security', `security-scanning-results: security\n${password}: platform`],
   ['as the name of a person', T, '  yuki-tanaka: approver', `  ${password}: approver`],
   ['as a role', T, '  yuki-tanaka: approver', `  yuki-tanaka: ${password}`],
   ['under a key of its own', R, 'tier: critical', `tier: critical\npassword: ${password}`],

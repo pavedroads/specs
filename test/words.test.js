@@ -58,10 +58,10 @@ test("a kind's page is the page of its contract", () => {
 })
 
 describe('repositories', () => {
-  test('each repository of ours stands in the list of org, and calls the shared file for its kind', () => {
-    const list = Object.fromEntries(company['org/repositories.yaml'].trim().split('\n').map(line => line.split(': ')))
+  test('each repository of ours stands in the list of company-org, and calls the shared file for its kind', () => {
+    const list = Object.fromEntries(company['company-org/repositories.yaml'].trim().split('\n').map(line => line.split(': ')))
     for (const name of [...words.tools, ...words.plain]) assert.ok(list[name], `${name} has a team`)
-    assert.deepEqual(['platform-cli', 'security-scanning', 'platform-images', 'org', 'team-checkout', 'refunds', 'product-api-refunds'].map(sharedFileOf), ['tool.yml', 'tool.yml', 'repository.yml', 'repository.yml', 'repository.yml', 'app.yml', 'app.yml'])
+    assert.deepEqual(['platform-cli', 'security-scanning', 'platform-images', 'company-org', 'team-checkout', 'refunds', 'product-api-refunds'].map(sharedFileOf), ['tool.yml', 'tool.yml', 'repository.yml', 'repository.yml', 'repository.yml', 'app.yml', 'app.yml'])
   })
   test('no app is called like a program of ours: in our store its image would lie in the place of that program', () => {
     for (const program of words.programs) {
@@ -73,8 +73,8 @@ describe('repositories', () => {
     for (const app of ['payments', 'refunds', 'payouts', 'ledger', 'merchant-app', 'practice-letters', 'practice-app', 'practice-caller']) assert.equal(isTakenForApps(app), false, app)
   })
   test('no app is called like something of ours, with or without the team in front: pave and clusters are images in our store too', () => {
-    assert.deepEqual(words.ourThings.filter(name => /^(platform|security)-/.test(name)), [])
-    for (const name of ['pave', 'golden-paths', 'cli', 'archetypes', 'platform-cli', 'platform-old-word', 'security-old-word', 'clusters', 'porthos', 'scanning', 'security-scanning-results', 'images', 'org']) assert.equal(isTakenForApps(name), true, name)
+    assert.deepEqual(words.ourThings.filter(name => /^(company|platform|security)-/.test(name)), [])
+    for (const name of ['pave', 'golden-paths', 'cli', 'archetypes', 'platform-cli', 'platform-old-word', 'security-old-word', 'company-old-word', 'clusters', 'porthos', 'scanning', 'security-scanning-results', 'images', 'org', 'specs', 'handbook', 'company-org']) assert.equal(isTakenForApps(name), true, name)
   })
   test('who signed: the shared build, under the name that its repository had when that version came out', () => {
     assert.deepEqual(['v1.0.0', 'v1.0.1', 'v1.1.0', 'v1.1.12', 'v1.2.0', 'v1.10.0', 'v2.0.0'].map(buildHome), ['workflows', 'workflows', 'workflows', 'workflows', 'platform-workflows', 'platform-workflows', 'platform-workflows'])
@@ -90,7 +90,7 @@ describe('repositories', () => {
     const told = (/** @type {string} */ name) => checkFile(`${appRepository('api', name)}/app.yaml`, company['product-api-ledger/app.yaml'].replace('name: ledger', `name: ${name}`)).problems.map(problem => problem.message)
     assert.deepEqual(told('team-letters'), ['team-letters is taken: every team has a repository with such a name.'])
     for (const name of ['app-letters', 'product-letters']) assert.deepEqual(told(name), [`${name} is taken: the name of an app never begins with product- or app-.`])
-    for (const name of ['platform-letters', 'security-letters']) assert.deepEqual(told(name), [`${name} is taken: only what Platform and Security build has such a name.`])
+    for (const name of ['company-letters', 'platform-letters', 'security-letters']) assert.deepEqual(told(name), [`${name} is taken: only what is ours has such a name.`])
     assert.deepEqual(told('teams-letters'), [])
   })
   test('An image from before', () => {
@@ -107,7 +107,7 @@ describe('repositories', () => {
 })
 describe('places and addresses', () => {
   test('the place of a file says its kind', () => {
-    assert.deepEqual(['product-api-refunds/app.yaml', 'org/teams/checkout.yaml', 'platform-agents/upkeep/agent.yaml', 'platform-deployments/apps/refunds/production.yaml', 'security-guardrails/rules/sec-04.yaml', 'org/README.md'].map(file => kindOfPlace(file)?.kind),
+    assert.deepEqual(['product-api-refunds/app.yaml', 'company-org/teams/checkout.yaml', 'platform-agents/upkeep/agent.yaml', 'platform-deployments/apps/refunds/production.yaml', 'security-guardrails/rules/sec-04.yaml', 'company-org/README.md'].map(file => kindOfPlace(file)?.kind),
       ['App', 'Team', 'Agent', 'Cell', 'Rule', undefined])
   })
   test('every address is made from one', () => {

@@ -31,7 +31,7 @@ const practice = `apiVersion: pavedroads.dev/v1\nkind: App\nname: practice-app\n
 const cellOf = (/** @type {string} */ app) => company['platform-deployments/apps/refunds/staging.yaml'].replaceAll('refunds', app)
 
 test('everything on main is read, and nothing else', async () => {
-  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'platform-archetypes/start/node/app.yaml': practice })), company)
+  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'company-org/README.md': '# company-org', 'platform-archetypes/start/node/app.yaml': practice })), company)
 })
 test('ledger opened its door a second ago: the check never reads the copy of five minutes ago', async () => {
   /** @type {string[]} */
@@ -40,7 +40,7 @@ test('ledger opened its door a second ago: the check never reads the copy of fiv
   assert.deepEqual(asked.filter(at => /\/(refs\/heads\/)?main(\/|$)/.test(at)), [], 'no address says main: a copy lies behind each of them')
 })
 describe('The minute before GitHub knows the new name', () => {
-  const list = 'org/repositories.yaml', { 'product-api-payments/app.yaml': text, ...rest } = withChange(company, 'org/repositories.yaml', 'product-api-payments: checkout', 'product-api-payments: {team: checkout, was: app-api-payments}')
+  const list = 'company-org/repositories.yaml', { 'product-api-payments/app.yaml': text, ...rest } = withChange(company, 'company-org/repositories.yaml', 'product-api-payments: checkout', 'product-api-payments: {team: checkout, was: app-api-payments}')
   /** Which repositories somebody asked for, each once. @param {string[]} asked */
   const repositories = asked => new Set(asked.map(at => /pavedroads\/([^/]+)\//.exec(at)?.[1]))
   test('the app lies where it lay, and is found there', async () => {
@@ -54,7 +54,7 @@ describe('The minute before GitHub knows the new name', () => {
     assert.deepEqual(await companyOnMain(gitHub(company, at => void asked.push(at))), company)
     assert.deepEqual([...repositories(asked)].filter(name => /^app-/.test(name ?? '')), [])
   })
-  test('GitHub is ahead of org: it leads the old name on', async () => {
+  test('GitHub is ahead of company-org: it leads the old name on', async () => {
     const before = withChange(company, list, 'product-api-payments: checkout', 'app-api-payments: checkout')
     /** @type {typeof fetch} */
     const leadsOn = (address, how) => gitHub(before)(String(address).replace('/pavedroads/app-api-payments/', '/pavedroads/product-api-payments/'), how)
@@ -71,7 +71,7 @@ describe('The minute before GitHub knows the new name', () => {
     await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/product-api-payments/') ? new Response('busy', { status: 503 }) : undefined)), [0, 10]), error => error instanceof Unreadable && /pavedroads\/product-api-payments: GitHub answered 503/.test(error.message))
   })
 })
-test('org names an app whose repository is not there yet', async () => {
+test('company-org names an app whose repository is not there yet', async () => {
   const { 'product-api-ledger/app.yaml': _, ...rest } = company
   assert.deepEqual(await companyOnMain(gitHub(rest)), rest)
 })
@@ -80,7 +80,7 @@ test('the first real app comes, and the cells of our practice apps stand in nobo
   const platform = Object.fromEntries(Object.entries(company).filter(([file]) => !/^[^/]+\/app\.yaml$|^platform-deployments\//.test(file)))
   const main = await companyOnMain(gitHub({ ...platform, 'platform-archetypes/practice/practice-app/app.yaml': practice, [cell]: cellOf('practice-app').replace('environment: staging', 'environment: production') }))
   const first = checkChange(main, { ...main, 'product-api-ledger/app.yaml': company['product-api-ledger/app.yaml'] }, { today })
-  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^platform-(archetypes|deployments)\//.test(file)), [], 'and the practice app needs no line in org')
+  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^platform-(archetypes|deployments)\//.test(file)), [], 'and the practice app needs no line in company-org')
   const stranger = checkChange(main, { ...main, 'platform-deployments/apps/fees/staging.yaml': cellOf('fees') }, { today })
   assert.deepEqual(linesOf(stranger.problems), ['line 3: There is no app fees.'], 'a cell without an app is refused as before')
 })
@@ -115,9 +115,9 @@ describe('unknown is never read as empty', { concurrency: true }, () => {
   for (const [what, answer, says] of answers) test(`GitHub says ${what} for security-guardrails`, async () => {
     await assert.rejects(companyOnMain(gitHub(company, at => (at.includes('/security-guardrails/') ? answer() : undefined)), [0, 10, 20]), error => error instanceof Unreadable && says.test(error.message))
   })
-  test('org has no list of repositories', async () => {
-    const { 'org/repositories.yaml': _, ...rest } = company
-    await assert.rejects(companyOnMain(gitHub(rest)), error => error instanceof Unreadable && /We could not read org\/repositories\.yaml/.test(error.message))
+  test('company-org has no list of repositories', async () => {
+    const { 'company-org/repositories.yaml': _, ...rest } = company
+    await assert.rejects(companyOnMain(gitHub(rest)), error => error instanceof Unreadable && /We could not read company-org\/repositories\.yaml/.test(error.message))
   })
   test('a second try is enough', async () => {
     let asked = 0

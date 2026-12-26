@@ -40,7 +40,7 @@ export function taken(name) {
   if (name.startsWith('team-')) return tell`${name} is taken: every team has a repository with such a name.`
   if (/^(product|app)-/.test(name)) return tell`${name} is taken: the name of an app never begins with product- or app-.`
   if (/** @type {readonly string[]} */ (programs).includes(name)) return tell`${name} is taken: a program of ours is called so.`
-  if (/^(platform|security)-/.test(name)) return tell`${name} is taken: only what Platform and Security build has such a name.`
+  if (/^(company|platform|security)-/.test(name)) return tell`${name} is taken: only what is ours has such a name.`
   return isTakenForApps(name) ? tell`${name} is taken: it is a word or a repository of ours.` : undefined
 }
 
@@ -70,19 +70,19 @@ function checkOwner(doc, company) {
   const { owner } = doc.data, name = nameOf(doc), first = company.one('App', name)
   if (doc.home && first && first !== doc) return doc.say([], tell`${name} has a file in ${folderOf(first)} already. An app lives in one repository.`)
   if (typeof owner !== 'string' || !company.knows('Team')) return
-  const line = company.apps.get(name), follows = 'org/repositories.yaml'
+  const line = company.apps.get(name), follows = 'company-org/repositories.yaml'
   if (!hasTeam(company, owner)) doc.say(['owner'], tell`There is no team ${owner}.`)
   else if (!company.list('repositories') || doc.file.startsWith('platform-archetypes/')) return // a practice app has no line there
-  else if (!line) doc.say(['owner'], tell`org does not know ${name}. Use pave app create.`, { follows })
+  else if (!line) doc.say(['owner'], tell`company-org does not know ${name}. Use pave app create.`, { follows })
   else if (line.retired) doc.say(['name'], tell`${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
-  else if (doc.home && !livesIn(line, folderOf(doc))) doc.say(['name'], tell`org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })
-  else if (line.team && !sameTeam(company, line.team, owner)) doc.say(['owner'], tell`org says ${name} belongs to ${line.team}. Use pave app move.`, { follows })
+  else if (doc.home && !livesIn(line, folderOf(doc))) doc.say(['name'], tell`company-org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })
+  else if (line.team && !sameTeam(company, line.team, owner)) doc.say(['owner'], tell`company-org says ${name} belongs to ${line.team}. Use pave app move.`, { follows })
 }
 
 /** The repository in which a file lies. @param {Known} doc */
 const folderOf = doc => doc.file.split('/')[0]
 /**
- * May the file of an app lie here? In the repository that org names, and where it lay before: org writes the new name first, and the repository gets it a minute later.
+ * May the file of an app lie here? In the repository that company-org names, and where it lay before: company-org writes the new name first, and the repository gets it a minute later.
  * @param {import('./company.js').Line} line @param {string} folder
  */
 const livesIn = (line, folder) => folder === line.repository || folder === line.was

@@ -154,7 +154,7 @@ describe('Asking twice does it once', () => {
 describe('A new app gets a repository with its type in front', () => {
   const linksOf = (/** @type {string} */ team, /** @type {string} */ home) => ({
     board: `https://github.com/orgs/pavedroads/projects?query=${team}`, wiki: `https://github.com/pavedroads/team-${team}/wiki`,
-    runbook: `https://github.com/pavedroads/${home}/blob/main/docs/runbook.md`, code: `https://github.com/pavedroads/${home}`
+    runbook: `https://github.com/pavedroads/${home}/blob/main/docs/when-it-fails.md`, code: `https://github.com/pavedroads/${home}`
   })
   test('in the plan, and in its links afterwards', () => {
     const pave = new StandIn(), web = { ...hello, type: 'web' }

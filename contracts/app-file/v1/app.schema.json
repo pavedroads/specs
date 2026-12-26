@@ -45,7 +45,7 @@
     },
     "owner": {
       "$ref": "../../common/v1/common.schema.json#/$defs/team",
-      "description": "The team that answers for the app. org says the same, and Pave compares the two.",
+      "description": "The team that answers for the app. company-org says the same, and Pave compares the two.",
       "otherWords": [
         "team",
         "group",

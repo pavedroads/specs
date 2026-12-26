@@ -413,7 +413,7 @@
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=settlement",
     "wiki": "https://github.com/pavedroads/team-settlement/wiki",
-    "runbook": "https://github.com/pavedroads/product-api-payouts/blob/main/docs/runbook.md",
+    "runbook": "https://github.com/pavedroads/product-api-payouts/blob/main/docs/when-it-fails.md",
     "code": "https://github.com/pavedroads/product-api-payouts"
   },
   "logs": {

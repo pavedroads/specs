@@ -57,7 +57,7 @@ export declare const noSecondPerson = "no second person";
 /** Others install what these seven make, so they have versions. Shared file: tool.yml. */
 export declare const tools: readonly ['platform-agents', 'platform-archetypes', 'platform-cli', 'platform-clusters', 'platform-workflows', 'security-guardrails', 'security-scanning'];
 /** No versions here, main is the truth. Shared file: repository.yml. Every repository team-NAME belongs to them too. */
-export declare const plain: readonly ['.github', 'handbook', 'org', 'platform-deployments', 'platform-images', 'security-scanning-results', 'specs'];
+export declare const plain: readonly ['.github', 'company-handbook', 'company-org', 'company-specs', 'platform-deployments', 'platform-images', 'security-scanning-results'];
 /** What our repositories hold, in one word, and three things of ours with a name of their own: `pave` lives in platform-cli, `golden-paths` in platform-archetypes, and `porthos`, our scanner, in security-scanning. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
 export declare const ourThings: readonly string[];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
@@ -116,7 +116,7 @@ export declare const requestPage: (recordOrRepository: string, number?: number, 
 /** Our name on the internet. The types of signed statements and the `$id` of each schema begin with it, for good: nobody has to open them. */
 export declare const site = "https://pavedroads.dev";
 /** Where people open the handbook. Every no, every alarm and every signed statement names a page there. Write `site` here on the day the owner has set the name records of pavedroads.dev. */
-export declare const handbook = "https://pavedroads.github.io/handbook";
+export declare const handbook = "https://pavedroads.github.io/company-handbook";
 /** Words for a no that is no rule: /no/<word>/. */
 export declare const noWords: readonly ['not-a-word', 'name-is-taken', 'name-does-not-fit', 'not-found', 'already-under-way', 'door-is-closed', 'still-called', 'type-is-for-good', 'looks-like-a-secret', 'sign-in-again', 'not-your-role', 'nobody-else-read-it', 'an-agent-never-says-yes', 'over-the-budget', 'not-healthy-yet', 'nobody-looked-at-it', 'calls-an-app-that-is-not-there', 'too-old-to-go-back-to', 'would-be-lost', 'something-private', 'base-not-ours', 'action-without-commit', 'a-key-got-out', 'our-turn', 'not-ready-yet', 'too-many-calls', 'not-looked'];
 /** Words for an alarm: /alarms/<word>/. */
@@ -171,7 +171,7 @@ export declare const signIn: {
         };
     };
 };
-/** Groups that the sign-in makes from org, besides one for each team. A person gets `me-` and their name, and one for each team and role, such as checkout-approver. */
+/** Groups that the sign-in makes from company-org, besides one for each team. A person gets `me-` and their name, and one for each team and role, such as checkout-approver. */
 export declare const groups: {
     readonly everybody: 'everyone';
     readonly onCall: 'on-call';
@@ -213,11 +213,11 @@ export declare const labels: {
 export declare const releaseWords: readonly ['Draft', 'Pre-release', 'Latest'];
 /** Pave starts a workflow of ours with one of these events, and nothing else does. */
 export declare const events: {
-    readonly people: 'org';
-    readonly settings: 'org';
+    readonly people: 'company-org';
+    readonly settings: 'company-org';
     readonly look: 'security-scanning';
     readonly release: 'a tool';
-    readonly site: 'handbook';
+    readonly site: 'company-handbook';
     readonly tests: 'platform-agents';
 };
 /** The branch of a pull request that Pave opened. @param {string} record */
@@ -355,7 +355,7 @@ export declare const words: {
     agentMay: readonly ["read-code", "read-records", "read-logs", "answer", "comment", "open-issue", "open-pull-request", "run-checks", "merge", "ask-for-release"];
     noSecondPerson: string;
     tools: readonly ["platform-agents", "platform-archetypes", "platform-cli", "platform-clusters", "platform-workflows", "security-guardrails", "security-scanning"];
-    plain: readonly [".github", "handbook", "org", "platform-deployments", "platform-images", "security-scanning-results", "specs"];
+    plain: readonly [".github", "company-handbook", "company-org", "company-specs", "platform-deployments", "platform-images", "security-scanning-results"];
     ourThings: readonly string[];
     programs: readonly ["agents-place", "blocked", "by-hand", "last-check-test", "letterbox", "look", "look-door", "outward", "pave-approval", "people", "portal", "porthos-test", "staff-door"];
     takenWords: readonly string[];
@@ -451,11 +451,11 @@ export declare const words: {
     };
     releaseWords: readonly ["Draft", "Pre-release", "Latest"];
     events: {
-        readonly people: 'org';
-        readonly settings: 'org';
+        readonly people: 'company-org';
+        readonly settings: 'company-org';
         readonly look: 'security-scanning';
         readonly release: 'a tool';
-        readonly site: 'handbook';
+        readonly site: 'company-handbook';
         readonly tests: 'platform-agents';
     };
     lines: {

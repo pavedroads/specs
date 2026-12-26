@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/org-lists/v1/guests.schema.json",
   "title": "Guests",
-  "description": "People from outside who may read for a while, such as an auditor: org/guests.yaml. 30 days at most.",
+  "description": "People from outside who may read for a while, such as an auditor: company-org/guests.yaml. 30 days at most.",
   "type": "object",
   "say": "guests takes a name, a reason and a last day: an-auditor: {reason: yearly audit, until: 2027-01-20}.",
   "propertyNames": {

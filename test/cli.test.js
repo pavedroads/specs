@@ -26,7 +26,7 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   const { status, stdout } = run(args)
   assert.equal(stdout, `app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
-  More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
+  More: https://pavedroads.github.io/company-handbook/schemas/app-file/v1/
 1 file, 1 problem, 0 notes
 `)
   assert.equal(status, 3)
@@ -34,7 +34,7 @@ test('one repository, compared with main, gets its line, the sentence and the pa
   assert.equal(JSON.parse(run([...args, '--json']).stdout).problems[0].line, 11)
 })
 test('one repository under either of its two names: main has the other one, and nothing lies there twice', () => {
-  const main = join(work, 'main'), list = join(main, 'org/repositories.yaml'), old = 'app-api-payments'
+  const main = join(work, 'main'), list = join(main, 'company-org/repositories.yaml'), old = 'app-api-payments'
   cpSync(join(work, 'company'), main, { recursive: true })
   writeFileSync(list, readFileSync(list, 'utf8').replace('product-api-payments: checkout', `product-api-payments: {team: checkout, was: ${old}}`))
   const check = (/** @type {string} */ name) => run([join(work, 'company/product-api-payments'), '--repository', name, '--main', main, ...story]).stdout

@@ -22,9 +22,9 @@ export declare function kindOfPlace(file: string): {
 } | undefined;
 /** Are these two one file? The one of an app stays the same when its repository gets another name. @param {string} a @param {string} b */
 export declare function isSameFile(a: string, b: string): boolean;
-/** The line of each app in org/repositories.yaml, by the name of the app. This is the only list that ties an app to its repository. A second line for one app is refused, so the first one counts. @param {any} list @returns {Map<string, Line>} */
+/** The line of each app in company-org/repositories.yaml, by the name of the app. This is the only list that ties an app to its repository. A second line for one app is refused, so the first one counts. @param {any} list @returns {Map<string, Line>} */
 export declare function appsOf(list: any): Map<string, Line>;
-/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
+/** The team in a line of company-org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
 export declare const teamOfLine: (line: any) => string | undefined;
 /** Every kind of file that stands in here, by its place. @param {Files} files @returns {Set<Kind | List>} */
 export declare const kindsIn: (files: Files) => Set<Kind | List>;
@@ -43,9 +43,9 @@ export declare class Company {
     all(kind: Kind | List): Map<string, Known>;
     /** @param {Kind | List} kind @param {string} name */
     one(kind: Kind | List, name: string): Known | undefined;
-    /** A plain list of org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
+    /** A plain list of company-org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
     list(kind: List): Record<string, any> | undefined;
-    /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
+    /** The day on which an app ended, if company-org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
     ended(app: string): string | undefined;
     /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
     knows(kind: Kind | List): boolean;

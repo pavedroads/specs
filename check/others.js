@@ -37,7 +37,7 @@ export function checkTeam(doc, company) {
     if (plays.has(playedBy)) doc.say(at, tell`${playedBy} plays ${plays.get(playedBy)} in this team already.`)
     else plays.set(playedBy, person)
     const accounts = company?.list('accounts')
-    if (accounts && !has(accounts, playedBy)) doc.say(at, tell`${playedBy} has no number in org/accounts.yaml, so they can't sign in.`)
+    if (accounts && !has(accounts, playedBy)) doc.say(at, tell`${playedBy} has no number in company-org/accounts.yaml, so they can't sign in.`)
   }
   if (typeof team.lead === 'string' && Object.keys(members).length && !has(members, team.lead)) doc.note(['lead'], tell`${team.lead} is not in this team any more. Who leads it now?`)
   if (team.buddy !== undefined && team.buddy === team.name) doc.say(['buddy'], "A team can't be its own buddy.")
@@ -156,7 +156,7 @@ function checkOwner(doc, company) {
   if (typeof owner === 'string' && company?.knows('Team') && !hasTeam(company, owner)) doc.say(['owner'], tell`There is no team ${owner}.`)
 }
 
-/** Two accounts of one person count as one: org/accounts.yaml says whose they are. @param {Company | undefined} company @param {string} account @returns {string} */
+/** Two accounts of one person count as one: company-org/accounts.yaml says whose they are. @param {Company | undefined} company @param {string} account @returns {string} */
 const personBehind = (company, account) => mapOf(under(company?.list('accounts'), account)).person ?? account
 
 /** @param {Known} doc @param {Company | undefined} company @param {string} today */
@@ -178,7 +178,7 @@ export function checkList(doc, company, today) {
     const accounts = company?.list('accounts')
     for (const [door, sides] of Object.entries(list)) {
       const { platform, security } = mapOf(sides)
-      for (const [side, name] of Object.entries(mapOf(sides))) if (accounts && name !== 'no second person' && !has(accounts, name)) doc.say([door, side], tell`${name} has no number in org/accounts.yaml.`)
+      for (const [side, name] of Object.entries(mapOf(sides))) if (accounts && name !== 'no second person' && !has(accounts, name)) doc.say([door, side], tell`${name} has no number in company-org/accounts.yaml.`)
       if (platform === 'no second person' && security === 'no second person') doc.say([door], tell`${door}: somebody has to hold it.`)
       if (platform !== 'no second person' && personBehind(company, platform) === personBehind(company, security)) doc.say([door], tell`${door}: one person can't stand on both sides. Write: no second person.`)
     }
@@ -211,12 +211,12 @@ export function checkList(doc, company, today) {
 }
 
 /**
- * The two names in a line of org/repositories.yaml: that of the repository, and `was`, the one that GitHub still has. Both have to lead to the same app, or somebody
+ * The two names in a line of company-org/repositories.yaml: that of the repository, and `was`, the one that GitHub still has. Both have to lead to the same app, or somebody
  * could take the images and the history of another one. @param {Known} doc @param {string} repository @param {any} was @param {Map<string, string>} apps  the apps above, each with its repository
  */
 function checkHome(doc, repository, was, apps) {
   if (sharedFileOf(repository) !== 'app.yml') {
-    const front = /^(platform|security)-/.exec(repository)?.[0]
+    const front = /^(company|platform|security)-/.exec(repository)?.[0]
     // Its own word without the team in front, or another word behind the same front that nothing of ours has now.
     const isOlder = front && typeof was === 'string' && (front + was === repository || (was.startsWith(front) && was !== repository && sharedFileOf(was) === 'app.yml'))
     if (was !== undefined && !isOlder) doc.say([repository, 'was'], tell`${repository}: was says how this very repository was called before, and nothing else. No other one of ours can have that name now. Leave was out.`)

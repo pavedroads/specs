@@ -56,7 +56,7 @@ The notes SHALL list every change since the version that is Latest, or on its wa
 
 ### Requirement: It comes with its proofs
 
-A version of an app SHALL name its image by digest, with build record and parts list (`specs/evidence`). A version of a tool SHALL have every file attached and signed before it is published. Whoever installs it SHALL be able to see with one command that `platform-workflows` signed each file.
+A version of an app SHALL name its image by digest, with build record and parts list (`company-specs/evidence`). A version of a tool SHALL have every file attached and signed before it is published. Whoever installs it SHALL be able to see with one command that `platform-workflows` signed each file.
 
 #### Scenario: A changed file
 
@@ -74,7 +74,7 @@ The tag, the proofs and the run record SHALL count, not the page on GitHub: anyb
 
 ### Requirement: Nobody is broken without 90 days
 
-Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `org`, `.github`, `platform-images`, `platform-deployments`, `specs`, `handbook`, `security-scanning-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
+Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `company-org`, `.github`, `platform-images`, `platform-deployments`, `company-specs`, `company-handbook`, `security-scanning-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
 
 #### Scenario: Who still uses v1?
 

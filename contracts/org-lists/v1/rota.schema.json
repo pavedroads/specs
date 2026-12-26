@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/org-lists/v1/rota.schema.json",
   "title": "Rota",
-  "description": "Who is on call for the whole company, from that Monday on: org/rota.yaml.",
+  "description": "Who is on call for the whole company, from that Monday on: company-org/rota.yaml.",
   "type": "object",
   "minProperties": 1,
   "say": "rota takes a Monday and two names: 2026-12-28: {first: yuki-tanaka, second: mateo-ruiz}.",

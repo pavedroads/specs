@@ -246,7 +246,7 @@
   from: "owner: checkout"
   to: "owner: settlement"
   says:
-    - "line 4: org says refunds belongs to checkout. Use pave app move."
+    - "line 4: company-org says refunds belongs to checkout. Use pave app move."
 - what: a tier that does not exist
   file: product-api-refunds/app.yaml
   from: "tier: critical"

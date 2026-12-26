@@ -55,7 +55,7 @@ Every agent SHALL have the file `platform-agents/<name>/agent.yaml` with `apiVer
 
 ### Requirement: The model and its instructions are named
 
-`model` SHALL hold `name` (one exact model), `partner` (the company it comes from, `specs/partner-and-exception`) and `instructions` (their version). Another model, or other instructions, counts as another agent: every level SHALL be read as 0 until the tests have passed with exactly these two (`platform-agents/skills-and-tests`).
+`model` SHALL hold `name` (one exact model), `partner` (the company it comes from, `company-specs/partner-and-exception`) and `instructions` (their version). Another model, or other instructions, counts as another agent: every level SHALL be read as 0 until the tests have passed with exactly these two (`platform-agents/skills-and-tests`).
 
 #### Scenario: A newer model
 

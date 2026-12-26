@@ -8,7 +8,7 @@ What one app runs with in one place, every value filled in: `platform-deployment
 
 ### Requirement: One file holds all that runs in one place
 
-A cell file SHALL hold `apiVersion`, `kind`, `app`, `environment`, `version`, `image`, `record`, `owner`, `tier`, `data` and `components`, and maybe `resources` and `paused`. `environment` is development, staging, production or preview, and a preview never stands in Git. `image` is one for all components. `record` is the run record that brought it (`specs/run-record`), or `none` if it came while Pave was down. A secret stands there by its name only. Any other key SHALL be refused.
+A cell file SHALL hold `apiVersion`, `kind`, `app`, `environment`, `version`, `image`, `record`, `owner`, `tier`, `data` and `components`, and maybe `resources` and `paused`. `environment` is development, staging, production or preview, and a preview never stands in Git. `image` is one for all components. `record` is the run record that brought it (`company-specs/run-record`), or `none` if it came while Pave was down. A secret stands there by its name only. Any other key SHALL be refused.
 
 #### Scenario: Chloe looks at night
 
