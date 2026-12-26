@@ -60,7 +60,7 @@
           }
         ],
         "pull-requests": [
-          "refunds 57"
+          "product-api-refunds 57"
         ],
         "with": "pave",
         "reason": "Customers can ask for a refund for 120 days instead of 90",
@@ -72,7 +72,7 @@
         ]
       },
       "before": null,
-      "digest": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0"
+      "digest": "sha256:4ebe74297acd46d59cc0ded796ca9820a885c24ef4e6eafd77eb6e6c634f5956"
     },
     {
       "n": 2,
@@ -143,8 +143,8 @@
           "ready": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
         }
       },
-      "before": "sha256:96ceaf832b8e688bd69b59d1beff164393f1364185ed266d6831498c1b037bd0",
-      "digest": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f"
+      "before": "sha256:4ebe74297acd46d59cc0ded796ca9820a885c24ef4e6eafd77eb6e6c634f5956",
+      "digest": "sha256:cff18479e58a1af844dc294dbf0a7f2742ca2a086b4642c40f58e366c36d9dfe"
     },
     {
       "n": 3,
@@ -158,8 +158,8 @@
           "permit": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
         }
       },
-      "before": "sha256:d99429de98e79bc0f438736d9bcda21903bc4749381b26afed432da71553cf3f",
-      "digest": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b"
+      "before": "sha256:cff18479e58a1af844dc294dbf0a7f2742ca2a086b4642c40f58e366c36d9dfe",
+      "digest": "sha256:a4eeaa4d9381a1bb9ed74f23916c81cadc8b3c5bc168eeba08d0324553c78fc5"
     },
     {
       "n": 4,
@@ -170,8 +170,8 @@
         "says": "10 of 100 calls",
         "share": 10
       },
-      "before": "sha256:db5e8150086fda15bb9c3d2a1d575b750dd02940d817d54905fd9a118ca5992b",
-      "digest": "sha256:8c3fbfb20b301be0ab6cc1cb8be2b8dbd71b51d09341c32016ba88f23f6f7a32"
+      "before": "sha256:a4eeaa4d9381a1bb9ed74f23916c81cadc8b3c5bc168eeba08d0324553c78fc5",
+      "digest": "sha256:4859f4c15f10a6ea8a0ad86296546092b4bf392e37d787d6a8ce3ee3abe2fad1"
     }
   ]
 }

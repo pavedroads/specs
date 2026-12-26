@@ -36,7 +36,7 @@
         "says": "a database db",
         "environment": "development",
         "pull-requests": [
-          "refunds 3"
+          "product-api-refunds 3"
         ],
         "reason": "Remembers every refund",
         "wrote": [
@@ -47,7 +47,7 @@
         ]
       },
       "before": null,
-      "digest": "sha256:1475916ac91fbc0725d5c8f4b981e8ebf61eb5979bfce74561ff44ac62d659dc"
+      "digest": "sha256:08f3198b26f9be66451a23d62932d5edce93bbecf0182af8924bacb7a38ffb48"
     },
     {
       "n": 2,
@@ -58,8 +58,8 @@
         "says": "written down for development",
         "commit": "a3f1c09e7d52b8460c1e9f7a3b5d2c8e60f41d7b"
       },
-      "before": "sha256:1475916ac91fbc0725d5c8f4b981e8ebf61eb5979bfce74561ff44ac62d659dc",
-      "digest": "sha256:9dd41afc19a3b6853f51347bf409aecaa26907d16fe0f67695ec1602f9aef64c"
+      "before": "sha256:08f3198b26f9be66451a23d62932d5edce93bbecf0182af8924bacb7a38ffb48",
+      "digest": "sha256:6822b9d2f268640ae9dc9acadba5483e246fae0422c3d65156d0060a026985cb"
     }
   ]
 }
