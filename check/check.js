@@ -7,7 +7,7 @@ import { has, mapOf, under } from './maps.js'
 import { checkAgent, checkCell, checkException, checkImage, checkList, checkPartner, checkPath, checkRule, checkTeam } from './others.js'
 import { checkRecord } from './record.js'
 import { checkSchema } from './schema.js'
-import { appOf, kinds, namesOf } from '../words.js'
+import { appOf, kinds, namesOf, sharedFileOf } from '../words.js'
 
 /** @typedef {import('./company.js').Files} Files */
 /** @typedef {import('./company.js').Known} Known */
@@ -162,6 +162,7 @@ function linesOfApps(old, fresh) {
   const say = (/** @type {string[]} */ at, /** @type {string} */ message) => problems.push({ file: list.file, line: list.line(at), message, page: contractOf('repositories') })
   for (const [app, { repository, team, was }] of old.apps) {
     const now = fresh.apps.get(app), [name, ...older] = namesOf(now?.repository ?? '')
+    if (!now && Object.entries(list.data).some(([ours, line]) => sharedFileOf(ours) !== 'app.yml' && mapOf(line).was === repository)) continue      // one of our own, and its line goes on under another word
     if (!now) say([], tell`The line of ${repository} is gone. A repository is retired, never forgotten: ${repository}: {team: ${team}, retired: the day}.`)
     else if (now.repository !== repository && (now.repository !== name || !older.includes(repository))) say([now.repository], tell`${repository} keeps its name for good. Bring its line back.`)
     else if (now.repository !== repository && now.was !== repository) say([now.repository], tell`${now.repository}: say what it was called before. Write {team: ${now.team}, was: ${repository}}.`)
