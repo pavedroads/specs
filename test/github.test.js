@@ -31,7 +31,7 @@ const practice = `apiVersion: pavedroads.dev/v1\nkind: App\nname: practice-app\n
 const cellOf = (/** @type {string} */ app) => company['platform-deployments/apps/refunds/staging.yaml'].replaceAll('refunds', app)
 
 test('everything on main is read, and nothing else', async () => {
-  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'platform-golden-paths/start/node/app.yaml': practice })), company)
+  assert.deepEqual(await companyOnMain(gitHub({ ...company, 'org/README.md': '# org', 'platform-archetypes/start/node/app.yaml': practice })), company)
 })
 test('ledger opened its door a second ago: the check never reads the copy of five minutes ago', async () => {
   /** @type {string[]} */
@@ -78,9 +78,9 @@ test('org names an app whose repository is not there yet', async () => {
 test('the first real app comes, and the cells of our practice apps stand in nobody\'s way', async () => {
   const cell = 'platform-deployments/apps/practice-app/production.yaml'
   const platform = Object.fromEntries(Object.entries(company).filter(([file]) => !/^[^/]+\/app\.yaml$|^platform-deployments\//.test(file)))
-  const main = await companyOnMain(gitHub({ ...platform, 'platform-golden-paths/practice/practice-app/app.yaml': practice, [cell]: cellOf('practice-app').replace('environment: staging', 'environment: production') }))
+  const main = await companyOnMain(gitHub({ ...platform, 'platform-archetypes/practice/practice-app/app.yaml': practice, [cell]: cellOf('practice-app').replace('environment: staging', 'environment: production') }))
   const first = checkChange(main, { ...main, 'product-api-ledger/app.yaml': company['product-api-ledger/app.yaml'] }, { today })
-  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^platform-(deployments|golden-paths)\//.test(file)), [], 'and the practice app needs no line in org')
+  assert.deepEqual([...first.problems, ...first.notes].filter(({ file }) => /^platform-(archetypes|deployments)\//.test(file)), [], 'and the practice app needs no line in org')
   const stranger = checkChange(main, { ...main, 'platform-deployments/apps/fees/staging.yaml': cellOf('fees') }, { today })
   assert.deepEqual(linesOf(stranger.problems), ['line 3: There is no app fees.'], 'a cell without an app is refused as before')
 })

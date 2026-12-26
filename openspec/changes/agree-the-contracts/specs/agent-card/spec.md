@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What one agent may do, how far, for whom and until when, and which person answers for it. Platform writes it in `platform-agents`. `platform-pave`, `security-guardrails` and `platform-clusters` read it and hold the agent to it.
+What one agent may do, how far, for whom and until when, and which person answers for it. Platform writes it in `platform-agents`. `platform-cli`, `security-guardrails` and `platform-clusters` read it and hold the agent to it.
 
 ## ADDED Requirements
 
@@ -64,7 +64,7 @@ Every agent SHALL have the file `platform-agents/<name>/agent.yaml` with `apiVer
 
 ### Requirement: A new word gives nothing by itself
 
-A new word in the list for `may`, or a new optional key, SHALL reach `platform-pave`, `security-guardrails` and `platform-clusters` before a card may hold it. Removing, renaming or requiring one SHALL be a new version, and both work until no card uses the old one, for 90 days at least. A card that can't be read SHALL allow nothing.
+A new word in the list for `may`, or a new optional key, SHALL reach `platform-cli`, `security-guardrails` and `platform-clusters` before a card may hold it. Removing, renaming or requiring one SHALL be a new version, and both work until no card uses the old one, for 90 days at least. A card that can't be read SHALL allow nothing.
 
 #### Scenario: A card with a tab in it
 

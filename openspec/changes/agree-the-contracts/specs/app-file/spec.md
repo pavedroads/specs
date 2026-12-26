@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What a team writes about its app: who may call it, what it calls, what it keeps. Pave, `platform-golden-paths` and `security-guardrails` read it.
+What a team writes about its app: who may call it, what it calls, what it keeps. Pave, `platform-archetypes` and `security-guardrails` read it.
 
 ## ADDED Requirements
 
@@ -17,7 +17,7 @@ An app SHALL have one `app.yaml` with `apiVersion`, `kind`, `name`, `owner`, `pu
 
 ### Requirement: Everything about a component stands in its block
 
-A component SHALL say its `type`, and may say `openTo`, `calls`, `uses`, `settings`, `secrets` (names only), `objectives` and `environments`. A job says its `schedule`: five fields of cron in quotes, every 5 minutes at most, or `by hand`. A worker uses exactly one topic, whose messages start its work. A key that does not go with the type SHALL be refused (`platform-golden-paths/component-types`).
+A component SHALL say its `type`, and may say `openTo`, `calls`, `uses`, `settings`, `secrets` (names only), `objectives` and `environments`. A job says its `schedule`: five fields of cron in quotes, every 5 minutes at most, or `by hand`. A worker uses exactly one topic, whose messages start its work. A key that does not go with the type SHALL be refused (`platform-archetypes/component-types`).
 
 #### Scenario: A schedule on a worker
 

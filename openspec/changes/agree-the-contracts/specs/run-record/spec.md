@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `security-guardrails`, `handbook`, the team and an auditor read it (`platform-pave/requests-and-records`).
+The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `security-guardrails`, `handbook`, the team and an auditor read it (`platform-cli/requests-and-records`).
 
 ## ADDED Requirements
 

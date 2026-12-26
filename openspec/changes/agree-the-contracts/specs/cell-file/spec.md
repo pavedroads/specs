@@ -47,7 +47,7 @@ A job has no `copies`, and neither a worker nor a job has an `availability`.
 
 ### Requirement: What is stopped says so
 
-`paused`, on top or at one component, SHALL name the run record that stopped it (`platform-pave/apps`). While the line stands there, nothing SHALL start it again. A new version keeps the line.
+`paused`, on top or at one component, SHALL name the run record that stopped it (`platform-cli/apps`). While the line stands there, nothing SHALL start it again. A new version keeps the line.
 
 #### Scenario: The bank asks to wait
 
@@ -65,7 +65,7 @@ The same app file, image and types SHALL give the same cell file, letter for let
 
 ### Requirement: A type stands there with its version
 
-Each type SHALL carry the version that is used, as in `type: api 3.1.0`. A new default SHALL come only with a new version of a type (`platform-golden-paths/component-types`), so that it can be seen before it is agreed.
+Each type SHALL carry the version that is used, as in `type: api 3.1.0`. A new default SHALL come only with a new version of a type (`platform-archetypes/component-types`), so that it can be seen before it is agreed.
 
 #### Scenario: Workers get more time
 

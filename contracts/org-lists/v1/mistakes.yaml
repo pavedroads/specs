@@ -98,13 +98,13 @@
   from: "specs: platform"
   to: "specs: {team: platform, was: contracts}"
   says:
-    - "line 19: specs: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
+    - "line 19: specs: was says how this very repository was called before, and nothing else. No other one of ours can have that name now. Leave was out."
 - what: Another name of before at a repository of ours
   file: org/repositories.yaml
-  from: "platform-pave: platform"
-  to: "platform-pave: {team: platform, was: payments}"
+  from: "platform-cli: platform"
+  to: "platform-cli: {team: platform, was: payments}"
   says:
-    - "line 9: platform-pave: was says what it was called before platform- or security- came in front, and nothing else. Leave was out."
+    - "line 6: platform-cli: was says how this very repository was called before, and nothing else. No other one of ours can have that name now. Leave was out."
 - what: An app without its type
   file: org/repositories.yaml
   from: "product-api-refunds: checkout"

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://pavedroads.dev/schemas/golden-paths-lists/v1/versions.schema.json",
+  "$id": "https://pavedroads.dev/schemas/archetypes-lists/v1/versions.schema.json",
   "title": "Versions of the types",
-  "description": "Which version of each type goes with which version of the shared build: platform-golden-paths/versions.yaml.",
+  "description": "Which version of each type goes with which version of the shared build: platform-archetypes/versions.yaml.",
   "type": "object",
   "minProperties": 1,
   "say": "versions takes a version of the shared build, and in it the version of each type: v1.0.0: {api: 3.1.0, web: 3.1.0}.",
