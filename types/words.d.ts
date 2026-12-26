@@ -55,14 +55,14 @@ export declare const agentLevels: readonly [0, 1, 2, 3];
 export declare const agentMay: readonly ['read-code', 'read-records', 'read-logs', 'answer', 'comment', 'open-issue', 'open-pull-request', 'run-checks', 'merge', 'ask-for-release'];
 export declare const noSecondPerson = "no second person";
 /** Others install what these seven make, so they have versions. Shared file: tool.yml. */
-export declare const tools: readonly ['platform-agents', 'platform-clusters', 'platform-golden-paths', 'platform-pave', 'platform-workflows', 'security-guardrails', 'security-scanning'];
+export declare const tools: readonly ['platform-agents', 'platform-archetypes', 'platform-cli', 'platform-clusters', 'platform-workflows', 'security-guardrails', 'security-scanning'];
 /** No versions here, main is the truth. Shared file: repository.yml. Every repository team-NAME belongs to them too. */
 export declare const plain: readonly ['.github', 'handbook', 'org', 'platform-deployments', 'platform-images', 'security-scanning-results', 'specs'];
-/** What our repositories hold, in one word: `pave` lives in platform-pave, and `porthos`, our scanner, in security-scanning. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
+/** What our repositories hold, in one word, and two things of ours with a name of their own: `pave` lives in platform-cli, and `porthos`, our scanner, in security-scanning. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
 export declare const ourThings: readonly string[];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
-/** Programs of ours whose image is called like none of `ourThings`: `images:` in the tool.yaml of platform-pave and platform-clusters, and those of security-guardrails and security-scanning. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
+/** Programs of ours whose image is called like none of `ourThings`: `images:` in the tool.yaml of platform-cli and platform-clusters, and those of security-guardrails and security-scanning. Our own store keeps the image of an app under the app's name, so an app called `people` would lie in the place of our sign-in. */
 export declare const programs: readonly ['agents-place', 'blocked', 'by-hand', 'last-check-test', 'letterbox', 'look', 'look-door', 'outward', 'pave-approval', 'people', 'portal', 'porthos-test', 'staff-door'];
 /** No app, component or resource can be called like one of these words. `constructor`: JavaScript finds it in every map, although nobody wrote it there. `k3s`: the clusters take a pass with this name for their own. */
 export declare const takenWords: readonly string[];
@@ -354,7 +354,7 @@ export declare const words: {
     agentLevels: readonly [0, 1, 2, 3];
     agentMay: readonly ["read-code", "read-records", "read-logs", "answer", "comment", "open-issue", "open-pull-request", "run-checks", "merge", "ask-for-release"];
     noSecondPerson: string;
-    tools: readonly ["platform-agents", "platform-clusters", "platform-golden-paths", "platform-pave", "platform-workflows", "security-guardrails", "security-scanning"];
+    tools: readonly ["platform-agents", "platform-archetypes", "platform-cli", "platform-clusters", "platform-workflows", "security-guardrails", "security-scanning"];
     plain: readonly [".github", "handbook", "org", "platform-deployments", "platform-images", "security-scanning-results", "specs"];
     ourThings: readonly string[];
     programs: readonly ["agents-place", "blocked", "by-hand", "last-check-test", "letterbox", "look", "look-door", "outward", "pave-approval", "people", "portal", "porthos-test", "staff-door"];

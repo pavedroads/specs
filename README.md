@@ -77,7 +77,7 @@ appOf('product-api-pave')           // undefined: no app is called like somethin
 namesOf('product-api-payments')     // the same, then each name that it had before: what was built under those still runs
 ```
 
-Our own repositories say whose they are: `platform-pave` belongs to Platform, `security-scanning` to Security. What lives in them keeps its short name, so the command is `pave`, and no app can be called `pave` either.
+Our own repositories say whose they are: `platform-cli` belongs to Platform, `security-scanning` to Security. What lives in them can have a name of its own: `platform-cli` holds the command `pave`, and no app can be called `pave` or `cli`.
 
 Never compare a repository's name with an app's name, and never cut the front off yourself. A line that just goes is refused, and so is a `was` that names another app: whoever gets the old name of an app would get its links and its images too.
 

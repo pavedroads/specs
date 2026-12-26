@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Two kinds of permission that end by themselves: which company may be called by which app and with what, and which rule waits for which app and why. Security agrees to both in `security-guardrails`. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-scanning` read them.
+Two kinds of permission that end by themselves: which company may be called by which app and with what, and which rule waits for which app and why. Security agrees to both in `security-guardrails`. `platform-cli`, `platform-clusters`, `platform-workflows` and `security-scanning` read them.
 
 ## ADDED Requirements
 

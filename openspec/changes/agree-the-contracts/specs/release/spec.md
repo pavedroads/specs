@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What a version promises, for an app and for a tool that others install: number, size, notes, proofs, and what Draft, Pre-release and Latest mean. `platform-workflows` writes the draft, `platform-pave` makes the version.
+What a version promises, for an app and for a tool that others install: number, size, notes, proofs, and what Draft, Pre-release and Latest mean. `platform-workflows` writes the draft, `platform-cli` makes the version.
 
 ## ADDED Requirements
 
 ### Requirement: A number is used once and means one thing
 
-A version SHALL be a tag `v1.2.3` on the commit of `main` that was agreed to and built. Only Pave makes it (`platform-pave/releases`), but an owner makes the first one of each tool by hand (`platform-workflows/tool-release`). The tag is the version, and it SHALL never be written into the code. A number SHALL never be used again, also when its release failed or its page was deleted. What was published SHALL never change.
+A version SHALL be a tag `v1.2.3` on the commit of `main` that was agreed to and built. Only Pave makes it (`platform-cli/releases`), but an owner makes the first one of each tool by hand (`platform-workflows/tool-release`). The tag is the version, and it SHALL never be written into the code. A number SHALL never be used again, also when its release failed or its page was deleted. What was published SHALL never change.
 
 #### Scenario: v1.2.0 failed
 

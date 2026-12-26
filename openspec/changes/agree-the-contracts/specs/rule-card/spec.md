@@ -2,7 +2,7 @@
 
 ## Purpose
 
-One rule on one card: what must be true, why, the limits a program can read, where it is checked and with which test. Security writes it in `security-guardrails`. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-scanning` read it.
+One rule on one card: what must be true, why, the limits a program can read, where it is checked and with which test. Security writes it in `security-guardrails`. `platform-cli`, `platform-clusters`, `platform-workflows` and `security-scanning` read it.
 
 ## ADDED Requirements
 
@@ -70,7 +70,7 @@ Each change of `says`, `limits` or `checked` SHALL raise `version`, and a run re
 
 ### Requirement: An old form is read until the last card has left it
 
-One more optional key is a small change. Removing, renaming or requiring one SHALL be a new version of the form. `platform-pave`, `platform-clusters`, `platform-workflows` and `security-scanning` SHALL read both until no card uses the old one, for 90 days at least. A card with a key that a program does not know SHALL never count as "no rule".
+One more optional key is a small change. Removing, renaming or requiring one SHALL be a new version of the form. `platform-cli`, `platform-clusters`, `platform-workflows` and `security-scanning` SHALL read both until no card uses the old one, for 90 days at least. A card with a key that a program does not know SHALL never count as "no rule".
 
 #### Scenario: A cluster that is behind
 

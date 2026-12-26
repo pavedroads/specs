@@ -50,6 +50,14 @@ describe('today', () => {
     assert.notEqual(without[list], lines)
     assert.deepEqual(inOrg(without, lines), none)
   })
+  test('one of our own says another word than before: the team in front stays, and nothing of ours has the old name any more', () => {
+    const files = calm, at = files[list].split('\n').indexOf('platform-cli: platform') + 1
+    assert.deepEqual(inOrg(files, files[list].replace('platform-cli: platform', 'platform-cli: {team: platform, was: platform-old-word}')), none)
+    assert.deepEqual(inOrg(files, files[list].replace('platform-cli: platform', 'platform-cli: {team: platform, was: cli}')), none, 'or it had no team in front')
+    // The place of another one of ours, of an app or of nobody we know: all of them could take what lies there.
+    for (const was of ['platform-clusters', 'platform-images', 'platform-cli', 'security-old-word', 'old-word', 'product-api-payments', 'payments', 'team-platform', 'org'])
+      assert.deepEqual(inOrg(files, files[list].replace('platform-cli: platform', `platform-cli: {team: platform, was: ${was}}`)).problems, [`org/repositories.yaml line ${at}: platform-cli: was says how this very repository was called before, and nothing else. No other one of ours can have that name now. Leave was out.`], was)
+  })
   test('the six files are right under every name that their repository has had', () => {
     for (const app of apps) for (const repository of namesOf(six[app][1])) {
       assert.deepEqual(said(checkFile(`${repository}/app.yaml`, own[app], { today })), none, repository)

@@ -108,7 +108,7 @@ describe('what lies in a folder', () => {
   })
   test('starter code, an example and a store of packages are nobody\'s files', t => {
     const app = company['product-api-refunds/app.yaml']
-    assert.deepEqual(readCompany(folderWith(t, { 'platform-golden-paths/start/node/types/api/app.yaml': app, 'product-api-refunds/docs/app.yaml': app, 'product-api-refunds/node_modules/app.yaml': app, 'product-api-refunds/readme.yml': 'a: 1\n', 'product-api-refunds/tests/fixtures/pave-request.json': '{}' })), {})
+    assert.deepEqual(readCompany(folderWith(t, { 'platform-archetypes/start/node/types/api/app.yaml': app, 'product-api-refunds/docs/app.yaml': app, 'product-api-refunds/node_modules/app.yaml': app, 'product-api-refunds/readme.yml': 'a: 1\n', 'product-api-refunds/tests/fixtures/pave-request.json': '{}' })), {})
   })
 })
 

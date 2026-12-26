@@ -1,37 +1,37 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: A type that does not exist
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "[api, web, worker, job]"
   to: "[api, cron]"
   says:
     - "line 7: covers: cron does not exist. Did you mean job?"
 - what: Soon is no time
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "within: 10 minutes"
   to: "within: soon"
   says:
     - "line 9: within: write a number, a space and a unit: ms, s, minutes, hours, days, months, years."
 - what: Almost right
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "within: 10 minutes"
   to: "within: 10min"
   says:
     - "line 9: within: write 10 minutes."
 - what: A code that nobody knows
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "github-is-down: 9"
   to: "github-is-down: 7"
   says:
     - "line 11: fails: 7 is no exit code of a failure. Use 3, 4, 5, 6, 9."
 - what: Nobody thought of the way back
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "undo: pave app retire\n"
   to: ""
   says:
     - "line 1: undo is missing."
 - what: A path without a test
-  file: platform-golden-paths/paths/start-an-app.yaml
+  file: platform-archetypes/paths/start-an-app.yaml
   from: "test: tests/start-an-app\n"
   to: ""
   says:

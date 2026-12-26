@@ -71,7 +71,7 @@ function checkOwner(doc, company) {
   if (typeof owner !== 'string' || !company.knows('Team')) return
   const line = company.apps.get(name), follows = 'org/repositories.yaml'
   if (!hasTeam(company, owner)) doc.say(['owner'], tell`There is no team ${owner}.`)
-  else if (!company.list('repositories') || doc.file.startsWith('platform-golden-paths/')) return // a practice app has no line there
+  else if (!company.list('repositories') || doc.file.startsWith('platform-archetypes/')) return // a practice app has no line there
   else if (!line) doc.say(['owner'], tell`org does not know ${name}. Use pave app create.`, { follows })
   else if (line.retired) doc.say(['name'], tell`${name} was retired on ${line.retired}, and its name is never given again. Pick another.`)
   else if (doc.home && !livesIn(line, folderOf(doc))) doc.say(['name'], tell`org says ${name} lives in ${line.repository}, and this repository is called ${folderOf(doc)}. pave app create gives a repository its name.`, { follows })

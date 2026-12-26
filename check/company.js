@@ -24,12 +24,12 @@ const places = [
   ['build-versions', /^security-guardrails\/build-versions\.ya?ml$/],
   ['blocked', /^security-guardrails\/blocked\.ya?ml$/],
   ['Cell', /^platform-deployments\/apps\/([^/]+)\/([^/]+)\.ya?ml$/],
-  ['Path', /^platform-golden-paths\/paths\/([^/]+)\.ya?ml$/],
-  ['versions', /^platform-golden-paths\/versions\.ya?ml$/],
+  ['Path', /^platform-archetypes\/paths\/([^/]+)\.ya?ml$/],
+  ['versions', /^platform-archetypes\/versions\.ya?ml$/],
   ['Agent', /^platform-agents\/([^/]+)\/agent\.ya?ml$/],
   ['Image', /^platform-images\/([^/]+)\.ya?ml$/],
   // Our practice apps have no repository of their own. They lie beside the starter code, and their cells in platform-deployments like all others.
-  ['App', /^(?:platform-golden-paths\/practice\/(?=practice-))?([^/]+)\/app\.ya?ml$/],
+  ['App', /^(?:platform-archetypes\/practice\/(?=practice-))?([^/]+)\/app\.ya?ml$/],
   ['stand-in', /^([^/]+)\/tests\/stand-ins\/([^/]+)\.json$/],
   ['Request', /^(?:[^/]+\/)?pave-request\.json$/]
 ]

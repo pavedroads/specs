@@ -6,14 +6,14 @@ A task gets its tick when its whole test has passed. Each open one says what is 
 
 - [ ] 1.1 Let two readers who wrote none of it play the scenarios of all twelve contracts. See that each of their findings is repaired here, or answered with a reason.
   - Open: two readers who wrote none of it. Somebody who did not write it attacked all twelve once, and each finding is mended here.
-- [ ] 1.2 Archive this change with `--yes`, and add the file by which OpenSpec knows this repository. `openspec doctor` in `platform-pave` answers "specs: ok", and the list there names all twelve contracts.
+- [ ] 1.2 Archive this change with `--yes`, and add the file by which OpenSpec knows this repository. `openspec doctor` in `platform-cli` answers "specs: ok", and the list there names all twelve contracts.
   - Open: this change is not archived yet.
 - [ ] 1.3 Try the shared reading for real: clone `specs` from GitHub into an empty home folder and in a workflow. See that `openspec show run-record --type spec --store specs` prints the contract in both.
   - Open: it waits for 1.2.
 - [ ] 1.4 Let the clusters' checker read a copy statement signed by a workflow, and a permit signed with a test key (with `platform-clusters/last-check`). Another type, another signer and another digest are refused. It reads GitHub's own build record already, also without the internet (seen on 25 December).
   - Seen on 25 December in production: our copies and our apps start with their real statements. A stranger's signature and the image of another app were refused, and so was the permit of a look when it was shown for another app. Open: a statement of another type, and one that names another digest.
 - [x] 1.5 Write the schema of the app file, with the 128 words from other tools beside ours, and make the hints from it. The test shows `copies` for `replicas`, `calls` for `egress`, and no guess for a word that fits nowhere.
-- [ ] 1.6 Let `platform-golden-paths` take a first small package from here, at one commit. See that Dependabot opens the pull request that moves it, or give that work to `platform-pave/clock`.
+- [ ] 1.6 Let `platform-archetypes` take a first small package from here, at one commit. See that Dependabot opens the pull request that moves it, or give that work to `platform-cli/clock`.
   - Open: every repository takes this one as a whole, at one commit. No small package is taken, and nothing moves that commit by itself yet.
 
 ## 2. The schemas and their examples
@@ -34,16 +34,16 @@ A task gets its tick when its whole test has passed. Each open one says what is 
 - [x] 3.3 Let one broken file stop only itself. The test gives refunds a tab, and every other file still gets its answer.
 - [x] 3.4 Refuse a pull request only for a problem that it adds. The test shows an old problem in ledger as a note in a change of refunds.
 - [x] 3.5 Never repeat a value that may be a secret. The test puts a password in ten places, and searches every answer for it.
-- [ ] 3.6 Use the program in `platform-pave` and in the checks of `platform-workflows`, `org`, `security-guardrails`, `platform-agents`, `platform-images` and `platform-golden-paths`, at one commit. The same bad file is refused with the same words in each of them.
-  - Open: `platform-pave`, `security-guardrails`, `platform-agents`, `platform-images`, `platform-golden-paths` and the check that all repositories share use it, each at a commit of its own. Nobody has shown the same bad file to all of them.
+- [ ] 3.6 Use the program in `platform-cli` and in the checks of `platform-workflows`, `org`, `security-guardrails`, `platform-agents`, `platform-images` and `platform-archetypes`, at one commit. The same bad file is refused with the same words in each of them.
+  - Open: `platform-cli`, `security-guardrails`, `platform-agents`, `platform-images`, `platform-archetypes` and the check that all repositories share use it, each at a commit of its own. Nobody has shown the same bad file to all of them.
 
 ## 4. Pave's API
 
 - [x] 4.1 Describe the API: who may ask for what, with an example for each answer and each refusal. A stand-in answers from the description alone. The command shows all seven exit codes against it, and a yes that does not come from `pave-approval` is refused.
 - [ ] 4.2 Write the examples for asking twice: a lost answer, two people at once, a failure half way, one key for two different asks. Pave's own tests run the same examples.
-  - Seen: the stand-in plays a lost answer, two people with one key, and one key for two asks. Open: a failure half way, and the same examples in the tests of `platform-pave`, which has examples of its own.
+  - Seen: the stand-in plays a lost answer, two people with one key, and one key for two asks. Open: a failure half way, and the same examples in the tests of `platform-cli`, which has examples of its own.
 - [x] 4.3 Write the schema of `pave-request.json` with its six asks: an image from main, a preview, a version of a tool, a new copy of a base, the site, news for a team. These are refused: a file with `repository` or `person` in it, a `version` with the key `image`, one with neither of the lists `images` and `files`, and every file from a fork.
-  - Seen on 25 December, by tests: the six asks, and each refusal, in `test/later.test.js`. A run of a fork is refused by Pave, because only Pave sees where a run comes from (`api/test/image.test.ts` in `platform-pave`).
+  - Seen on 25 December, by tests: the six asks, and each refusal, in `test/later.test.js`. A run of a fork is refused by Pave, because only Pave sees where a run comes from (`api/test/image.test.ts` in `platform-cli`).
 - [x] 4.4 Compare each change of the API with the version before. The check refuses a change that takes a field away or makes one a must, unless it is a new version.
 
 ## 5. Records, proofs and versions

@@ -88,7 +88,7 @@ describe('nobody makes room by taking everything away', () => {
   })
   test('all teams', () => assert.ok(said('org/teams/').includes(`${L} line 4: There is no team settlement.`)))
   test('all rules', () => assert.deepEqual(said('security-guardrails/rules/'), ['security-guardrails/exceptions/sec-04-payouts.yaml line 5: There is no rule SEC-04.']))
-  for (const list of ['org/accounts.yaml', 'org/strong-accounts.yaml', 'org/guests.yaml', 'org/rota.yaml', 'org/repositories.yaml', 'security-guardrails/blocked.yaml', 'security-guardrails/build-versions.yaml', 'platform-golden-paths/versions.yaml']) test(list, () => {
+  for (const list of ['org/accounts.yaml', 'org/strong-accounts.yaml', 'org/guests.yaml', 'org/rota.yaml', 'org/repositories.yaml', 'security-guardrails/blocked.yaml', 'security-guardrails/build-versions.yaml', 'platform-archetypes/versions.yaml']) test(list, () => {
     assert.deepEqual(said(list), [`${list} line 1: ${list} is gone, and others read it. Bring it back.`])
   })
 })

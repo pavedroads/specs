@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `org`. `platform-pave`, `security-guardrails` and `platform-clusters` read it.
+Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `org`. `platform-cli`, `security-guardrails` and `platform-clusters` read it.
 
 ## ADDED Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `platform-pave`, `security-guardrails`, `platform-clusters`, `security-scanning` and `platform-workflows` check them.
+The five signed statements about an image: who built it, what is in it, that it is our copy, that it was looked at, and where it may run. `platform-cli`, `security-guardrails`, `platform-clusters`, `security-scanning` and `platform-workflows` check them.
 
 ## ADDED Requirements
 
