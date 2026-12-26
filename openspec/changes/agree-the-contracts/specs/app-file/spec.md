@@ -158,3 +158,17 @@ company-org writes the new name first, and GitHub has it about a minute later. U
 
 - **WHEN** somebody asks for a check while GitHub still calls `product-api-payments` by its name until now
 - **THEN** the file of payments is found there, and the check says nothing of it
+
+### Requirement: The README shows every contract, and who asks for it
+
+The README SHALL open with a drawing of the contracts. It SHALL name every folder in `contracts/`, say where files of that kind are written, and show which programs check them or read them.
+
+#### Scenario: A folder without a place in the drawing
+
+- **WHEN** somebody adds a folder to `contracts/`, and leaves the drawing as it was
+- **THEN** the test fails, and names the folder
+
+#### Scenario: Tom looks before a word goes
+
+- **WHEN** Tom opens the README before changing `check/`
+- **THEN** the drawing names the command, the shared check and Pave as those who ask it

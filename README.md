@@ -2,7 +2,11 @@
 
 Everything that two repositories have to agree on, defined once: the words, the files that people write, the signed statements, Pave's API, and one program that checks them. What it promises, and how far it is: [the spec](openspec/changes/agree-the-contracts/proposal.md), and [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md).
 
-A team writes one short file for its app. This is where every word of it is defined. The command, the portal, the workflows, Pave and the approval machine all ask the same program, so they all give the same answer.
+A team writes one short file for its app. This is where every word of it is defined. The command, the shared check of a pull request and Pave ask the same program, so they give the same answer.
+
+![company-specs holds the contracts for the files that several repositories share, sorted by who writes them. One program, called check, reads these contracts. The command pave on a laptop, the shared check on each pull request and Pave itself all ask this program, so they give the same answer.](docs/drawings/contracts.png)
+
+*Its source is [contracts.drawio](docs/drawings/contracts.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
 
 ## Try it in five minutes
 
