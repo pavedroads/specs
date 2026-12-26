@@ -90,7 +90,7 @@ The repository of an app SHALL be called `product-<type>-<app>`, such as `produc
 
 ### Requirement: Nothing of ours is ever read as an app
 
-No app SHALL be called like a word, a repository or a program of ours, or begin with `product-` or `app-`. A repository that names one of them behind its type SHALL lead to no app. Our own store keeps the image of an app under the app's name, so it would lie in the place of our tool.
+No app SHALL be called like a word, a repository or a program of ours, or begin with `company-`, `platform-`, `security-`, `product-`, `team-` or `app-`. A repository that names one of them behind its type SHALL lead to no app. Our own store keeps the image of an app under the app's name, so it would lie in the place of our tool.
 
 #### Scenario: Which app lives here?
 

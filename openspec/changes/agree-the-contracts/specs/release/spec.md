@@ -74,7 +74,7 @@ The tag, the proofs and the run record SHALL count, not the page on GitHub: anyb
 
 ### Requirement: Nobody is broken without 90 days
 
-Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `company-org`, `.github`, `platform-images`, `platform-deployments`, `company-specs`, `company-handbook`, `security-scanning-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
+Beside a `major` the old version SHALL go on until nobody uses it, for 90 days at least. Pave SHALL list who must still move. `.github`, `company-handbook`, `company-org`, `company-specs`, `platform-deployments`, `platform-images`, `security-scanning-results` and the teams' repositories have no versions: there, main is the truth. Every other repository that is no tool is an app.
 
 #### Scenario: Who still uses v1?
 
