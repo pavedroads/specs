@@ -8,7 +8,7 @@ Thirteen repositories have a specification of their own. What several of them sh
 
 **Goals:** a mistake is found on the pull request, with its line. Nobody has to know a schema. A new version breaks nobody overnight.
 
-**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`platform-workflows/base-lock`). Plain lists, which their owners describe: `repositories` (but for the lines of apps, which stand in `app-file`), `accounts`, `strong-accounts`, `guests` and `rota` in `org`, `build-versions` and `blocked` in `security-guardrails`, `turned-down` in `platform-images`.
+**Non-Goals:** how a contract is carried out. GitHub's settings, and the shape of a Dockerfile (`platform-workflows/base-lock`). Plain lists, which their owners describe: `repositories` (but for the lines of apps, which stand in `app-file`), `accounts`, `strong-accounts`, `guests` and `rota` in `company-org`, `build-versions` and `blocked` in `security-guardrails`, `turned-down` in `platform-images`.
 
 ## Decisions
 
@@ -22,11 +22,11 @@ Thirteen repositories have a specification of their own. What several of them sh
 
 **Examples are the tests.** The good files are one example company, in `company/`. Beside it stand bad files with the line and the words expected, and changes with the answer expected. The contracts quote those words, so a hint can't change unseen.
 
-**An app has one name, and its repository another.** `product-api-payments` says in GitHub's list whose it is and what it is, as `team-checkout` and `platform-cli` do. `payments` stays what people type, and what stands in files, addresses and clusters. One list ties the two together, `org/repositories.yaml`. When the front changes, `was` says how GitHub still calls the repository, and goes with the next change. What was built before still runs under the names of then, so `namesOf` knows them, and nothing else does. Looked at: the long name everywhere. Then all apps would start anew, and each version from before would belong to nobody. And `was` for good: whoever reads the list wants to know what is there today.
+**An app has one name, and its repository another.** `product-api-payments` says in GitHub's list whose it is and what it is, as `team-checkout` and `platform-cli` do. `payments` stays what people type, and what stands in files, addresses and clusters. One list ties the two together, `company-org/repositories.yaml`. When the front changes, `was` says how GitHub still calls the repository, and goes with the next change. What was built before still runs under the names of then, so `namesOf` knows them, and nothing else does. Looked at: the long name everywhere. Then all apps would start anew, and each version from before would belong to nobody. And `was` for good: whoever reads the list wants to know what is there today.
 
 **One folder for each contract and version:** `contracts/app-file/v1/`. Schema and a page for people lie together, and the public site shows them at `pavedroads.dev/schemas/app-file/v1/`. A v2 stands beside it, and v1 goes when its last user has gone.
 
-**How the others name a contract.** In words: `specs/run-record`. In a file: `apiVersion` and `kind`. In a program: the package from this repository, at the one commit that the lock file holds, moved by Dependabot. `specs` has no versions of its own, main is the truth (`specs/release`). Looked at: a published package, which needs one more account and one more key.
+**How the others name a contract.** In words: `company-specs/run-record`. In a file: `apiVersion` and `kind`. In a program: the package from this repository, at the one commit that the lock file holds, moved by Dependabot. `company-specs` has no versions of its own, main is the truth (`company-specs/release`). Looked at: a published package, which needs one more account and one more key.
 
 **OpenSpec reads across repositories, and that is still a beta there.** So all thirteen use the same version, 2.1.1, and only two things of it: the line `references` in `config.yaml`, and `openspec show run-record --type spec --store specs`. If it goes, the contracts are plain Markdown at one address. Looked at: a copy in each repository, which is old the next day.
 

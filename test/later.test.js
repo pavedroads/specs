@@ -37,14 +37,14 @@ describe('tests/stand-ins/payments.json plays payments on a laptop', () => {
 
 test("the first app of the company does not pay for others' old troubles", () => {
   const { 'product-api-refunds/app.yaml': refunds, ...rest } = Object.fromEntries(Object.entries(company).filter(([name]) => !/^product-(?!api-refunds\/)/.test(name)))
-  const before = withChange(rest, 'org/repositories.yaml', 'product-api-refunds: checkout\n', '')
+  const before = withChange(rest, 'company-org/repositories.yaml', 'product-api-refunds: checkout\n', '')
   const answer = checkChange(before, { ...rest, 'product-api-refunds/app.yaml': refunds }, { today })
   assert.deepEqual(answer.problems.map(problem => problem.file), Array(4).fill('product-api-refunds/app.yaml'), 'only its own: the apps it calls are not there yet')
   assert.ok(answer.notes.some(note => note.file === 'security-guardrails/partners/bank.yaml' && note.message.includes('There is no app payouts. Is it planned? Make it first with pave app create payouts, or ')))
 })
 
 test('the name of a retired app is never given again', () => {
-  const answer = checkCompany(withChange(company, 'org/repositories.yaml', 'refunds: checkout', 'refunds: {team: checkout, retired: 2027-03-01}'), { today })
+  const answer = checkCompany(withChange(company, 'company-org/repositories.yaml', 'refunds: checkout', 'refunds: {team: checkout, retired: 2027-03-01}'), { today })
   assert.deepEqual(linesOf(answer.problems), ['line 3: refunds was retired on 2027-03-01, and its name is never given again. Pick another.'])
 })
 

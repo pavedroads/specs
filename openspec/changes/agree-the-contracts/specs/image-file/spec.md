@@ -55,7 +55,7 @@ The file SHALL hold one of four: `signer` with `issuer` (the maker signs with an
 
 - **GIVEN** the maker of a small tool beside our databases signs nothing
 - **WHEN** Elin has read its digest in the office, and Daniel at home
-- **THEN** the file says `comparedBy: {elin-berg: 3f9a1c04b7de, daniel-cho: 3f9a1c04b7de}`, and Platform's calendar the day when we look again (`org/wikis`)
+- **THEN** the file says `comparedBy: {elin-berg: 3f9a1c04b7de, daniel-cho: 3f9a1c04b7de}`, and Platform's calendar the day when we look again (`company-org/wikis`)
 
 #### Scenario: A newer build of it
 

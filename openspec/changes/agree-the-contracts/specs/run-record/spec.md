@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `security-guardrails`, `handbook`, the team and an auditor read it (`platform-cli/requests-and-records`).
+The memory of the platform, one record for each ask: who asked, wrote, read and agreed, why, what changed and what came out. Pave writes it. `security-guardrails`, `company-handbook`, the team and an auditor read it (`platform-cli/requests-and-records`).
 
 ## ADDED Requirements
 
@@ -17,7 +17,7 @@ Every ask that changes something, or asks for a yes, SHALL get a number from Pav
 
 ### Requirement: It names people, and what each of them did
 
-A record SHALL say who `asked`, `wrote`, `read` and `agreed`, each with a person, a time and, for a real account, its number (`org/people`). When an agent acted, it SHALL name the agent and its person. Where the second person was missing or played, it SHALL say "no second person" or "rehearsal".
+A record SHALL say who `asked`, `wrote`, `read` and `agreed`, each with a person, a time and, for a real account, its number (`company-org/people`). When an agent acted, it SHALL name the agent and its person. Where the second person was missing or played, it SHALL say "no second person" or "rehearsal".
 
 #### Scenario: Refunds v1.1.0
 
@@ -31,7 +31,7 @@ A record SHALL say who `asked`, `wrote`, `read` and `agreed`, each with a person
 
 ### Requirement: It says why and what changed
 
-A record SHALL hold the reason, each value before and after, the pull request, the image, the digests of its proofs (`specs/evidence`), each rule with its version and answer, and the exceptions that were used.
+A record SHALL hold the reason, each value before and after, the pull request, the image, the digests of its proofs (`company-specs/evidence`), each rule with its version and answer, and the exceptions that were used.
 
 #### Scenario: A rule changed since then
 

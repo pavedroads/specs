@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `org`. `platform-cli`, `security-guardrails` and `platform-clusters` read it.
+Who is in a team, as what, who leads it, who steps in and what it may spend. People change it by pull request in `company-org`. `platform-cli`, `security-guardrails` and `platform-clusters` read it.
 
 ## ADDED Requirements
 
 ### Requirement: One file says who the team is
 
-Every team SHALL have the file `org/teams/<team>.yaml` with `apiVersion`, `kind`, `name`, `purpose`, `lead`, `buddy`, `budget` (`£400 a month`) and `members`. `was` (the old name of a team that got a new one) and `invented` are optional. The old name SHALL work wherever it still stands, and be refused when another team has or had it. An unknown key SHALL be refused, never skipped: it could be meant as a right.
+Every team SHALL have the file `company-org/teams/<team>.yaml` with `apiVersion`, `kind`, `name`, `purpose`, `lead`, `buddy`, `budget` (`£400 a month`) and `members`. `was` (the old name of a team that got a new one) and `invented` are optional. The old name SHALL work wherever it still stands, and be refused when another team has or had it. An unknown key SHALL be refused, never skipped: it could be meant as a right.
 
 #### Scenario: Settlement gets a new name
 
@@ -23,7 +23,7 @@ Every team SHALL have the file `org/teams/<team>.yaml` with `apiVersion`, `kind`
 
 ### Requirement: A member is a name and a role
 
-`members` SHALL name each person by their GitHub name, with one role: engineer, approver, product, platform or security. `platform` and `security` SHALL stand only in the files of these teams. The long form, `name: {role: engineer, away: 2027-09-01}`, may hold `role`, `away` (the first day back) and `playedBy`, nothing else: strangers can read it. Account numbers stand in `org/accounts.yaml`, guests in `org/guests.yaml`. What a role may do: `org/people`, `security-guardrails/approval`.
+`members` SHALL name each person by their GitHub name, with one role: engineer, approver, product, platform or security. `platform` and `security` SHALL stand only in the files of these teams. The long form, `name: {role: engineer, away: 2027-09-01}`, may hold `role`, `away` (the first day back) and `playedBy`, nothing else: strangers can read it. Account numbers and guests have files of their own in `company-org`. What a role may do: `company-org/people`, `security-guardrails/approval`.
 
 #### Scenario: A role that does not exist
 
@@ -81,7 +81,7 @@ Whoever reads a team file SHALL read the one on main, never the one in a pull re
 
 ### Requirement: Readers learn a new word first
 
-A new optional key or role SHALL come to the programs that read the file first, and to the check in `org` last. Until then nobody can write it. Removing, renaming or requiring one SHALL be a new version. The old one SHALL work until no team uses it, for 90 days at least.
+A new optional key or role SHALL come to the programs that read the file first, and to the check in `company-org` last. Until then nobody can write it. Removing, renaming or requiring one SHALL be a new version. The old one SHALL work until no team uses it, for 90 days at least.
 
 #### Scenario: A new role
 

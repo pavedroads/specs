@@ -17,7 +17,7 @@ info:
   description: |
     The command, the portal and an agent get the same answer to the same ask, because all of them speak to these addresses.
 
-    **Who asks.** Each call but two carries a pass in the header `Authorization`: of a person from the sign-in, of a program from its cluster, of the approval machine from its own key. Pave looks up on `main` of `org` what this person may do. Only the approval machine says that somebody agreed.
+    **Who asks.** Each call but two carries a pass in the header `Authorization`: of a person from the sign-in, of a program from its cluster, of the approval machine from its own key. Pave looks up on `main` of `company-org` what this person may do. Only the approval machine says that somebody agreed.
 
     **Ask once.** Each ask of a person carries an `Idempotency-Key` that the caller makes up. The same ask with the same key is done once, also when the answer got lost. With `?plan=yes` Pave says what would happen, and does nothing.
 
@@ -78,7 +78,7 @@ paths:
       x-who: [person, guest]
       responses:
         '200':
-          description: The person, as `org` on `main` knows them
+          description: The person, as `company-org` on `main` knows them
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Me'}
@@ -173,23 +173,23 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                name-is-taken: {x-when: {name: payments}, value: {message: 'payments belongs to Checkout. A name is never given twice.', page: 'https://pavedroads.github.io/handbook/no/name-is-taken/', owner: checkout}}
-                a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.github.io/handbook/no/already-under-way/'}}
+                name-is-taken: {x-when: {name: payments}, value: {message: 'payments belongs to Checkout. A name is never given twice.', page: 'https://pavedroads.github.io/company-handbook/no/name-is-taken/', owner: checkout}}
+                a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.github.io/company-handbook/no/already-under-way/'}}
         '422':
           description: A limit says no
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                over-the-budget: {x-when: {team: settlement, tier: critical}, value: {message: 'Settlement uses £392 of its £400 a month, and this app costs about £14.', page: 'https://pavedroads.github.io/handbook/no/over-the-budget/', limit: £400 a month, fix: stop what nobody uses, ask: Marta, owner: settlement}}
+                over-the-budget: {x-when: {team: settlement, tier: critical}, value: {message: 'Settlement uses £392 of its £400 a month, and this app costs about £14.', page: 'https://pavedroads.github.io/company-handbook/no/over-the-budget/', limit: £400 a month, fix: stop what nobody uses, ask: Marta, owner: settlement}}
         '503':
           description: We failed. What is done stays done.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                half-way: {x-when: {name: fees}, value: {message: 'We could not reach the image registry. It is not you.', page: 'https://pavedroads.github.io/handbook/no/our-turn/', incident: INC-212, done: 'repository, owner, pipeline', notYet: the first version, record: R-1043}}
-                our-turn: {value: {message: 'We can not write anything down right now. It is not you. Nothing was made.', page: 'https://pavedroads.github.io/handbook/no/our-turn/', incident: INC-212}}
+                half-way: {x-when: {name: fees}, value: {message: 'We could not reach the image registry. It is not you.', page: 'https://pavedroads.github.io/company-handbook/no/our-turn/', incident: INC-212, done: 'repository, owner, pipeline', notYet: the first version, record: R-1043}}
+                our-turn: {value: {message: 'We can not write anything down right now. It is not you. Nothing was made.', page: 'https://pavedroads.github.io/company-handbook/no/our-turn/', incident: INC-212}}
   /v1/apps/{app}:
     parameters: [{$ref: '#/components/parameters/App'}]
     get:
@@ -266,7 +266,7 @@ paths:
       responses:
         '200':
           description: Goals and alarms of the last 30 days
-          content: {application/json: {schema: {$ref: '#/components/schemas/Objectives'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/objectives-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/objectives-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', days: 30, parts: [], onCall: {waitsFor: a name in org/rota.yaml}, alarms: []}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Objectives'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/objectives-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/objectives-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', days: 30, parts: [], onCall: {waitsFor: a name in company-org/rota.yaml}, alarms: []}}}}}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
         '404': {$ref: '#/components/responses/NotThere'}
@@ -431,7 +431,7 @@ paths:
         '409': {$ref: '#/components/responses/UnderWay'}
         '422':
           description: There is nothing to go back to
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {too-old: {x-when: {version: v1.0.0}, value: {message: 'Only the last two healthy versions wait to come back, and v1.0.0 is older. A release brings it back, with a yes.', page: 'https://pavedroads.github.io/handbook/no/too-old-to-go-back-to/', limit: the last two healthy versions, fix: pave release rollback refunds}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {too-old: {x-when: {version: v1.0.0}, value: {message: 'Only the last two healthy versions wait to come back, and v1.0.0 is older. A release brings it back, with a yes.', page: 'https://pavedroads.github.io/company-handbook/no/too-old-to-go-back-to/', limit: the last two healthy versions, fix: pave release rollback refunds}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/apps/{app}/go-on:
     parameters: [{$ref: '#/components/parameters/App'}]
@@ -492,7 +492,7 @@ paths:
         '409': {$ref: '#/components/responses/UnderWay'}
         '422':
           description: Somebody still needs it
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-called: {x-when: {app: ledger}, value: {message: 'Not yet: refunds and payouts still call it. Remove that line, then ask again.', page: 'https://pavedroads.github.io/handbook/no/still-called/', ask: refunds and payouts}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-called: {x-when: {app: ledger}, value: {message: 'Not yet: refunds and payouts still call it. Remove that line, then ask again.', page: 'https://pavedroads.github.io/company-handbook/no/still-called/', ask: refunds and payouts}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/releases:
     post:
@@ -517,8 +517,8 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                a-serious-flaw: {x-when: {app: payouts}, value: {message: 'SEC-04: a serious flaw in a library has had a fix for 16 days. The limit is 14 days.', page: 'https://pavedroads.github.io/handbook/rules/sec-04/', rule: SEC-04, limit: 14 days, fix: 'merge pull request 41, or ask for time: pave exception request SEC-04', ask: Security, owner: security}}
-                not-in-staging-yet: {x-when: {app: merchant-app}, value: {message: 'v2.4.0 has run in staging for 12 minutes. It needs 30.', page: 'https://pavedroads.github.io/handbook/no/not-healthy-yet/', limit: 30 minutes in staging, fix: ask again in 18 minutes}}
+                a-serious-flaw: {x-when: {app: payouts}, value: {message: 'SEC-04: a serious flaw in a library has had a fix for 16 days. The limit is 14 days.', page: 'https://pavedroads.github.io/company-handbook/rules/sec-04/', rule: SEC-04, limit: 14 days, fix: 'merge pull request 41, or ask for time: pave exception request SEC-04', ask: Security, owner: security}}
+                not-in-staging-yet: {x-when: {app: merchant-app}, value: {message: 'v2.4.0 has run in staging for 12 minutes. It needs 30.', page: 'https://pavedroads.github.io/company-handbook/no/not-healthy-yet/', limit: 30 minutes in staging, fix: ask again in 18 minutes}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/partners:
     post:
@@ -558,7 +558,7 @@ paths:
         '409': {$ref: '#/components/responses/UnderWay'}
         '422':
           description: This rule has no exception
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {the-second-person: {x-when: {rule: SEC-03}, value: {message: 'There is no exception for SEC-03. Nobody leaves out a signature or the second person.', page: 'https://pavedroads.github.io/handbook/rules/sec-03/', rule: SEC-03, owner: security}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {the-second-person: {x-when: {rule: SEC-03}, value: {message: 'There is no exception for SEC-03. Nobody leaves out a signature or the second person.', page: 'https://pavedroads.github.io/company-handbook/rules/sec-03/', rule: SEC-03, owner: security}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/access:
     post:
@@ -600,7 +600,7 @@ paths:
         '401': {$ref: '#/components/responses/SignIn'}
         '403':
           description: Somebody else asked for this look
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', owner: yuki-tanaka}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', owner: yuki-tanaka}}}}}
         '404': {$ref: '#/components/responses/NotThere'}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/access/{record}/words:
@@ -619,7 +619,7 @@ paths:
         '401': {$ref: '#/components/responses/SignIn'}
         '403':
           description: Somebody else asked for this look
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', owner: yuki-tanaka}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-yours: {value: {message: 'Yuki asked for this look, and only Yuki sees it. You can ask for one of your own.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', owner: yuki-tanaka}}}}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409': {$ref: '#/components/responses/UnderWay'}
         '503': {$ref: '#/components/responses/OurTurn'}
@@ -771,7 +771,7 @@ paths:
         '409': {$ref: '#/components/responses/UnderWay'}
         '422':
           description: It still owns something
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-owns: {value: {message: 'Not yet: Merchants still owns merchant-app. Give it to another team first.', page: 'https://pavedroads.github.io/handbook/no/still-called/', fix: pave app move merchant-app --team checkout}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {still-owns: {value: {message: 'Not yet: Merchants still owns merchant-app. Give it to another team first.', page: 'https://pavedroads.github.io/company-handbook/no/still-called/', fix: pave app move merchant-app --team checkout}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/images:
     get:
@@ -858,13 +858,13 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                an-agent: {x-when: {who: agent}, value: {message: 'No. An agent is never one of the two.', page: 'https://pavedroads.github.io/handbook/no/an-agent-never-says-yes/', rule: SEC-03}}
-                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Security}}
-                your-own-ask: {x-when: {who: leila-haddad, record: R-1077}, value: {message: 'You asked for this. Somebody else has to agree.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', rule: SEC-03, ask: Sofia or Yuki}}
+                an-agent: {x-when: {who: agent}, value: {message: 'No. An agent is never one of the two.', page: 'https://pavedroads.github.io/company-handbook/no/an-agent-never-says-yes/', rule: SEC-03}}
+                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Security}}
+                your-own-ask: {x-when: {who: leila-haddad, record: R-1077}, value: {message: 'You asked for this. Somebody else has to agree.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', rule: SEC-03, ask: Sofia or Yuki}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409':
           description: It is over
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. Nothing waits for a yes.', page: 'https://pavedroads.github.io/handbook/no/already-under-way/'}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. Nothing waits for a yes.', page: 'https://pavedroads.github.io/company-handbook/no/already-under-way/'}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/records/{record}/take-back:
     parameters: [{$ref: '#/components/parameters/Record'}]
@@ -881,11 +881,11 @@ paths:
         '401': {$ref: '#/components/responses/SignIn'}
         '403':
           description: Somebody else asked
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Security}}, not-yours: {x-when: {who: owen-price, record: R-1077}, value: {message: 'Leila asked for this, so only Leila can take it back.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Leila}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Security}}, not-yours: {x-when: {who: owen-price, record: R-1077}, value: {message: 'Leila asked for this, so only Leila can take it back.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Leila}}}}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409':
           description: It is over, or the yes is there
-          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. There is nothing to take back.', page: 'https://pavedroads.github.io/handbook/no/already-under-way/'}}}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {over: {x-when: {record: R-1042}, value: {message: 'R-1042 has ended. There is nothing to take back.', page: 'https://pavedroads.github.io/company-handbook/no/already-under-way/'}}}}}
         '503': {$ref: '#/components/responses/OurTurn'}
   /v1/records/{record}/not-me:
     parameters: [{$ref: '#/components/parameters/Record'}]
@@ -970,8 +970,8 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Refusal'}
               examples:
-                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Security}}
-                serious-needs-a-team-that-uses-it: {x-when: never, value: {message: 'Only a team that uses upkeep, or Security, can call this serious.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', hint: 'Leave --serious out, and it stops at once all the same.', ask: Security}}
+                a-guest: {value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Security}}
+                serious-needs-a-team-that-uses-it: {x-when: never, value: {message: 'Only a team that uses upkeep, or Security, can call this serious.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', hint: 'Leave --serious out, and it stops at once all the same.', ask: Security}}
         '404': {$ref: '#/components/responses/NotThere'}
         '409': {$ref: '#/components/responses/UnderWay'}
         '503': {$ref: '#/components/responses/OurTurn'}
@@ -1364,66 +1364,66 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            a-wrong-word: {value: {message: 'tier: high does not exist. Use critical, standard, low.', page: 'https://pavedroads.github.io/handbook/no/not-a-word/'}}
-            looks-private: {value: {message: 'This looks like a card number, and a run record is kept for years. Nothing was written. Name the incident instead, such as INC-209.', page: 'https://pavedroads.github.io/handbook/no/something-private/'}}
-            a-line-of-a-file: {value: {message: 'openFor is not a key. Did you mean openTo?', page: 'https://pavedroads.github.io/handbook/schemas/app-file/v1/', file: app.yaml, line: 11, hint: openTo}}
+            a-wrong-word: {value: {message: 'tier: high does not exist. Use critical, standard, low.', page: 'https://pavedroads.github.io/company-handbook/no/not-a-word/'}}
+            looks-private: {value: {message: 'This looks like a card number, and a run record is kept for years. Nothing was written. Name the incident instead, such as INC-209.', page: 'https://pavedroads.github.io/company-handbook/no/something-private/'}}
+            a-line-of-a-file: {value: {message: 'openFor is not a key. Did you mean openTo?', page: 'https://pavedroads.github.io/company-handbook/schemas/app-file/v1/', file: app.yaml, line: 11, hint: openTo}}
     SignIn:
       description: No pass, or an old one
-      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.github.io/handbook/no/sign-in-again/'}}}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.github.io/company-handbook/no/sign-in-again/'}}}}}
     SignInAgain:
       description: No pass, or the second factor is wanted once more, because this changes production
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.github.io/handbook/no/sign-in-again/'}}
-            again: {value: {message: 'This changes production. Show your second factor once more, then it happens.', page: 'https://pavedroads.github.io/handbook/no/sign-in-again/', again: true}}
+            sign-in: {value: {message: 'Your sign-in has ended. Sign in again with pave login.', page: 'https://pavedroads.github.io/company-handbook/no/sign-in-again/'}}
+            again: {value: {message: 'This changes production. Show your second factor once more, then it happens.', page: 'https://pavedroads.github.io/company-handbook/no/sign-in-again/', again: true}}
     NotYourRole:
       description: This person can't ask for this
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            not-your-role: {value: {message: 'refunds belongs to Checkout. An engineer or an approver of that team can do it.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', owner: checkout, ask: Sofia or Yuki}}
-            a-guest: {x-when: {who: an-auditor}, value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Security}}
+            not-your-role: {value: {message: 'refunds belongs to Checkout. An engineer or an approver of that team can do it.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', owner: checkout, ask: Sofia or Yuki}}
+            a-guest: {x-when: {who: an-auditor}, value: {message: 'A guest reads run records, and nothing else.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Security}}
     NotAPerson:
       description: This address is for one of our programs
-      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {for-a-program: {value: {message: 'This address is for one of our programs. A person says yes at approve., and nowhere else.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {for-a-program: {value: {message: 'This address is for one of our programs. A person says yes at approve., and nowhere else.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}}}}
     NotThere:
       description: There is no such thing
-      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-there: {value: {message: 'There is nothing called nowhere here.', page: 'https://pavedroads.github.io/handbook/no/not-found/'}}}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {not-there: {value: {message: 'There is nothing called nowhere here.', page: 'https://pavedroads.github.io/company-handbook/no/not-found/'}}}}}
     UnderWay:
       description: Something else is under way, or the same key came with another ask
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.github.io/handbook/no/already-under-way/'}}
-            under-way: {value: {message: 'R-1077 is on its way already. The next one waits for it.', page: 'https://pavedroads.github.io/handbook/no/already-under-way/', owner: leila-haddad}}
+            a-key-for-two-asks: {value: {message: 'This key was used for another ask already. Make up a new one for each ask.', page: 'https://pavedroads.github.io/company-handbook/no/already-under-way/'}}
+            under-way: {value: {message: 'R-1077 is on its way already. The next one waits for it.', page: 'https://pavedroads.github.io/company-handbook/no/already-under-way/', owner: leila-haddad}}
     ALimit:
       description: A rule or a limit says no
-      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {security-stopped-it: {value: {message: 'Security stopped payouts, so only Security lets it go on.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', ask: Security, owner: security}}}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {security-stopped-it: {value: {message: 'Security stopped payouts, so only Security lets it go on.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', ask: Security, owner: security}}}}}
     NotForThisAgent:
       description: The pass belongs to another program, the task is over, or this agent may not do this now
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            for-a-program: {value: {message: 'This address is for the program of this one task.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}
-            paused: {x-when: never, value: {message: 'upkeep is paused: INC-231.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}
-            its-level: {x-when: never, value: {message: 'upkeep is at level 0 for this work in Checkout, so it only prepares it for a person.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}
-            no-such-step: {x-when: never, value: {message: 'read_logs does not stand on the card of upkeep.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}
+            for-a-program: {value: {message: 'This address is for the program of this one task.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}
+            paused: {x-when: never, value: {message: 'upkeep is paused: INC-231.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}
+            its-level: {x-when: never, value: {message: 'upkeep is at level 0 for this work in Checkout, so it only prepares it for a person.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}
+            no-such-step: {x-when: never, value: {message: 'read_logs does not stand on the card of upkeep.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}
     TaskLimit:
       description: A limit of this task is used up, or a file in the change is none that an agent may change
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Refusal'}
           examples:
-            money: {value: {message: 'The £2 of this task are used up.', page: 'https://pavedroads.github.io/handbook/no/not-your-role/', limit: £2 a task}}
-            a-pipeline: {x-when: never, value: {message: An agent may not change .github/. Nothing was taken., page: 'https://pavedroads.github.io/handbook/no/not-your-role/'}}
+            money: {value: {message: 'The £2 of this task are used up.', page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/', limit: £2 a task}}
+            a-pipeline: {x-when: never, value: {message: An agent may not change .github/. Nothing was taken., page: 'https://pavedroads.github.io/company-handbook/no/not-your-role/'}}
     OurTurn:
       description: We failed. It is not the person's turn, and what is done stays done.
-      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {our-turn: {value: {message: 'OpenRiti does not answer. It is not you.', page: 'https://pavedroads.github.io/handbook/no/our-turn/', incident: INC-212, done: 'your sign-in, your role', notYet: the figures of your apps}}}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Refusal'}, examples: {our-turn: {value: {message: 'OpenRiti does not answer. It is not you.', page: 'https://pavedroads.github.io/company-handbook/no/our-turn/', incident: INC-212, done: 'your sign-in, your role', notYet: the figures of your apps}}}}}
 
   schemas:
     # ---------------------------------------------------------------- words
@@ -1598,7 +1598,7 @@ components:
       say: 'Say one thing about them: role, to, away or leaves.'
       oneOf: [{required: [role]}, {required: [to]}, {required: [away]}, {required: [leaves]}]
       properties:
-        person: {$ref: '#/components/schemas/Person', description: 'Who. Somebody who is not in org/accounts.yaml yet is named by their account at GitHub.'}
+        person: {$ref: '#/components/schemas/Person', description: 'Who. Somebody who is not in company-org/accounts.yaml yet is named by their account at GitHub.'}
         role: {$ref: '#/components/schemas/Role', description: 'They join, or get this role.'}
         to: {$ref: '#/components/schemas/Name', description: They move to this team.}
         away: {type: [string, boolean], pattern: '^\d{4}-\d\d-\d\d$', say: 'away: the first day back, such as 2027-04-05, or false.', description: 'The first day back, or false when they are back already. Until then no yes is asked of them.'}

@@ -23,7 +23,7 @@ const data = (/** @type {string} */ file) => /** @type {any} */ (read(company[fi
 
 test('Nine lines are enough', () => {
   assert.equal(smallest.trim().split('\n').length, 9)
-  const files = withChange({ ...company, 'product-api-hello/app.yaml': smallest }, 'org/repositories.yaml', 'handbook: platform\n', 'product-api-hello: checkout\nhandbook: platform\n')
+  const files = withChange({ ...company, 'product-api-hello/app.yaml': smallest }, 'company-org/repositories.yaml', 'company-handbook: platform\n', 'product-api-hello: checkout\ncompany-handbook: platform\n')
   assert.deepEqual(checkCompany(files, { today }).problems, [])
 })
 test('Two copies that nobody asked for', () => {
@@ -75,8 +75,8 @@ test('an app of type custom', () => {
 })
 test('a team can not take the name of a group that opens doors', () => {
   for (const name of ['everyone', 'on-call', 'guests', 'me-leila-haddad', 'all', 'staff', 'public', 'constructor', ...roles.map(role => `checkout-${role}`)]) {
-    const files = Object.fromEntries(Object.entries({ ...company, [`org/teams/${name}.yaml`]: company['org/teams/merchants.yaml'].replace('name: merchants', `name: ${name}`) }))
-    const says = checkCompany(files, { today }).problems.filter(problem => problem.file === `org/teams/${name}.yaml`).map(problem => problem.message)
+    const files = Object.fromEntries(Object.entries({ ...company, [`company-org/teams/${name}.yaml`]: company['company-org/teams/merchants.yaml'].replace('name: merchants', `name: ${name}`) }))
+    const says = checkCompany(files, { today }).problems.filter(problem => problem.file === `company-org/teams/${name}.yaml`).map(problem => problem.message)
     assert.ok(says.includes(`${name} is taken: it is a word of ours, or a group with rights of its own.`), `${name}: ${says}`)
   }
   for (const name of ['checkout', 'platform', 'security', 'on-call-tools', 'approver-tools', 'mean-time']) assert.equal(isTakenForTeams(name), false, name)
@@ -93,8 +93,8 @@ describe('what lies in a folder', () => {
   const says = (/** @type {Record<string, string>} */ files) => checkCompany(files, { today }).problems.map(problem => `${problem.file}: ${problem.message}`)
 
   test('app.yml: a file that nobody reads is refused, and not passed over', t => {
-    const files = readCompany(folderWith(t, { 'product-api-refunds/app.yml': company['product-api-refunds/app.yaml'], 'org/repositories.yml': 'refunds: checkout\n' }))
-    assert.deepEqual(says(files).sort(), ['org/repositories.yml: Nobody reads repositories.yml. Its name has to end in .yaml.', 'product-api-refunds/app.yml: Nobody reads app.yml. Its name has to end in .yaml.'])
+    const files = readCompany(folderWith(t, { 'product-api-refunds/app.yml': company['product-api-refunds/app.yaml'], 'company-org/repositories.yml': 'refunds: checkout\n' }))
+    assert.deepEqual(says(files).sort(), ['company-org/repositories.yml: Nobody reads repositories.yml. Its name has to end in .yaml.', 'product-api-refunds/app.yml: Nobody reads app.yml. Its name has to end in .yaml.'])
   })
   test('a link in place of a file', t => {
     const folder = folderWith(t, { 'product-api-refunds/other.yaml': company['product-api-refunds/app.yaml'] })

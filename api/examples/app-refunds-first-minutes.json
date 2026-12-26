@@ -78,7 +78,7 @@
   "links": {
     "board": "https://github.com/orgs/pavedroads/projects?query=checkout",
     "wiki": "https://github.com/pavedroads/team-checkout/wiki",
-    "runbook": "https://github.com/pavedroads/product-api-refunds/blob/main/docs/runbook.md",
+    "runbook": "https://github.com/pavedroads/product-api-refunds/blob/main/docs/when-it-fails.md",
     "code": "https://github.com/pavedroads/product-api-refunds"
   }
 }

@@ -1,95 +1,95 @@
 # What people write, and what the check answers. Each one changes a good file in company/.
 # Without `says` the line is right, and the check stays quiet.
 - what: A role that does not exist
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  leila-haddad: {role: engineer, playedBy: a-real-account}\n"
   to: "  leila-haddad: admin\n"
   says:
     - "line 12: leila-haddad: admin does not exist. Use engineer, approver, product, platform, security."
 - what: Too much about a person
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  leila-haddad: {role: engineer, playedBy: a-real-account}\n"
   to: "  leila-haddad: {role: engineer, phone: 07700 900123}\n"
   says:
     - "line 12: leila-haddad: a member has role, away and playedBy, but not phone."
 - what: Security by a line
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  leila-haddad: {role: engineer, playedBy: a-real-account}\n"
   to: "  leila-haddad: security\n"
   says:
     - "line 12: leila-haddad: security stands only in the file of Security."
 - what: A new role
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  leila-haddad: {role: engineer, playedBy: a-real-account}\n"
   to: "  leila-haddad: designer\n"
   says:
     - "line 12: leila-haddad: designer does not exist. Use engineer, approver, product, platform, security."
 - what: Sofia leaves
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  sofia-marques: approver\n"
   to: ""
   notes:
     - "line 5: sofia-marques is not in this team any more. Who leads it now?"
 - what: Its own buddy
-  file: org/teams/settlement.yaml
+  file: company-org/teams/settlement.yaml
   from: "buddy: checkout"
   to: "buddy: settlement"
   says:
     - "line 6: A team can't be its own buddy."
 - what: A team without a buddy
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "buddy: settlement\n"
   to: ""
   says:
     - "line 1: buddy is missing. Name another team that reads for you, and steps in when nobody of yours is there."
 - what: A buddy that is not there yet
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "buddy: settlement"
   to: "buddy: support"
   notes:
     - "line 6: There is no team support yet. Platform stands in until there is."
 - what: Playing two people
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  owen-price: engineer\n"
   to: "  owen-price: {role: engineer, playedBy: a-real-account}\n"
   says:
     - "line 13: a-real-account plays leila-haddad in this team already."
 - what: Playing a real person
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "invented: true\n"
   to: ""
   says:
     - "line 11: leila-haddad is a real person, so nobody can play them."
 - what: Somebody wants to be Security
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "purpose:"
   to: "was: security\npurpose:"
   says:
     - "line 4: was: security belongs to another team, so its name can't be yours."
 - what: A budget without its month
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "£400 a month"
   to: "400"
   says:
     - "line 7: budget: write pounds a month, such as £400 a month."
 - what: Somebody is away
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  yuki-tanaka: approver\n"
   to: "  yuki-tanaka: {role: approver, away: 2027-09-01}\n"
 - what: A day that is not there
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "  yuki-tanaka: approver\n"
   to: "  yuki-tanaka: {role: approver, away: 2027-02-30}\n"
   says:
     - "line 11: away: there is no day 2027-02-30."
 - what: A word that could be meant as a right
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "invented: true\n"
   to: "invented: true\nadmin: true\n"
   says:
     - "line 9: admin is not a key. Known: apiVersion, buddy, budget, invented, kind, lead, members, name, purpose, was."
 - what: A team with the name of everybody
-  file: org/teams/checkout.yaml
+  file: company-org/teams/checkout.yaml
   from: "name: checkout\n"
   to: "name: everyone\n"
   says:

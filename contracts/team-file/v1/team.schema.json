@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/team-file/v1/team.schema.json",
   "title": "Team",
-  "description": "Who is in a team, as what, who leads it, who steps in and what it may spend: org/teams/TEAM.yaml.",
+  "description": "Who is in a team, as what, who leads it, who steps in and what it may spend: company-org/teams/TEAM.yaml.",
   "type": "object",
   "required": [
     "apiVersion",

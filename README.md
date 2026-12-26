@@ -1,4 +1,4 @@
-# specs
+# company-specs
 
 Everything that two repositories have to agree on, defined once: the words, the files that people write, the signed statements, Pave's API, and one program that checks them. What it promises, and how far it is: [the spec](openspec/changes/agree-the-contracts/proposal.md), and [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md).
 
@@ -9,8 +9,8 @@ A team writes one short file for its app. This is where every word of it is defi
 You need [Node](https://nodejs.org) 24 or newer.
 
 ```
-git clone https://github.com/pavedroads/specs
-cd specs
+git clone https://github.com/pavedroads/company-specs
+cd company-specs
 npm ci --ignore-scripts
 npm run check
 ```
@@ -20,7 +20,7 @@ This checks the example company in [`company/`](company): five apps, five teams,
 ```
 product-api-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
   It says who may come in, and to do what.
-  More: https://pavedroads.github.io/handbook/schemas/app-file/v1/
+  More: https://pavedroads.github.io/company-handbook/schemas/app-file/v1/
 35 files, 1 problem, 0 notes
 ```
 
@@ -44,7 +44,7 @@ product-api-refunds/app.yaml line 11: openFor is not a key. Did you mean openTo?
 There are no versions here: `main` is the truth, and you name a commit of `main`. A commit of a pull request, or of somebody's copy of this repository, installs just as well, and nobody has read it.
 
 ```
-npm install --save-exact "github:pavedroads/specs#<commit>"
+npm install --save-exact "github:pavedroads/company-specs#<commit>"
 ```
 
 ```js
@@ -61,7 +61,7 @@ All of them answer `{ ok, files, problems, notes }`. Each problem has `file`, `l
 
 ## An app has one name, and its repository another
 
-People type `payments`, and so do all files, addresses and versions. The repository says whose it is and what it is, `product-api-payments`: an app of a product team, and an API. So does everything that GitHub names after it. `org/repositories.yaml` is the only list that ties the two together:
+People type `payments`, and so do all files, addresses and versions. The repository says whose it is and what it is, `product-api-payments`: an app of a product team, and an API. So does everything that GitHub names after it. `company-org/repositories.yaml` is the only list that ties the two together:
 
 ```yaml
 product-api-loyalty: merchants     # a new app

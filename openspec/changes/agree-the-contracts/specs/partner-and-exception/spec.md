@@ -22,7 +22,7 @@ A partner SHALL have the file `security-guardrails/partners/<name>.yaml` with `a
 
 ### Requirement: Each way is for one app, with its data and an end
 
-`openTo` SHALL name each app of ours, or an agent as `agent/<name>`, that may call the partner, with `sends` (which data leaves us), `ends` (a day) and `record` (`specs/run-record`). `calls` SHALL name each app of ours that the partner may call, as long as one line under `openTo` still counts. As between two apps, a way opens only when the app's own file agrees (`specs/app-file`), or the agent's card (`specs/agent-card`).
+`openTo` SHALL name each app of ours, or an agent as `agent/<name>`, that may call the partner, with `sends` (which data leaves us), `ends` (a day) and `record` (`company-specs/run-record`). `calls` SHALL name each app of ours that the partner may call, as long as one line under `openTo` still counts. As between two apps, a way opens only when the app's own file agrees (`company-specs/app-file`), or the agent's card (`company-specs/agent-card`).
 
 #### Scenario: Another app wants it too
 

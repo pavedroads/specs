@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What a golden path asks of a team and what it promises back: what you give, what you get and by when, how to undo it, how it can fail. `platform-archetypes` writes it, `platform-cli` and `handbook` read it.
+What a golden path asks of a team and what it promises back: what you give, what you get and by when, how to undo it, how it can fail. `platform-archetypes` writes it, `platform-cli` and `company-handbook` read it.
 
 ## ADDED Requirements
 
@@ -22,7 +22,7 @@ Every path SHALL have the file `platform-archetypes/paths/<path>.yaml` with `api
 
 ### Requirement: A promise can be measured
 
-`wePromise` SHALL say a `result` that anybody can see, and `within` which time: a number, a space and a unit. The clock starts when the ask is accepted (`specs/pave-api`), and stops when the result is there. What it leans on, such as a person's yes or 50 calls a minute, SHALL be named in the result.
+`wePromise` SHALL say a `result` that anybody can see, and `within` which time: a number, a space and a unit. The clock starts when the ask is accepted (`company-specs/pave-api`), and stops when the result is there. What it leans on, such as a person's yes or 50 calls a minute, SHALL be named in the result.
 
 #### Scenario: Soon is no time
 
@@ -36,7 +36,7 @@ Every path SHALL have the file `platform-archetypes/paths/<path>.yaml` with `api
 
 ### Requirement: Every failure is known before
 
-`fails` SHALL name each way the path can fail, with the exit code that a team gets: 3, 4, 5, 6 or 9, as in `specs/pave-api`. After each one the same command SHALL carry on where it stopped, or `undo` takes away what was made. A failure that is not on the list is a mistake of ours.
+`fails` SHALL name each way the path can fail, with the exit code that a team gets: 3, 4, 5, 6 or 9, as in `company-specs/pave-api`. After each one the same command SHALL carry on where it stopped, or `undo` takes away what was made. A failure that is not on the list is a mistake of ours.
 
 #### Scenario: A code that nobody knows
 

@@ -99,7 +99,7 @@ export function checkChange(before, after, { today = now() } = {}) {
   const refused = [...plain(causesOnly(added)), ...forGood(before, after), ...listsGone(before, after)]
   const told = [
     ...causesOnly(notes.filter(note => !waiting.has(note)), added),
-    ...follows.map(problem => ({ ...problem, message: 'The line in org goes first. Write the same team here next.' })),
+    ...follows.map(problem => ({ ...problem, message: 'The line in company-org goes first. Write the same team here next.' })),
     ...causesOnly(problems.filter(problem => known.has(problem))).map(problem => ({ ...problem, message: `${wrongBefore}${problem.message}` })),
     ...lost(before, after)
   ]
@@ -116,8 +116,8 @@ export function checkRepository(main, repository, files, options) {
   return checkChange(main, { ...Object.fromEntries(others), ...files }, options)
 }
 
-/** An app moves to another team in two repositories, so one half is always first. It is the line in org: it needs a yes from outside the team. The other way round stays refused, and so does a line that is gone. @param {Said} problem @param {Files} before @param {Files} after @param {Company} fresh */
-const isSecondHalf = ({ file, place }, before, after, fresh) => place === '["owner"]' && fresh.apps.has(String(kindOfPlace(file)?.name)) && before[file] === after[file] && before['org/repositories.yaml'] !== after['org/repositories.yaml']
+/** An app moves to another team in two repositories, so one half is always first. It is the line in company-org: it needs a yes from outside the team. The other way round stays refused, and so does a line that is gone. @param {Said} problem @param {Files} before @param {Files} after @param {Company} fresh */
+const isSecondHalf = ({ file, place }, before, after, fresh) => place === '["owner"]' && fresh.apps.has(String(kindOfPlace(file)?.name)) && before[file] === after[file] && before['company-org/repositories.yaml'] !== after['company-org/repositories.yaml']
 
 /**
  * What stood there before, whatever its line is now. The same words count only as often as they stood there, first at their own place:
@@ -153,7 +153,7 @@ function forGood(before, after) {
 }
 
 /**
- * The lines of the apps in org, before and after. None just goes: a name that led to an app is never free again. A repository gets another name only when the front
+ * The lines of the apps in company-org, before and after. None just goes: a name that led to an app is never free again. A repository gets another name only when the front
  * changes and the type and the app stay. Then `was` says how GitHub calls it until that minute, and goes with the next change. @param {Company} old @param {Company} fresh @returns {Said[]}
  */
 function linesOfApps(old, fresh) {
@@ -177,9 +177,9 @@ const listsGone = (before, after) => Object.keys(before).filter(file => !Object.
   .map(file => ({ file, line: 1, message: `${file} is gone, and others read it. Bring it back.`, page: contractOf(kindOfPlace(file)?.kind) }))
 const lists = new Set(/** @type {(string | undefined)[]} */ (['accounts', 'strong-accounts', 'guests', 'rota', 'repositories', 'build-versions', 'blocked', 'versions']))
 
-/** An app that this change retires in org keeps its last files, in a repository that nobody can write to any more. They count as gone. @param {Files} before @param {Files} after @returns {Files} */
+/** An app that this change retires in company-org keeps its last files, in a repository that nobody can write to any more. They count as gone. @param {Files} before @param {Files} after @returns {Files} */
 function withoutRetired(before, after) {
-  const org = new Company('org/repositories.yaml' in after ? { 'org/repositories.yaml': after['org/repositories.yaml'] } : {})
+  const org = new Company('company-org/repositories.yaml' in after ? { 'company-org/repositories.yaml': after['company-org/repositories.yaml'] } : {})
   return Object.fromEntries(Object.entries(after).filter(([file, text]) => { const place = kindOfPlace(file); return !(place?.kind === 'App' && org.ended(place.name) && before[file] === text) }))
 }
 

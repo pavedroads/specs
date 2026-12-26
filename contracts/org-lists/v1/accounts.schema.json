@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/org-lists/v1/accounts.schema.json",
   "title": "Accounts",
-  "description": "GitHub's number of each real account: org/accounts.yaml. A name on GitHub can go to somebody else, a number can't.",
+  "description": "GitHub's number of each real account: company-org/accounts.yaml. A name on GitHub can go to somebody else, a number can't.",
   "type": "object",
   "minProperties": 1,
   "say": "accounts takes a name and its number: a-real-account: 12345678.",

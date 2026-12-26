@@ -36,7 +36,7 @@ The API SHALL take an ask only from a person or an agent that has signed in, or 
 
 ### Requirement: A refusal says whose turn it is
 
-Every refusal SHALL hold `message`, `page` (its explanation, `handbook/pages`) and what helps next. Your input: `file`, `line`, `hint`. A rule or a limit: `rule`, `limit`, `fix`, `ask`, `owner`. A failure of ours: `incident`, `done`, `notYet`. After any other no, nothing SHALL have been made or changed.
+Every refusal SHALL hold `message`, `page` (its explanation, `company-handbook/pages`) and what helps next. Your input: `file`, `line`, `hint`. A rule or a limit: `rule`, `limit`, `fix`, `ask`, `owner`. A failure of ours: `incident`, `done`, `notYet`. After any other no, nothing SHALL have been made or changed.
 
 #### Scenario: A rule says no
 

@@ -50,7 +50,7 @@ A card without `purpose` or without `test` SHALL be refused. The test SHALL show
 
 ### Requirement: A stricter version has a day
 
-Each change of `says`, `limits` or `checked` SHALL raise `version`, and a run record names the version that counted (`specs/run-record`). A new rule, or a stricter version, SHALL say `blocksFrom`, the day on which it starts to refuse. Until then it only warns, and the version under `before`, if there is one, goes on refusing.
+Each change of `says`, `limits` or `checked` SHALL raise `version`, and a run record names the version that counted (`company-specs/run-record`). A new rule, or a stricter version, SHALL say `blocksFrom`, the day on which it starts to refuse. Until then it only warns, and the version under `before`, if there is one, goes on refusing.
 
 #### Scenario: From 14 days to 10
 

@@ -97,9 +97,9 @@ No app SHALL be called like a word, a repository or a program of ours, or begin 
 - **WHEN** a program asks which app lives in `product-web-merchant-app`, in the repository of payments under a name of before, and in `product-api-pave`
 - **THEN** the answers are merchant-app, payments and nothing, because no app is called like our tool
 
-### Requirement: The list in org ties an app to its repository
+### Requirement: The list in company-org ties an app to its repository
 
-`org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. Each line SHALL have `product-` and the type in front: `product-api-loyalty: merchants`.
+`company-org/repositories.yaml` SHALL have one line for each app, whatever its type, and the `app.yaml` SHALL lie in the repository that the line names. Each line SHALL have `product-` and the type in front: `product-api-loyalty: merchants`.
 
 #### Scenario: An app without its type
 
@@ -116,14 +116,14 @@ No app SHALL be called like a word, a repository or a program of ours, or begin 
 - **WHEN** Merchants writes `product-web-payments: merchants`
 - **THEN** the check refuses: "product-web-payments: there is an app payments already, in product-api-payments. A name is given once, whatever the type."
 
-#### Scenario: A new app in a repository that org calls otherwise
+#### Scenario: A new app in a repository that company-org calls otherwise
 
-- **WHEN** the file of loyalty lies in `product-web-loyalty`, and org says `product-api-loyalty: merchants`
-- **THEN** the check refuses: "org says loyalty lives in product-api-loyalty, and this repository is called product-web-loyalty. pave app create gives a repository its name."
+- **WHEN** the file of loyalty lies in `product-web-loyalty`, and company-org says `product-api-loyalty: merchants`
+- **THEN** the check refuses: "company-org says loyalty lives in product-api-loyalty, and this repository is called product-web-loyalty. pave app create gives a repository its name."
 
 ### Requirement: A repository says what it was called before
 
-A repository gets another name only when the front changes: `{team: checkout, was: its name until now}`. `was` SHALL name the same app with the same type, and may go with the next change. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
+The repository of an app gets another name only when the front changes: `{team: checkout, was: its name until now}`. `was` SHALL name the same app with the same type, and may go with the next change. No line SHALL just go: an app is retired. So nobody ever gets a name that led to another app, with its links and its images.
 
 #### Scenario: One app gets its new repository
 
@@ -132,8 +132,8 @@ A repository gets another name only when the front changes: `{team: checkout, wa
 
 #### Scenario: All six at once
 
-- **WHEN** one change in org gives all six apps their new line
-- **THEN** nothing is wrong, in org and in each app, before and after GitHub has the new names
+- **WHEN** one change in company-org gives all six apps their new line
+- **THEN** nothing is wrong, in company-org and in each app, before and after GitHub has the new names
 
 #### Scenario: A line that just goes
 
@@ -152,7 +152,7 @@ A repository gets another name only when the front changes: `{team: checkout, wa
 
 ### Requirement: An app is found while its repository gets the new name
 
-org writes the new name first, and GitHub has it about a minute later. Until then the app SHALL be found under `was`, and no check SHALL say anything of it.
+company-org writes the new name first, and GitHub has it about a minute later. Until then the app SHALL be found under `was`, and no check SHALL say anything of it.
 
 #### Scenario: The minute before GitHub knows the new name
 

@@ -1,6 +1,7 @@
 .github: platform
-handbook: platform
-org: security
+company-handbook: platform
+company-org: security
+company-specs: platform
 platform-agents: platform
 platform-archetypes: platform
 platform-cli: platform
@@ -16,7 +17,6 @@ product-web-merchant-app: merchants
 security-guardrails: security
 security-scanning: security
 security-scanning-results: security
-specs: platform
 team-checkout: checkout
 team-merchants: merchants
 team-platform: platform

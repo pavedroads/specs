@@ -69,7 +69,7 @@ A permit SHALL hold the app, the environment, the image, the run record and who 
 
 ### Requirement: A copy never says that we built it
 
-A copy statement SHALL say "our copy of" with the maker's address and digest, its `name` and `use` (`specs/image-file`), how we knew the maker, and when we copied. An image of others SHALL never get a build record from us. The base of `platform-images/own-base` gets one.
+A copy statement SHALL say "our copy of" with the maker's address and digest, its `name` and `use` (`company-specs/image-file`), how we knew the maker, and when we copied. An image of others SHALL never get a build record from us. The base of `platform-images/own-base` gets one.
 
 #### Scenario: Whose Java is this?
 

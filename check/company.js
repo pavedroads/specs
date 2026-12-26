@@ -1,4 +1,4 @@
-// All files of the company that we check, sorted by kind and name. A key is a repository and a path: "product-api-refunds/app.yaml", "org/teams/checkout.yaml".
+// All files of the company that we check, sorted by kind and name. A key is a repository and a path: "product-api-refunds/app.yaml", "company-org/teams/checkout.yaml".
 import { tell } from './hints.js'
 import { mapOf } from './maps.js'
 import { Doc } from './read.js'
@@ -8,16 +8,16 @@ import { apiVersion, kinds, sharedFileOf, withoutFront } from '../words.js'
 /** @typedef {keyof typeof kinds} Kind */
 /** @typedef {'accounts' | 'strong-accounts' | 'guests' | 'rota' | 'repositories' | 'build-versions' | 'blocked' | 'versions' | 'stand-in'} List */
 /** @typedef {Doc & { kind?: Kind | List, name: string, home: boolean, broken: boolean }} Known */
-/** @typedef {{ repository: string, was?: string, team?: string, retired?: string }} Line  what org says about one app */
+/** @typedef {{ repository: string, was?: string, team?: string, retired?: string }} Line  what company-org says about one app */
 
 /** Where each kind lives. The first word is the repository. @type {[Kind | List, RegExp][]} */
 const places = [
-  ['Team', /^org\/teams\/([^/]+)\.ya?ml$/],
-  ['accounts', /^org\/accounts\.ya?ml$/],
-  ['strong-accounts', /^org\/strong-accounts\.ya?ml$/],
-  ['guests', /^org\/guests\.ya?ml$/],
-  ['rota', /^org\/rota\.ya?ml$/],
-  ['repositories', /^org\/repositories\.ya?ml$/],
+  ['Team', /^company-org\/teams\/([^/]+)\.ya?ml$/],
+  ['accounts', /^company-org\/accounts\.ya?ml$/],
+  ['strong-accounts', /^company-org\/strong-accounts\.ya?ml$/],
+  ['guests', /^company-org\/guests\.ya?ml$/],
+  ['rota', /^company-org\/rota\.ya?ml$/],
+  ['repositories', /^company-org\/repositories\.ya?ml$/],
   ['Partner', /^security-guardrails\/partners\/([^/]+)\.ya?ml$/],
   ['Exception', /^security-guardrails\/exceptions\/([^/]+)\.ya?ml$/],
   ['Rule', /^security-guardrails\/rules\/([^/]+)\.ya?ml$/],
@@ -53,7 +53,7 @@ export function isSameFile(a, b) {
   return a === b || (one !== undefined && one.kind === other?.kind && one.name === other.name)
 }
 
-/** The line of each app in org/repositories.yaml, by the name of the app. This is the only list that ties an app to its repository. A second line for one app is refused, so the first one counts. @param {any} list @returns {Map<string, Line>} */
+/** The line of each app in company-org/repositories.yaml, by the name of the app. This is the only list that ties an app to its repository. A second line for one app is refused, so the first one counts. @param {any} list @returns {Map<string, Line>} */
 export function appsOf(list) {
   const apps = new Map()
   for (const [repository, line] of Object.entries(mapOf(list))) {
@@ -63,7 +63,7 @@ export function appsOf(list) {
   return apps
 }
 
-/** The team in a line of org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
+/** The team in a line of company-org/repositories.yaml: `checkout`, or `{team: checkout, retired: 2027-03-01}`. @param {any} line @returns {string | undefined} */
 export const teamOfLine = line => (typeof line === 'string' ? line : mapOf(line).team)
 
 /** Every kind of file that stands in here, by its place. @param {Files} files @returns {Set<Kind | List>} */
@@ -102,9 +102,9 @@ export class Company {
   all(kind) { return this.byKind.get(kind) ?? new Map() }
   /** @param {Kind | List} kind @param {string} name */
   one(kind, name) { return this.all(kind).get(name) }
-  /** A plain list of org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
+  /** A plain list of company-org or security-guardrails, if it is there and can be read. @param {List} kind @returns {Record<string, any> | undefined} */
   list(kind) { return [...this.all(kind).values()][0]?.data }
-  /** The day on which an app ended, if org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
+  /** The day on which an app ended, if company-org says so. Its name is never given again. @param {string} app @returns {string | undefined} */
   ended(app) { return this.apps.get(app)?.retired }
   /** Do we see files of this kind at all? Without them nobody can say that a name does not exist. @param {Kind | List} kind */
   knows(kind) { return this.sees.has(kind) || this.all(kind).size > 0 }

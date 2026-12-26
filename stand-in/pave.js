@@ -77,7 +77,7 @@ export class StandIn {
       const one = examples.find(example => (wanted ? example.name === wanted : example.status === Number(code)))
       return one ? { status: one.status, body: this.#named(one, values) } : no(400, `This call has no example ${wanted ?? code}. There is ${examples.map(example => example.name).join(', ')}.`, 'not-a-word')
     }
-    if (caller.kind === 'person' && !caller.me) return no(403, `Pave knows nobody called ${caller.name}. A line in org/teams opens the doors.`, 'not-your-role')
+    if (caller.kind === 'person' && !caller.me) return no(403, `Pave knows nobody called ${caller.name}. A line in company-org/teams opens the doors.`, 'not-your-role')
     const missing = this.#missing(wordsIn(values))
     if (missing) return no(404, `There is nothing called ${missing} here.`, 'not-found')
     // A no for this person alone counts when their role is not enough. One for this person and this record counts always.

@@ -8,7 +8,7 @@ import { appOf, organisation, sharedFileOf } from '../words.js'
 /** @typedef {import('./company.js').Files} Files */
 
 /** Repositories that hold files for others, besides the apps themselves. */
-const shared = ['org', 'platform-agents', 'platform-archetypes', 'platform-deployments', 'platform-images', 'security-guardrails']
+const shared = ['company-org', 'platform-agents', 'platform-archetypes', 'platform-deployments', 'platform-images', 'security-guardrails']
 
 /** GitHub did not answer, or not in the way we know. It is not the fault of whoever asked. */
 export class Unreadable extends Error {}
@@ -72,10 +72,10 @@ export async function companyOnMain(ask = fetch, waits = WAITS) {
     if (!found) throw unread(`${organisation}/${repository}`, 'GitHub says that it is not there')
     for (const [path, text] of Object.entries(found)) if (kindOfPlace(`${repository}/${path}`)) files[`${repository}/${path}`] = text
   }))
-  const list = read(files['org/repositories.yaml'] ?? '').data
-  if (!list) throw unread('org/repositories.yaml', 'it is not there, or nobody can read it')
+  const list = read(files['company-org/repositories.yaml'] ?? '').data
+  if (!list) throw unread('company-org/repositories.yaml', 'it is not there, or nobody can read it')
   await Promise.all(Object.entries(list).filter(([name, line]) => sharedFileOf(name) === 'app.yml' && !line?.retired).map(async ([name, line]) => {
-    // org writes a new name first, and GitHub has it about a minute later. Until then the app lies where it lay.
+    // company-org writes a new name first, and GitHub has it about a minute later. Until then the app lies where it lay.
     for (const repository of line?.was && appOf(line.was) === appOf(name) ? [name, line.was] : [name]) {
       const commit = await newest(repository, ask, waits)
       if (!commit) continue

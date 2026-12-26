@@ -36,5 +36,5 @@ None. This is the first change.
 ## Impact
 
 - Twelve repositories lean on this one, and can read a contract only once this change is archived. So that comes first, the programs follow.
-- The name `pavedroads.dev` stands in every file and every signed statement, so another name would mean a new version of all of them. It is ours, and the public site will stand there (`handbook/company-site`).
+- The name `pavedroads.dev` stands in every file and every signed statement, so another name would mean a new version of all of them. It is ours, and the public site will stand there (`company-handbook/company-site`).
 - To agree, read the scenarios. Nobody has to read a schema.

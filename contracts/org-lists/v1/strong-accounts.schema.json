@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pavedroads.dev/schemas/org-lists/v1/strong-accounts.schema.json",
   "title": "Strong accounts",
-  "description": "Who holds the few accounts that can do anything: org/strong-accounts.yaml. For each door one from Platform and one from Security.",
+  "description": "Who holds the few accounts that can do anything: company-org/strong-accounts.yaml. For each door one from Platform and one from Security.",
   "type": "object",
   "minProperties": 1,
   "say": "strong-accounts takes a line for each door: github: {platform: a-real-account, security: no second person}.",
