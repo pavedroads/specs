@@ -14,7 +14,7 @@ const elsewhere = {
   'platform-workflows': ['A quick test with something from the web', 'A tool that wants to ship', 'A changed file'],
   'platform-images': ['A nicer way to write it'],
   'security-guardrails': ['The wrong signer', 'A real signature of somebody else', 'Permits in two versions', 'Payouts waits for the bank'],
-  handbook: ['Leila sees all of it before the start', 'Leila asks what SEC-04 is', 'The auditor asks'],
+  'company-handbook': ['Leila sees all of it before the start', 'Leila asks what SEC-04 is', 'The auditor asks'],
   'platform-archetypes': ['Version 4 asks one thing more'],
   'platform-clusters': ['A cluster that is behind']
 }

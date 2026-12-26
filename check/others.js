@@ -217,7 +217,7 @@ export function checkList(doc, company, today) {
 function checkHome(doc, repository, was, apps) {
   if (sharedFileOf(repository) !== 'app.yml') {
     const front = /^(company|platform|security)-/.exec(repository)?.[0]
-    // Its own word without the team in front, or another word behind the same front that nothing of ours has now.
+    // Its own word from the time when nothing stood in front, or another word behind the same front that nothing of ours has now.
     const isOlder = front && typeof was === 'string' && (front + was === repository || (was.startsWith(front) && was !== repository && sharedFileOf(was) === 'app.yml'))
     if (was !== undefined && !isOlder) doc.say([repository, 'was'], tell`${repository}: was says how this very repository was called before, and nothing else. No other one of ours can have that name now. Leave was out.`)
     return

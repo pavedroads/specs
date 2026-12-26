@@ -28,7 +28,7 @@ Thirteen repositories have a specification of their own. What several of them sh
 
 **How the others name a contract.** In words: `company-specs/run-record`. In a file: `apiVersion` and `kind`. In a program: the package from this repository, at the one commit that the lock file holds, moved by Dependabot. `company-specs` has no versions of its own, main is the truth (`company-specs/release`). Looked at: a published package, which needs one more account and one more key.
 
-**OpenSpec reads across repositories, and that is still a beta there.** So all thirteen use the same version, 2.1.1, and only two things of it: the line `references` in `config.yaml`, and `openspec show run-record --type spec --store specs`. If it goes, the contracts are plain Markdown at one address. Looked at: a copy in each repository, which is old the next day.
+**OpenSpec reads across repositories, and that is still a beta there.** So all thirteen use the same version, 2.1.1, and only two things of it: the line `references` in `config.yaml`, and `openspec show run-record --type spec --store company-specs`. If it goes, the contracts are plain Markdown at one address. Looked at: a copy in each repository, which is old the next day.
 
 **This change is archived first.** Others see only what stands in `openspec/specs`. Tried: before the archive they get an empty list, afterwards all twelve, each with the first line of its Purpose. With open tasks the archive asks, so we use `--yes` and tick the tasks in the archived folder. Looked at: moving the texts by hand and archiving at the end. It works too, but then two places say what is true.
 
