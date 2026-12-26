@@ -111,4 +111,4 @@ One more optional key is a small change. Taking a word away, renaming it or maki
 
 **The spec says what is promised.** [Why and what](openspec/changes/agree-the-contracts/proposal.md), [how](openspec/changes/agree-the-contracts/design.md), [what is done and what is not](openspec/changes/agree-the-contracts/tasks.md). It was written first, and it is what we build against.
 
-This repository belongs to Platform. It is one of several that make up [Paved Roads](https://github.com/pavedroads), a small and complete example of a developer platform. Licence: [MIT](LICENSE).
+Platform answers for this repository. It is one of several that make up [Paved Roads](https://github.com/pavedroads), a small and complete example of a developer platform. Licence: [MIT](LICENSE).
