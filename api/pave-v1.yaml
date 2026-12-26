@@ -280,7 +280,7 @@ paths:
       x-who: [person]
       responses:
         '200':
-          description: What Porthos saw. What is open is shown to the team, Security and whoever is on call.
+          description: What Porthos, our scanner, saw. What is open is shown to the team, Security and whoever is on call.
           content: {application/json: {schema: {$ref: '#/components/schemas/Security'}, examples: {refunds: {x-when: {app: refunds}, externalValue: examples/security-refunds.json}, payouts: {x-when: {app: payouts}, externalValue: examples/security-payouts.json}, a-new-app: {value: {asOf: '2027-09-14T08:00:00Z', porthos: {waitsFor: the first version in staging}, findings: {waitsFor: the first look of Porthos}, exceptions: [], rules: {waitsFor: the first look of Porthos}}}}}}
         '401': {$ref: '#/components/responses/SignIn'}
         '403': {$ref: '#/components/responses/NotYourRole'}
@@ -1823,7 +1823,7 @@ components:
             - {type: object, required: [at, record, asked], properties: {version: {$ref: '#/components/schemas/Version', description: Which version.}, at: {$ref: '#/components/schemas/Time', description: When.}, record: {$ref: '#/components/schemas/Record', description: Its record.}, asked: {type: string, description: Who asked.}, agreed: {type: string, description: Who agreed.}, note: {type: string, description: rehearsal or no second person.}, back: {$ref: '#/components/schemas/Back'}}}
             - {$ref: '#/components/schemas/Card'}
         porthos:
-          description: Has Porthos looked at the version in staging?
+          description: Has Porthos, our scanner, looked at the version in staging?
           anyOf:
             - {type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, version: {type: string, description: Which version.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}, open: {type: number, description: How many things are open.}}}
             - {$ref: '#/components/schemas/Card'}
@@ -1897,7 +1897,7 @@ components:
       required: [asOf, porthos, findings, exceptions, rules]
       properties:
         asOf: {$ref: '#/components/schemas/Time', description: When Pave looked.}
-        porthos: {description: What Porthos says about the version in staging., anyOf: [{type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, version: {type: string, description: Which version.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}}}, {$ref: '#/components/schemas/Card'}]}
+        porthos: {description: 'What Porthos, our scanner, says about the version in staging.', anyOf: [{type: object, required: [ready, looked], properties: {ready: {type: boolean, description: It may go live.}, version: {type: string, description: Which version.}, looked: {$ref: '#/components/schemas/Time', description: When it looked.}, until: {$ref: '#/components/schemas/Time', description: Until when its word counts.}}}, {$ref: '#/components/schemas/Card'}]}
         findings: {description: What is open. Only for the team and Security., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: The most urgent first., items: {type: object, required: [rule, what, lastDay, owner], properties: {rule: {type: string, description: The rule.}, what: {type: string, description: What is wrong.}, lastDay: {type: string, description: The last day to mend it.}, fix: {type: string, description: What helps.}, ask: {type: string, description: Who can help.}, owner: {type: string, description: Whose turn it is.}}}}}}, {$ref: '#/components/schemas/Card'}]}
         exceptions: {type: array, description: Rules that wait for this app., items: {type: object, required: [rule, record, reason, protects, ends], properties: {rule: {type: string, description: The rule.}, record: {$ref: '#/components/schemas/Record', description: Its record.}, reason: {type: string, description: Why.}, protects: {type: string, description: What keeps us safe until then.}, ends: {type: string, description: The last day.}}}}
         rules: {description: What each rule said., anyOf: [{type: object, required: [list], properties: {list: {type: array, description: Every rule., items: {type: object, required: [rule, says, answer], properties: {rule: {type: string, description: The rule.}, says: {type: string, description: What it says.}, answer: {enum: [passed, exception, open], description: How it went.}}}}}}, {$ref: '#/components/schemas/Card'}]}
