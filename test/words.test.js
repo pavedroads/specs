@@ -74,7 +74,7 @@ describe('repositories', () => {
   })
   test('no app is called like something of ours, with or without the team in front: pave and clusters are images in our store too', () => {
     assert.deepEqual(words.ourThings.filter(name => /^(platform|security)-/.test(name)), [])
-    for (const name of ['pave', 'cli', 'archetypes', 'platform-cli', 'clusters', 'porthos', 'scanning', 'security-scanning-results', 'images', 'org']) assert.equal(isTakenForApps(name), true, name)
+    for (const name of ['pave', 'golden-paths', 'cli', 'archetypes', 'platform-cli', 'platform-old-word', 'security-old-word', 'clusters', 'porthos', 'scanning', 'security-scanning-results', 'images', 'org']) assert.equal(isTakenForApps(name), true, name)
   })
   test('who signed: the shared build, under the name that its repository had when that version came out', () => {
     assert.deepEqual(['v1.0.0', 'v1.0.1', 'v1.1.0', 'v1.1.12', 'v1.2.0', 'v1.10.0', 'v2.0.0'].map(buildHome), ['workflows', 'workflows', 'workflows', 'workflows', 'platform-workflows', 'platform-workflows', 'platform-workflows'])
@@ -90,6 +90,7 @@ describe('repositories', () => {
     const told = (/** @type {string} */ name) => checkFile(`${appRepository('api', name)}/app.yaml`, company['product-api-ledger/app.yaml'].replace('name: ledger', `name: ${name}`)).problems.map(problem => problem.message)
     assert.deepEqual(told('team-letters'), ['team-letters is taken: every team has a repository with such a name.'])
     for (const name of ['app-letters', 'product-letters']) assert.deepEqual(told(name), [`${name} is taken: the name of an app never begins with product- or app-.`])
+    for (const name of ['platform-letters', 'security-letters']) assert.deepEqual(told(name), [`${name} is taken: only what Platform and Security build has such a name.`])
     assert.deepEqual(told('teams-letters'), [])
   })
   test('An image from before', () => {

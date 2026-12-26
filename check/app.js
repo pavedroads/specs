@@ -40,6 +40,7 @@ export function taken(name) {
   if (name.startsWith('team-')) return tell`${name} is taken: every team has a repository with such a name.`
   if (/^(product|app)-/.test(name)) return tell`${name} is taken: the name of an app never begins with product- or app-.`
   if (/** @type {readonly string[]} */ (programs).includes(name)) return tell`${name} is taken: a program of ours is called so.`
+  if (/^(platform|security)-/.test(name)) return tell`${name} is taken: only what Platform and Security build has such a name.`
   return isTakenForApps(name) ? tell`${name} is taken: it is a word or a repository of ours.` : undefined
 }
 

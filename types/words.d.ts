@@ -58,7 +58,7 @@ export declare const noSecondPerson = "no second person";
 export declare const tools: readonly ['platform-agents', 'platform-archetypes', 'platform-cli', 'platform-clusters', 'platform-workflows', 'security-guardrails', 'security-scanning'];
 /** No versions here, main is the truth. Shared file: repository.yml. Every repository team-NAME belongs to them too. */
 export declare const plain: readonly ['.github', 'handbook', 'org', 'platform-deployments', 'platform-images', 'security-scanning-results', 'specs'];
-/** What our repositories hold, in one word, and two things of ours with a name of their own: `pave` lives in platform-cli, and `porthos`, our scanner, in security-scanning. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
+/** What our repositories hold, in one word, and three things of ours with a name of their own: `pave` lives in platform-cli, `golden-paths` in platform-archetypes, and `porthos`, our scanner, in security-scanning. No app is called so. Some of these names are images in our own store, and nobody should take one thing for the other. */
 export declare const ourThings: readonly string[];
 /** Which shared file a repository has to call follows from its name alone. @param {string} repository @returns {'tool.yml' | 'repository.yml' | 'app.yml'} */
 export declare function sharedFileOf(repository: string): 'tool.yml' | 'repository.yml' | 'app.yml';
