@@ -4,6 +4,8 @@
 
 Thirteen repositories have a specification of their own. What several of them share stands here, once. We have 23 example files and a small trial program. It answered 47 of 47 lines as it should: 42 mistakes refused, 5 correct lines left alone.
 
+![company-specs holds the contracts for the files that several repositories share, sorted by who writes them. One program, called check, reads these contracts. The command pave on a laptop, the shared check on each pull request and Pave itself all ask this program, so they give the same answer.](../../../docs/drawings/contracts.png)
+
 ## Goals / Non-Goals
 
 **Goals:** a mistake is found on the pull request, with its line. Nobody has to know a schema. A new version breaks nobody overnight.

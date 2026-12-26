@@ -1,4 +1,4 @@
-// The one check for every kind of file. The command, the portal, the workflows, Pave and the approval machine use it.
+// The one check for every kind of file. The command, the shared check of a pull request and Pave use it. The approval machine and Porthos take only words.js.
 import { contractOf } from './pages.js'
 import { checkApp, checkBothSides, checkStandIn } from './app.js'
 import { Company, checkBegin, isSameFile, kindOfPlace, kindsIn } from './company.js'
